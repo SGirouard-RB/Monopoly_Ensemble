@@ -24,17 +24,27 @@ Fichier unique : `quartiers-et-comptes.html` (aucune installation, aucun Interne
 
 Les dés utilisent `crypto.getRandomValues`. Chaque lancer est conservé : historique de la partie → « Statistiques des dés » (fréquence observée de chaque somme comparée à la fréquence théorique, derniers lancers). Le journal des lancers est inclus dans l'exportation JSON.
 5. La partie est sauvegardée automatiquement dans le navigateur. Pour changer d'appareil ou archiver : Menu → « Exporter la partie » (fichier JSON), puis « Importer une partie ».
-6. En fin de partie, chaque joueur, à son tour, calcule ses soldes, remplit sa balance de vérification et ses trois états financiers. L'écran de résultats donne les classements (meilleure comptabilité, meilleure entreprise et, si la vérification est activée, meilleur vérificateur) et le résumé pour l'enseignant (boutons « Imprimer » et « Exporter CSV »). Le résumé indique aussi, selon les options, les erreurs du commis repérées, les frais payés et gagnés, et le nombre d'indices utilisés.
+6. En fin de partie, chaque joueur calcule ses soldes, remplit sa balance de vérification et ses trois états financiers. Deux façons de procéder, au choix :
+   - **📱 En même temps, chacun sur son appareil** (plus rapide) : un tableau montre une carte par joueur.
+     - **Code QR** : l'élève le scanne avec l'appareil photo de sa tablette ou de son téléphone. Le lien ouvre la version en ligne avec ses propres écritures (Internet requis sur l'appareil de l'élève ; l'appareil principal peut rester hors ligne). Le bouton « 🖥️ Tous les codes QR » les affiche tous à la fois pour le projecteur.
+     - **Fichier (sans Internet)** : l'élève ouvre le jeu sur son appareil, puis Menu → Importer le fichier.
+     - **Faire sur cet appareil** : pour un joueur sans appareil.
+     - À la fin, l'élève obtient un **code de résultat** de 10 caractères (ex. `MXV75-6EX1M`). On l'inscrit dans sa carte (« Entrer le code »). Le code est lié à la partie et au joueur : le code d'un autre joueur ou d'une autre partie est refusé. Les résultats décodés s'affichent pour comparaison avec l'écran de l'élève avant l'enregistrement.
+     - Les travaux de l'élève restent sur son appareil (un rechargement ne les efface pas et ne permet pas de recommencer) ; seuls les résultats sont transmis.
+   - **🔁 À tour de rôle sur cet appareil** : un joueur à la fois, comme auparavant.
+
+   L'écran de résultats donne les classements (meilleure comptabilité, meilleure entreprise et, si la vérification est activée, meilleur vérificateur) et le résumé pour l'enseignant (boutons « Imprimer » et « Exporter CSV »). Le résumé indique aussi, selon les options, les erreurs du commis repérées, les frais payés et gagnés, et le nombre d'indices utilisés.
 
 ### Durée prévue (estimation, à valider en classe)
 - Une écriture prend environ 1 à 2 minutes à un élève débutant. Un tour de joueur produit en général 1 ou 2 écritures (2 pour un loyer : une par joueur).
-- 3 joueurs × 8 tours : environ 60 à 75 minutes de jeu, plus 15 à 20 minutes par joueur pour les travaux de fin de partie, qui se font l'un après l'autre.
+- 3 joueurs × 8 tours : environ 60 à 75 minutes de jeu, plus 15 à 20 minutes par joueur pour les travaux de fin de partie à tour de rôle, ou 15 à 20 minutes en tout s'ils se font en même temps sur les appareils des élèves.
 - Simulation de 400 parties à 4 joueurs et 8 tours : environ 11 écritures par joueur. Avec le commis, environ 65 % d'entre elles deviennent des vérifications (approuver ou corriger), plus rapides qu'une rédaction complète. Le courrier évite environ 22 % des passages d'appareil en cours de tour.
 - L'audit surprise ajoute deux passages de l'appareil par écriture auditée : à 1 sur 4, prévoir environ 10 % de temps en plus ; à « toujours », environ 30 %.
 - Pour une seule période de 75 minutes : 3 joueurs et 4 à 5 tours. Sinon, répartir la partie sur deux périodes, en exportant la partie entre les deux.
 
 ### Modifier la configuration
 Ouvrir le fichier dans un éditeur de texte (Bloc-notes, TextEdit en mode texte brut, VS Code). L'objet `CONFIG`, en haut du script, est commenté :
+- `urlEnLigne` : adresse de la version en ligne ouverte par les codes QR de fin de partie (à changer si le jeu est hébergé ailleurs).
 - `profils` : les trois façons de jouer (nom, emoji, description et valeur de chaque option). Le premier profil est appliqué par défaut.
 - `options` : taux d'audit offerts, taux d'erreur du commis, montants des frais, frais de fausse alerte et d'indice, nombre d'essais avant le corrigé quand les indices sont désactivés.
 - `confusions` : erreurs de compte que le commis peut glisser.
