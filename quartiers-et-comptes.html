@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quartiers &amp; Comptes</title>
+<style>
+/* ============ Système visuel ============ */
+:root{
+  --bg:#f1f3f8; --surface:#fff; --text:#1a1d23; --muted:#4b5263; --line:#d5dae4;
+  --navy:#14213d; --primary:#1d4ed8; --primary-dark:#163ea8; --primary-soft:#e8eeff;
+  --ok:#166534; --ok-bg:#e7f6ec; --err:#b91c1c; --err-bg:#fdecec; --warn:#8a5300; --warn-bg:#fff4e0;
+  --focus:#f59e0b; --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.07);
+  --b1:#1d4ed8; --b2:#c2410c; --b3:#7e22ce; --b4:#15803d; --b6:#b91c1c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 12px;z-index:100}
+.skip:focus{left:8px}
+h1,h2,h3{line-height:1.2;margin:0 0 12px}
+h2{font-size:1.45rem} h3{font-size:1.12rem}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.space{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+/* Boutons */
+.btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--primary);background:#fff;color:var(--primary);font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s,transform .05s}
+.btn:hover{background:var(--primary-soft)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--primary-soft)}
+.btn.danger{border-color:var(--err);color:var(--err)}
+.btn.danger:hover{background:var(--err-bg)}
+.btn.big{font-size:1.15rem;padding:12px 26px;min-height:58px;border-radius:12px}
+.btn.huge{font-size:1.35rem;padding:16px 30px;min-height:72px;border-radius:16px;width:100%}
+.btn.small{padding:4px 12px;font-size:.92rem}
+.btn.icon{padding:4px;min-width:44px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+/* Champs */
+label{font-weight:600}
+input[type=text],input[type=number],select,textarea{min-height:44px;border:2px solid #8a93a3;border-radius:10px;padding:6px 10px;background:#fff}
+textarea{width:100%;min-height:60px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(29,78,216,.25)}
+.field-ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
+.field-err{border-color:var(--err)!important;background:var(--err-bg)!important}
+/* Messages */
+.msg{padding:12px 14px;border-radius:10px;margin:10px 0;border-left:6px solid}
+.msg.ok{background:var(--ok-bg);border-color:var(--ok);color:#0f3d21}
+.msg.err{background:var(--err-bg);border-color:var(--err);color:#7a1010}
+.msg.warn{background:var(--warn-bg);border-color:var(--warn);color:#5a3600}
+.msg.info{background:var(--primary-soft);border-color:var(--primary);color:#13306f}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--ok);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;animation:toastin .25s ease-out}
+.toast.warn{background:var(--warn)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Avatars */
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);color:#fff;font-weight:800}
+.avatar.sm{width:28px;height:28px;font-size:15px;border-width:2px}
+.avatar.lg{width:64px;height:64px;font-size:36px}
+.avatar.xl{width:140px;height:140px;font-size:84px;border-width:6px}
+/* ============ Barre du haut ============ */
+#topbar{background:var(--navy);color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between;position:sticky;top:0;z-index:20}
+#topbar h1{font-size:1.15rem;margin:0;white-space:nowrap}
+.turninfo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:.95rem}
+.turninfo .bar{display:inline-block;width:120px;height:10px;background:#33456e;border-radius:99px;overflow:hidden}
+.turninfo .bar i{display:block;height:100%;background:#7fb0ff}
+.pill{background:#24365e;border-radius:99px;padding:4px 12px;white-space:nowrap}
+#topbar nav{display:flex;flex-wrap:wrap;gap:6px}
+#topbar .btn{background:transparent;color:#fff;border-color:#5f77ad;font-size:.95rem;padding:6px 12px}
+#topbar .btn:hover{background:#22345c}
+#topbar .btn[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+main{padding:16px;max-width:1440px;margin:0 auto}
+/* ============ Mise en place ============ */
+.setup{max-width:980px;margin:0 auto}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 18px;flex-wrap:wrap}
+.steps li{flex:1 1 160px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#e4e8f1;color:var(--muted);font-weight:600}
+.steps li .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-weight:800}
+.steps li[aria-current=step]{background:var(--primary);color:#fff}
+.steps li[aria-current=step] .n{color:var(--primary)}
+.steps li.done{background:var(--ok-bg);color:var(--ok)}
+.count-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+@media (max-width:600px){.count-grid{grid-template-columns:repeat(3,1fr)}}
+.count-btn{min-height:110px;border-radius:16px;border:3px solid var(--line);background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;color:var(--muted)}
+.count-btn .big{font-size:2.4rem;font-weight:800;color:var(--text)}
+.count-btn[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.count-btn[aria-pressed=true] .big{color:var(--primary)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.slot{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+.slot small{display:block;color:var(--muted);font-weight:600}
+.slot strong{display:block}
+.slot .empty{color:var(--muted);font-style:italic;font-weight:500}
+.slot[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft)}
+.names-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:12px 0 18px}
+.name-chip{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;text-align:left}
+.name-chip .emo{font-size:26px;line-height:1}
+.name-chip:hover:not([disabled]){border-color:var(--primary);background:var(--primary-soft)}
+.name-chip[aria-pressed=true]{border-color:var(--primary);background:var(--primary);color:#fff}
+.name-chip[disabled]{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch-btn{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #9aa3b5;cursor:pointer;position:relative}
+.swatch-btn[aria-pressed=true]{box-shadow:0 0 0 4px var(--text)}
+.swatch-btn[aria-pressed=true]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px}
+.swatch-btn[disabled]{cursor:not-allowed;border-style:dashed;font-size:22px;display:inline-flex;align-items:center;justify-content:center}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper output{font-size:1.5rem;font-weight:800;min-width:6.5em;text-align:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets .btn[aria-pressed=true],.seg .btn[aria-pressed=true]{background:var(--primary);color:#fff}
+.seg{display:flex;gap:0;margin-bottom:12px}
+.seg .btn{border-radius:0;flex:1}
+.seg .btn:first-child{border-radius:10px 0 0 10px}
+.seg .btn:last-child{border-radius:0 10px 10px 0;border-left:none}
+.mode-card{display:flex;gap:12px;align-items:flex-start;padding:12px;border:3px solid var(--line);border-radius:14px;cursor:pointer;background:#fff;text-align:left;width:100%;margin-bottom:8px}
+.mode-card[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft)}
+.mode-card .emo{font-size:28px}
+.wizard-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+/* ============ Plateau ============ */
+.game{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}
+@media (max-width:1100px){.game{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:4px;width:min(100%,calc(100vh - 110px));min-width:300px;aspect-ratio:1/1;margin:0 auto;background:var(--navy);padding:4px;border-radius:16px;box-shadow:var(--shadow)}
+.cell{background:#fff;position:relative;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;font-size:clamp(10px,1.45vw,13px);line-height:1.15;padding:0 4px 3px;border:3px solid transparent}
+.cell .band{height:15%;min-height:7px;margin:0 -4px 3px}
+.cell .cname{font-weight:700}
+.cell .cprice{color:#333;font-variant-numeric:tabular-nums}
+.cell .cicon{font-size:1.7em;line-height:1;margin-top:4px}
+.cell.corner{background:#fff6dc}
+.cell.special{background:#edf2fb}
+.cell.chance{background:#f2eafc}
+.cell .owner{position:absolute;right:2px;top:17%}
+.cell.owned .cname,.cell.owned .cprice{padding-right:30px}
+.cell .pawns{margin-top:auto;display:flex;flex-wrap:wrap;gap:2px}
+.cell .pawns .avatar{width:2.3em;height:2.3em;font-size:1.25em;border-width:2px}
+.cell.landed{box-shadow:inset 0 0 0 4px var(--focus);animation:pulse 1.4s ease-in-out 2}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 7px var(--focus)}}
+.pawn-moving{transform:scale(1.2);transition:transform .1s}
+.center{grid-row:2/var(--n);grid-column:2/var(--n);background:radial-gradient(circle at 50% 40%,#fff,#eef2fa);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;gap:12px}
+.center .logo{font-size:clamp(20px,3.2vw,38px);font-weight:850;color:var(--navy);letter-spacing:.3px}
+.center .logo span{color:var(--primary)}
+.center .date{font-size:clamp(13px,1.6vw,18px);font-weight:650;background:#fff;border:1px solid var(--line);padding:4px 14px;border-radius:99px}
+.center .result{font-size:clamp(13px,1.6vw,17px)}
+.dice{display:flex;gap:16px}
+.die{width:clamp(46px,6.5vw,72px);height:clamp(46px,6.5vw,72px);background:#fff;border:3px solid #222;border-radius:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-shadow:0 4px 0 #222}
+.pip{width:70%;height:70%;border-radius:50%;align-self:center;justify-self:center}
+.pip.on{background:#111}
+.rolling{animation:shake .45s infinite}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-16deg) translateY(-6px)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg) translateY(2px)}100%{transform:rotate(0)}}
+.turn-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.turn-head h2{margin:0}
+.turn-head small{display:block;color:var(--muted);font-weight:600}
+.events{list-style:none;margin:0 0 12px;padding:0}
+.events li{padding:8px 10px;background:#f6f8fc;border-radius:10px;margin-bottom:6px;border-left:4px solid var(--primary)}
+.who{list-style:none;padding:0;margin:0 0 14px}
+.who li{display:flex;align-items:center;gap:10px;padding:6px 0}
+.prop-card{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px}
+.prop-card .head{padding:14px;color:#fff;font-weight:800;font-size:1.15rem;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.prop-card .body{padding:12px 14px}
+.prop-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.prop-card dt{color:var(--muted)} .prop-card dd{margin:0;font-weight:700;text-align:right}
+.choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
+.choice small{font-weight:500;opacity:.9}
+.company{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px}
+.company.active{background:var(--primary-soft)}
+.company .props{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.company .props i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.3)}
+.log{list-style:none;padding:0;margin:8px 0 0;font-size:.92rem;max-height:260px;overflow:auto}
+.log li{padding:5px 0;border-bottom:1px dashed #dde1e8}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+/* ============ Écran de passage ============ */
+.pass{min-height:calc(100vh - 120px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;border-radius:20px;padding:30px;gap:16px}
+.pass .label{font-size:1.2rem;opacity:.95;font-weight:600}
+.pass h2{font-size:clamp(30px,5vw,54px);margin:0}
+.pass p{font-size:1.15rem;max-width:640px}
+.pass .btn{background:#fff;color:#111;border-color:#fff;font-size:1.3rem;min-height:64px;padding:12px 34px}
+/* ============ Journal ============ */
+.entry-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media (max-width:1100px){.entry-layout{grid-template-columns:1fr}.wide-only{display:none!important}}
+@media (min-width:1101px){.narrow-only{display:none!important}}
+.queue-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.qchip{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:#e4e8f1;font-size:.9rem;font-weight:600}
+.qchip.now{background:var(--primary);color:#fff}
+.statement{background:#fffbea;border:2px solid #e3c55b;border-radius:12px;padding:14px 16px;font-size:1.12rem;margin-bottom:12px}
+.statement .hl{background:#ffe58a;padding:0 3px;border-radius:4px}
+.statement .when{display:block;margin-top:6px;font-size:.95rem;color:var(--muted)}
+.dots{letter-spacing:3px;font-size:1.1rem;color:var(--primary)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:#eef1f6;font-weight:700}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.journal td{border-left:none;border-right:none}
+table.journal input.acct{width:4.6em;text-align:center;font-weight:700}
+table.journal input.amt{width:8.5em;text-align:right;font-variant-numeric:tabular-nums}
+.acct-wrap{display:flex;gap:4px;align-items:center}
+table.journal .aname{display:inline-block;min-width:11em}
+table.journal tr.credit .aname{padding-left:2.5em}
+table.journal tr.active-row{background:#f5f8ff}
+table.journal tr.flag{background:#fff1f1;box-shadow:inset 5px 0 0 var(--err)}
+.aname.unknown{color:var(--err);font-weight:700}
+.bdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.b1{background:var(--b1)}.b2{background:var(--b2)}.b3{background:var(--b3)}.b4{background:var(--b4)}.b6{background:var(--b6)}
+.totals td{font-weight:800;background:#f6f7fa}
+.totals .bad{color:var(--err)}
+.totals .good{color:var(--ok)}
+.totals.flag td{background:#fff1f1}
+.key{border:2px dashed var(--ok);background:var(--ok-bg);border-radius:12px;padding:12px;margin:10px 0}
+.jrn td.indent{padding-left:2.6em}
+.jrn .expl td{font-style:italic;color:var(--muted);border-top:none}
+.plan-side{position:sticky;top:74px;max-height:calc(100vh - 90px);overflow:auto}
+.plan-group{margin-bottom:10px}
+.plan-group h4{margin:6px 0;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.acct-pick{display:flex;width:100%;gap:10px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left;margin-bottom:4px}
+.acct-pick:hover{background:var(--primary-soft);border-color:var(--primary)}
+.acct-pick b{min-width:2.4em;font-variant-numeric:tabular-nums}
+.plan-group.g1 .acct-pick{border-left:5px solid var(--b1)}.plan-group.g2 .acct-pick{border-left:5px solid var(--b2)}.plan-group.g3 .acct-pick{border-left:5px solid var(--b3)}.plan-group.g4 .acct-pick{border-left:5px solid var(--b4)}.plan-group.g6 .acct-pick{border-left:5px solid var(--b6)}
+/* ============ Comptes en T, états ============ */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.taccount{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.taccount h4{text-align:center;margin:0 0 6px;border-bottom:3px solid #222;padding-bottom:4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr}
+.tcols>div{padding:2px 6px;font-size:.92rem}
+.tcols>div:first-child{border-right:3px solid #222}
+.tline{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}
+.ttot{border-top:1px solid #555;margin-top:4px;padding-top:2px;font-weight:700}
+.solde{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.solde input{width:8em;text-align:right}
+.mark{font-weight:800;margin-left:4px}
+.mark.ok{color:var(--ok)} .mark.err{color:var(--err)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs .btn[aria-selected=true]{background:var(--primary);color:#fff}
+.state-table input{width:9em;text-align:right}
+.state-table td.lbl{width:60%}
+.state-table tr.total td{font-weight:800;border-top:2px solid #333}
+.endsteps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.endsteps .btn{border-radius:99px}
+.endsteps .btn[aria-current=step]{background:var(--primary);color:#fff}
+.endsteps .btn.done:not([aria-current=step]){border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+/* ============ Résultats ============ */
+.podium{list-style:none;padding:0;margin:0}
+.podium li{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;margin-bottom:6px;background:#f6f8fc}
+.podium li:first-child{background:#fff6d6;border:2px solid #e3b400}
+.podium .medal{font-size:28px;width:36px;text-align:center}
+.podium .val{margin-left:auto;font-weight:800;text-align:right}
+/* ============ Modale ============ */
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.menu-list .btn{justify-content:flex-start;width:100%}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  #topbar,.noprint,.btn{display:none!important}
+  body{background:#fff} main{padding:0} .card{border:none;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Aller au contenu</a>
+<header id="topbar"></header>
+<main id="app" tabindex="-1"></main>
+<div id="modal-root"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<input type="file" id="import-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true">
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURATION DU JEU — L'ENSEIGNANT PEUT MODIFIER CETTE SECTION
+   ---------------------------------------------------------------------
+   - Montants : entiers, multiples de 50 $.
+   - Les textes {montant}, {comptant}, {emprunt}, {credit}, {immeuble},
+     {joueur} et {prix} sont remplacés automatiquement par le moteur.
+   - Lignes d'écriture : ['D' ou 'C', numéro du compte, montant utilisé].
+   ===================================================================== */
+const CONFIG = {
+  titre: 'Quartiers & Comptes',
+  annee: '20X3',               // année fictive affichée dans les dates
+  regles: {
+    investissementDefaut: 10000, // investissement de départ proposé
+    toursDefaut: 8,              // nombre de tours proposé
+    toursMax: 100,
+    honorairesDepart: 1000,      // honoraires encaissés en passant le Départ
+    tauxLoyer: 0.20,             // loyer = 20 % du prix, arrondi à 50 $
+    multiplicateurGroupe: 2,     // loyer doublé si le groupe est complet
+    joursParTour: 2,             // chaque tour complet avance de 2 jours
+    trancheEmprunt: 1000         // prêt automatique arrondi à la tranche de 1 000 $ supérieure
+  },
+
+  // Couleurs offertes aux joueurs (contraste suffisant avec du texte blanc)
+  couleursJoueurs: [
+    { nom: 'Bleu', code: '#1f4fbf' }, { nom: 'Rouge', code: '#b3261e' },
+    { nom: 'Vert', code: '#1b6e36' }, { nom: 'Violet', code: '#6b3fa0' },
+    { nom: 'Orange brûlé', code: '#a14a00' }, { nom: 'Sarcelle', code: '#00687a' },
+    { nom: 'Anthracite', code: '#3d4451' }, { nom: 'Framboise', code: '#a3175f' }
+  ],
+
+  // Noms offerts aux joueurs (aucune saisie libre). L'entreprise s'appellera « Gestion [nom] ».
+  // On peut ajouter, retirer ou modifier des noms ; l'emoji sert de pion.
+  nomsParPage: 12, // nombre de noms affichés à la fois (bouton « Autres noms » pour en voir d'autres)
+  nomsJoueurs: [
+    { nom: 'Castor Agile', emoji: '🦫' }, { nom: 'Hibou Sage', emoji: '🦉' }, { nom: 'Renard Futé', emoji: '🦊' },
+    { nom: 'Loutre Joyeuse', emoji: '🦦' }, { nom: 'Ours Brave', emoji: '🐻' }, { nom: 'Raton Malin', emoji: '🦝' },
+    { nom: 'Écureuil Vif', emoji: '🐿️' }, { nom: 'Lièvre Pressé', emoji: '🐇' }, { nom: 'Tortue Sereine', emoji: '🐢' },
+    { nom: 'Baleine Douce', emoji: '🐋' }, { nom: 'Faucon Alerte', emoji: '🦅' }, { nom: 'Panda Poli', emoji: '🐼' },
+    { nom: 'Hérisson Curieux', emoji: '🦔' }, { nom: 'Loup Loyal', emoji: '🐺' }, { nom: 'Cerf Élégant', emoji: '🦌' },
+    { nom: 'Grenouille Agile', emoji: '🐸' }, { nom: 'Abeille Active', emoji: '🐝' }, { nom: 'Manchot Rieur', emoji: '🐧' },
+    { nom: 'Canard Calme', emoji: '🦆' }, { nom: 'Pieuvre Habile', emoji: '🐙' }, { nom: 'Papillon Léger', emoji: '🦋' },
+    { nom: 'Dauphin Rapide', emoji: '🐬' }, { nom: 'Lion Fier', emoji: '🦁' }, { nom: 'Tigre Zen', emoji: '🐯' },
+    { nom: 'Koala Tranquille', emoji: '🐨' }, { nom: 'Girafe Géniale', emoji: '🦒' }, { nom: 'Éléphant Patient', emoji: '🐘' },
+    { nom: 'Perroquet Bavard', emoji: '🦜' }, { nom: 'Chat Rusé', emoji: '🐱' }, { nom: 'Chien Fidèle', emoji: '🐶' },
+    { nom: 'Lapin Prudent', emoji: '🐰' }, { nom: 'Souris Discrète', emoji: '🐭' }, { nom: 'Cheval Fougueux', emoji: '🐴' },
+    { nom: 'Licorne Rêveuse', emoji: '🦄' }, { nom: 'Escargot Tenace', emoji: '🐌' }, { nom: 'Coccinelle Polie', emoji: '🐞' }
+  ],
+
+  // Plan comptable. {nom} = nom du joueur. role : sert aux états financiers.
+  comptes: [
+    { no: 100, nom: 'Encaisse' },
+    { no: 110, nom: 'Clients' },
+    { no: 120, nom: 'Fournitures de bureau' },
+    { no: 130, nom: 'Assurance payée d’avance' },
+    { no: 170, nom: 'Immeubles' },
+    { no: 200, nom: 'Fournisseurs' },
+    { no: 220, nom: 'Produits reçus d’avance' },
+    { no: 250, nom: 'Emprunt bancaire' },
+    { no: 300, nom: '{nom} – Capital', role: 'capital' },
+    { no: 310, nom: '{nom} – Prélèvements', role: 'prelevements' },
+    { no: 400, nom: 'Honoraires de gestion' },
+    { no: 410, nom: 'Produits de location' },
+    { no: 600, nom: 'Loyer' },
+    { no: 610, nom: 'Électricité' },
+    { no: 620, nom: 'Publicité' },
+    { no: 630, nom: 'Réparations' },
+    { no: 640, nom: 'Salaires' }
+  ],
+  blocs: { 1: 'actifs', 2: 'passifs', 3: 'capitaux propres', 4: 'produits', 6: 'charges' },
+
+  // 8 groupes de 2 immeubles (la couleur ne sert qu'au bandeau)
+  groupes: [
+    { nom: 'Brun', couleur: '#7a4a1f' }, { nom: 'Ciel', couleur: '#5aa9e6' },
+    { nom: 'Rose', couleur: '#c2185b' }, { nom: 'Orange', couleur: '#ef6c00' },
+    { nom: 'Rouge', couleur: '#d32f2f' }, { nom: 'Jaune', couleur: '#f2b705' },
+    { nom: 'Vert', couleur: '#2e7d32' }, { nom: 'Marine', couleur: '#1a237e' }
+  ],
+
+  // Plateau : 24 cases parcourues dans le sens horaire (le nombre doit être un multiple de 4).
+  // types : depart, immeuble, chance, electricite, publicite, assurance, reparations, neutre
+  plateau: [
+    { type: 'depart', nom: 'Départ' },
+    { type: 'immeuble', nom: 'Rue des Érables', groupe: 0, prix: 1500 },
+    { type: 'immeuble', nom: 'Rue des Pins', groupe: 0, prix: 1600 },
+    { type: 'chance', nom: 'Chance' },
+    { type: 'immeuble', nom: 'Quartier du Moulin', groupe: 1, prix: 2000 },
+    { type: 'immeuble', nom: 'Côte des Saules', groupe: 1, prix: 2200 },
+    { type: 'electricite', nom: 'Électricité' },
+    { type: 'immeuble', nom: 'Place du Marché', groupe: 2, prix: 2600 },
+    { type: 'immeuble', nom: 'Rue de la Gare', groupe: 2, prix: 2800 },
+    { type: 'publicite', nom: 'Publicité' },
+    { type: 'immeuble', nom: 'Parc des Bouleaux', groupe: 3, prix: 3200 },
+    { type: 'immeuble', nom: 'Rue Belvédère', groupe: 3, prix: 3400 },
+    { type: 'chance', nom: 'Chance' },
+    { type: 'immeuble', nom: 'Boulevard du Lac', groupe: 4, prix: 3800 },
+    { type: 'immeuble', nom: 'Rue des Cèdres', groupe: 4, prix: 4000 },
+    { type: 'assurance', nom: 'Assurance' },
+    { type: 'immeuble', nom: 'Vieux-Quai', groupe: 5, prix: 4400 },
+    { type: 'immeuble', nom: 'Rue du Fleuve', groupe: 5, prix: 4600 },
+    { type: 'reparations', nom: 'Réparations urgentes' },
+    { type: 'immeuble', nom: 'Domaine des Ormes', groupe: 6, prix: 5000 },
+    { type: 'immeuble', nom: 'Promenade du Port', groupe: 6, prix: 5200 },
+    { type: 'chance', nom: 'Chance' },
+    { type: 'immeuble', nom: 'Colline des Chênes', groupe: 7, prix: 5400 },
+    { type: 'immeuble', nom: 'Avenue du Belvédère', groupe: 7, prix: 5600 }
+  ],
+
+  // Cases spéciales : opération générée et montants (min et max, par tranches de 50 $)
+  speciales: {
+    electricite: { op: 7, min: 150, max: 400, comptant: false },
+    publicite:   { op: 8, min: 200, max: 600, comptant: true },
+    assurance:   { op: 9, mensuelMin: 100, mensuelMax: 200, mois: 6, comptant: true },
+    reparations: { op: 10, min: 200, max: 800, comptant: true }
+  },
+
+  // Modèles d'opérations : énoncé vu par le joueur et écriture attendue.
+  // « autre » = écriture du second joueur pour les opérations à deux joueurs.
+  operations: {
+    0:  { nom: 'Investissement initial', enonce: 'Vous investissez {montant} comptant pour démarrer votre entreprise.', lignes: [['D', 100, 'montant'], ['C', 300, 'montant']] },
+    1:  { nom: 'Investissement additionnel', enonce: 'Vous investissez {montant} de plus, comptant, dans votre entreprise.', lignes: [['D', 100, 'montant'], ['C', 300, 'montant']] },
+    2:  { nom: 'Honoraires du Départ', enonce: 'Votre entreprise passe le Départ et encaisse ses honoraires de gestion du mois : {montant}.', lignes: [['D', 100, 'montant'], ['C', 400, 'montant']] },
+    3:  { nom: 'Achat d’un immeuble comptant', enonce: 'Vous achetez l’immeuble « {immeuble} » au prix de {montant} et payez comptant.', lignes: [['D', 170, 'montant'], ['C', 100, 'montant']] },
+    4:  { nom: 'Achat d’un immeuble moitié emprunté', enonce: 'Vous achetez l’immeuble « {immeuble} » au prix de {montant} : vous payez {comptant} comptant et la banque vous prête {emprunt}.', lignes: [['D', 170, 'montant'], ['C', 100, 'comptant'], ['C', 250, 'emprunt']] },
+    5:  { nom: 'Loyer payé', enonce: 'Vous payez comptant un loyer de {montant} à {joueur} pour son immeuble « {immeuble} ».', lignes: [['D', 600, 'montant'], ['C', 100, 'montant']] },
+    6:  { nom: 'Loyer reçu', enonce: '{joueur} vous paie comptant un loyer de {montant} pour votre immeuble « {immeuble} ».', lignes: [['D', 100, 'montant'], ['C', 410, 'montant']] },
+    7:  { nom: 'Facture d’électricité à payer', enonce: 'Vous recevez une facture d’électricité de {montant}, payable le mois prochain.', lignes: [['D', 610, 'montant'], ['C', 200, 'montant']] },
+    8:  { nom: 'Publicité payée comptant', enonce: 'Vous payez comptant une annonce publicitaire de {montant}.', lignes: [['D', 620, 'montant'], ['C', 100, 'montant']] },
+    9:  { nom: 'Assurance payée d’avance', enonce: 'Vous payez comptant {montant} pour une police d’assurance de 6 mois.', lignes: [['D', 130, 'montant'], ['C', 100, 'montant']] },
+    10: { nom: 'Réparations urgentes comptant', enonce: 'Vous payez comptant {montant} pour des réparations urgentes.', lignes: [['D', 630, 'montant'], ['C', 100, 'montant']] },
+    11: { nom: 'Avance d’un client', enonce: 'Un client vous verse {montant} comptant pour des services de gestion qui seront rendus plus tard.', lignes: [['D', 100, 'montant'], ['C', 220, 'montant']] },
+    12: { nom: 'Honoraires facturés à crédit', enonce: 'Vous facturez {montant} d’honoraires de gestion à un client, payables dans 30 jours.', lignes: [['D', 110, 'montant'], ['C', 400, 'montant']] },
+    13: { nom: 'Encaissement d’un client', enonce: 'Un client vous paie {montant} sur son compte.', lignes: [['D', 100, 'montant'], ['C', 110, 'montant']] },
+    14: { nom: 'Paiement à un fournisseur', enonce: 'Vous payez {montant} à un fournisseur sur votre compte.', lignes: [['D', 200, 'montant'], ['C', 100, 'montant']] },
+    15: { nom: 'Retrait du propriétaire', enonce: 'Vous retirez {montant} de l’encaisse de l’entreprise pour votre usage personnel.', lignes: [['D', 310, 'montant'], ['C', 100, 'montant']] },
+    16: { nom: 'Salaire payé', enonce: 'Vous payez comptant le salaire de votre employé : {montant}.', lignes: [['D', 640, 'montant'], ['C', 100, 'montant']] },
+    17: { nom: 'Fournitures achetées à crédit', enonce: 'Vous achetez à crédit des fournitures de bureau : {montant}.', lignes: [['D', 120, 'montant'], ['C', 200, 'montant']] },
+    18: { nom: 'Service payé d’avance rendu', enonce: 'Vous rendez à un client des services de gestion de {montant} qu’il avait payés d’avance.', lignes: [['D', 220, 'montant'], ['C', 400, 'montant']] },
+    19: { nom: 'Emprunt bancaire', enonce: 'Vous empruntez {montant} à la banque.', lignes: [['D', 100, 'montant'], ['C', 250, 'montant']] },
+    20: { nom: 'Remboursement d’emprunt', enonce: 'Vous remboursez {montant} sur votre emprunt bancaire.', lignes: [['D', 250, 'montant'], ['C', 100, 'montant']] },
+    21: { nom: 'Honoraires en partie comptant', enonce: 'Vous rendez des services de gestion de {montant} : le client paie {comptant} comptant et paiera {credit} plus tard.', lignes: [['D', 100, 'comptant'], ['D', 110, 'credit'], ['C', 400, 'montant']] },
+    22: { nom: 'Facture de réparations à payer', enonce: 'Vous recevez une facture de réparations de {montant}, payable plus tard.', lignes: [['D', 630, 'montant'], ['C', 200, 'montant']] },
+    23: { nom: 'Prêt automatique de la banque', enonce: 'Votre encaisse est insuffisante : la banque vous prête automatiquement {montant}.', lignes: [['D', 100, 'montant'], ['C', 250, 'montant']] },
+    // Opérations à deux joueurs
+    24: { nom: 'Gestion d’immeuble entre joueurs (à crédit)',
+          enonce: 'Vous gérez un immeuble pour {joueur} et lui facturez {montant} d’honoraires, payables plus tard.',
+          lignes: [['D', 110, 'montant'], ['C', 400, 'montant']],
+          autre: { enonce: '{joueur} gère un de vos immeubles et vous facture {montant}, payables plus tard.', lignes: [['D', 600, 'montant'], ['C', 200, 'montant']] } },
+    25: { nom: 'Règlement d’une dette entre joueurs',
+          enonce: '{joueur} vous paie comptant les {montant} qu’elle ou il vous doit.',
+          lignes: [['D', 100, 'montant'], ['C', 110, 'montant']],
+          autre: { enonce: 'Vous payez comptant à {joueur} les {montant} que vous lui devez.', lignes: [['D', 200, 'montant'], ['C', 100, 'montant']] } },
+    26: { nom: 'Location d’un bureau entre joueurs',
+          enonce: 'Vous louez pour un mois un bureau dans l’immeuble « {immeuble} » de {joueur} et payez {montant} comptant.',
+          lignes: [['D', 600, 'montant'], ['C', 100, 'montant']],
+          autre: { enonce: '{joueur} loue pour un mois un bureau dans votre immeuble « {immeuble} » et vous paie {montant} comptant.', lignes: [['D', 100, 'montant'], ['C', 410, 'montant']] } }
+  },
+
+  // Cartes Chance : opération, montants min et max, poids (fréquence relative).
+  // Une carte n'est tirée que si elle est possible (soldes suffisants, dette existante, etc.).
+  chance: [
+    { op: 1,  min: 1000, max: 3000, poids: 1 },
+    { op: 11, min: 300,  max: 1500, poids: 1 },
+    { op: 12, min: 500,  max: 2000, poids: 1 },
+    { op: 13, min: 300,  max: 1500, poids: 1 },
+    { op: 14, min: 150,  max: 1000, poids: 1 },
+    { op: 15, min: 200,  max: 1000, poids: 1 },
+    { op: 16, min: 500,  max: 1500, poids: 1 },
+    { op: 17, min: 100,  max: 600,  poids: 1 },
+    { op: 18, min: 200,  max: 1500, poids: 1 },
+    { op: 19, min: 1000, max: 5000, poids: 1 },
+    { op: 20, min: 500,  max: 2000, poids: 1 },
+    { op: 21, min: 300,  max: 1000, poids: 1 },
+    { op: 22, min: 200,  max: 1000, poids: 1 },
+    { op: 24, min: 500,  max: 1500, poids: 1 },   // deux joueurs
+    { op: 25, min: 0,    max: 0,    poids: 1.5 }, // deux joueurs (montant = dette existante)
+    { op: 26, min: 300,  max: 1000, poids: 1 }    // deux joueurs
+  ]
+};
+/* ======================= FIN DE LA CONFIGURATION ======================= */
+
+const STORAGE_KEY = 'quartiersEtComptes.partie.v1';
+const NBSP = '\u00A0';
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const JOURS_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const PLAN = new Map(CONFIG.comptes.map(c => [c.no, c]));
+const ROLE = r => (CONFIG.comptes.find(c => c.role === r) || {}).no;
+
+/* ---------------------------- Utilitaires ---------------------------- */
+function fmt(n) {
+  const neg = n < 0;
+  const s = String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+  return (neg ? '−' : '') + s + NBSP + '$';
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function dayToDM(d) { let m = 0; while (m < 11 && d >= JOURS_MOIS[m]) { d -= JOURS_MOIS[m]; m++; } return { jour: d + 1, mois: m }; }
+function dmToDay(j, m) { if (!(m >= 0 && m <= 11) || !(j >= 1 && j <= JOURS_MOIS[m])) return null; let d = 0; for (let i = 0; i < m; i++) d += JOURS_MOIS[i]; return d + j - 1; }
+function fmtDate(d) { const x = dayToDM(d); return (x.jour === 1 ? '1er' : x.jour) + ' ' + MOIS[x.mois] + ' ' + CONFIG.annee; }
+function parseMontant(s) {
+  s = String(s == null ? '' : s).replace(/[\s\u00A0\u202F$]/g, '').replace('−', '-');
+  if (s === '') return null;
+  if (!/^-?\d+$/.test(s)) return NaN;
+  return parseInt(s, 10);
+}
+function randInt(rng, a, b) { return a + Math.floor(rng() * (b - a + 1)); }
+function randAmt(rng, min, max) { return min + 50 * randInt(rng, 0, Math.floor((max - min) / 50)); }
+function floor50(x) { return Math.floor(x / 50) * 50; }
+function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
+function bloc(no) { return Math.floor(no / 100); }
+function acctName(no, playerName) { const c = PLAN.get(no); return c ? c.nom.replace('{nom}', playerName) : null; }
+function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] === undefined ? m : (typeof vars[k] === 'number' ? fmt(vars[k]) : vars[k])); }
+function rentOf(price) { return Math.round(price * CONFIG.regles.tauxLoyer / 50) * 50; }
+function acctsOfBloc(b) { return CONFIG.comptes.filter(c => bloc(c.no) === b && !c.role).map(c => c.no); }
+// Solde « naturel » : positif du côté normal du compte
+function isDebitNature(no) { const b = bloc(no); return b === 1 || b === 6 || no === ROLE('prelevements'); }
+function natural(no, signed) { return isDebitNature(no) ? signed : -signed; }
+
+/* ------------------------------ Moteur ------------------------------- */
+function newGame(opts) {
+  const n = opts.players.length;
+  const s = {
+    version: 1, mode: opts.mode, invest: opts.invest, tours: opts.tours, peerReview: !!opts.peerReview,
+    turn: 1, current: 0, rolled: false, pendingBuy: null, phase: 'play',
+    queue: [], nextId: 1, nextPair: 1, endIndex: 0, lastRoll: null, lastLanding: null,
+    owner: CONFIG.plateau.map(() => null),
+    owes: Array.from({ length: n }, () => Array(n).fill(0)), // owes[a][b] = montant que a doit à b
+    log: [],
+    recent: [],
+    players: opts.players.map(p => ({ name: p.name, emoji: p.emoji || '', company: 'Gestion ' + p.name, color: p.color, pos: 0, ledger: {}, totDr: 0, totCr: 0, journal: [], records: [], end: {} }))
+  };
+  s.players.forEach((p, i) => addEntry(s, i, 0, { montant: opts.invest }));
+  addLog(s, 'La partie commence le ' + fmtDate(0) + '. Chaque joueur inscrit d’abord son investissement initial.');
+  return s;
+}
+function currentDay(s) { return (s.turn - 1) * CONFIG.regles.joursParTour; }
+function addLog(s, t) { s.log.push(t); if (s.log.length > 150) s.log.shift(); if (s.recent) { s.recent.push(t); if (s.recent.length > 12) s.recent.shift(); } }
+function bal(s, p, acct) { return s.players[p].ledger[acct] || 0; }
+function company(s, i) { return s.players[i].company; }
+function post(s, p, lines) {
+  const pl = s.players[p];
+  let d = 0, c = 0;
+  for (const l of lines) { d += l.dr; c += l.cr; }
+  if (d !== c || d <= 0) throw new Error('Écriture déséquilibrée');
+  for (const l of lines) { pl.ledger[l.acct] = (pl.ledger[l.acct] || 0) + l.dr - l.cr; }
+  pl.totDr += d; pl.totCr += c;
+  if (s._onPost) s._onPost(s, p);
+}
+function buildLines(op, vars, side) {
+  const def = CONFIG.operations[op]; const spec = side === 'autre' ? def.autre : def;
+  return spec.lignes.map(([c, acct, key]) => ({ acct, dr: c === 'D' ? vars[key] : 0, cr: c === 'C' ? vars[key] : 0 }));
+}
+function addEntry(s, p, op, vars, side) {
+  side = side || 'principal';
+  const def = CONFIG.operations[op]; const spec = side === 'autre' ? def.autre : def;
+  const lines = buildLines(op, vars, side);
+  post(s, p, lines);
+  const item = { id: s.nextId++, player: p, op, side, day: currentDay(s), text: fill(spec.enonce, vars), lines, attempts: 0, pair: vars.pair || null };
+  s.queue.push(item);
+  return item;
+}
+// Prêt automatique si un paiement comptant dépasse l'encaisse (écriture distincte, avant le paiement)
+function ensureCash(s, p, amount) {
+  const cash = bal(s, p, 100);
+  if (cash < amount) {
+    const T = CONFIG.regles.trancheEmprunt;
+    const loan = Math.ceil((amount - cash) / T) * T;
+    addEntry(s, p, 23, { montant: loan });
+    addLog(s, company(s, p) + ' manque d’encaisse : la banque lui prête ' + fmt(loan) + '.');
+  }
+}
+function extAR(s, p) { let x = bal(s, p, 110); s.owes.forEach((row, j) => { x -= row[p]; }); return x; }
+function extAP(s, p) { let x = -bal(s, p, 200); s.owes[p].forEach(v => { x -= v; }); return x; }
+function groupComplete(s, o, g) { return CONFIG.plateau.every((sq, i) => sq.type !== 'immeuble' || sq.groupe !== g || s.owner[i] === o); }
+function rentFor(s, pos) {
+  const sq = CONFIG.plateau[pos]; const o = s.owner[pos];
+  let r = rentOf(sq.prix);
+  if (o !== null && groupComplete(s, o, sq.groupe)) r *= CONFIG.regles.multiplicateurGroupe;
+  return r;
+}
+function cashPart(price) { return Math.ceil(price / 2 / 50) * 50; }
+function canRoll(s) { return s.phase === 'play' && !s.queue.length && !s.rolled && s.pendingBuy === null; }
+function canNext(s) { return s.phase === 'play' && !s.queue.length && s.rolled && s.pendingBuy === null; }
+function canEnd(s) { return s.phase === 'play' && !s.queue.length && s.pendingBuy === null; }
+
+function roll(s, d1, d2, rng) {
+  if (!canRoll(s)) throw new Error('Lancer interdit');
+  const p = s.current, pl = s.players[p], n = CONFIG.plateau.length;
+  const from = pl.pos, total = d1 + d2, to = (from + total) % n;
+  s.recent = [];
+  pl.pos = to; s.rolled = true; s.lastRoll = [d1, d2]; s.lastLanding = to;
+  addLog(s, pl.name + ' obtient ' + d1 + ' + ' + d2 + ' = ' + total + ' et arrive sur « ' + CONFIG.plateau[to].nom + ' ».');
+  if (from + total >= n) {
+    addEntry(s, p, 2, { montant: CONFIG.regles.honorairesDepart });
+    addLog(s, company(s, p) + ' passe le Départ : honoraires de ' + fmt(CONFIG.regles.honorairesDepart) + '.');
+  }
+  resolveSquare(s, p, rng);
+  return { from, to, total };
+}
+function resolveSquare(s, p, rng) {
+  const pl = s.players[p], pos = pl.pos, sq = CONFIG.plateau[pos];
+  if (sq.type === 'immeuble') {
+    const o = s.owner[pos];
+    if (o === null) {
+      const cash = bal(s, p, 100);
+      if (cash >= cashPart(sq.prix)) s.pendingBuy = pos;
+      else addLog(s, 'Encaisse insuffisante pour acheter « ' + sq.nom + ' ».');
+    } else if (o === p) {
+      addLog(s, pl.name + ' est dans son propre immeuble : rien à payer.');
+    } else {
+      const m = rentFor(s, pos), pair = s.nextPair++;
+      ensureCash(s, p, m);
+      addEntry(s, p, 5, { montant: m, joueur: company(s, o), immeuble: sq.nom, pair });
+      addEntry(s, o, 6, { montant: m, joueur: company(s, p), immeuble: sq.nom, pair });
+      addLog(s, company(s, p) + ' paie un loyer de ' + fmt(m) + ' à ' + company(s, o) + '.');
+    }
+  } else if (sq.type === 'chance') {
+    drawChance(s, p, rng);
+  } else if (CONFIG.speciales[sq.type]) {
+    const sp = CONFIG.speciales[sq.type];
+    const m = sp.mois ? randAmt(rng, sp.mensuelMin, sp.mensuelMax) * sp.mois : randAmt(rng, sp.min, sp.max);
+    if (sp.comptant) ensureCash(s, p, m);
+    addEntry(s, p, sp.op, { montant: m });
+    addLog(s, company(s, p) + ' : ' + CONFIG.operations[sp.op].nom.toLowerCase() + ' (' + fmt(m) + ').');
+  } else if (sq.type === 'neutre') {
+    addLog(s, 'Rien ne se passe.');
+  }
+}
+function decide(s, choice) {
+  const pos = s.pendingBuy; if (pos === null) throw new Error('Aucun achat en attente');
+  const p = s.current, sq = CONFIG.plateau[pos], cash = bal(s, p, 100);
+  if (choice === 'cash') {
+    if (cash < sq.prix) throw new Error('Encaisse insuffisante');
+    addEntry(s, p, 3, { montant: sq.prix, immeuble: sq.nom });
+    s.owner[pos] = p;
+    addLog(s, company(s, p) + ' achète « ' + sq.nom + ' » comptant (' + fmt(sq.prix) + ').');
+  } else if (choice === 'half') {
+    const c = cashPart(sq.prix);
+    if (cash < c) throw new Error('Encaisse insuffisante');
+    addEntry(s, p, 4, { montant: sq.prix, comptant: c, emprunt: sq.prix - c, immeuble: sq.nom });
+    s.owner[pos] = p;
+    addLog(s, company(s, p) + ' achète « ' + sq.nom + ' » : moitié comptant, moitié emprunt.');
+  } else {
+    addLog(s, company(s, p) + ' passe son tour d’achat.');
+  }
+  s.pendingBuy = null;
+}
+function chanceCandidates(s, p, rng) {
+  const n = s.players.length, cash = bal(s, p, 100);
+  const others = []; for (let i = 0; i < n; i++) if (i !== p) others.push(i);
+  const out = [];
+  for (const card of CONFIG.chance) {
+    const R = () => randAmt(rng, card.min, card.max);
+    let fn = null;
+    switch (card.op) {
+      case 1: case 11: case 12: case 17: case 19: case 22:
+        fn = () => addEntry(s, p, card.op, { montant: R() }); break;
+      case 16:
+        fn = () => { const m = R(); ensureCash(s, p, m); addEntry(s, p, 16, { montant: m }); }; break;
+      case 13: { const cap = floor50(extAR(s, p)); if (cap >= 50) fn = () => addEntry(s, p, 13, { montant: Math.min(R(), cap) }); break; }
+      case 14: { const cap = floor50(Math.min(extAP(s, p), cash)); if (cap >= 50) fn = () => addEntry(s, p, 14, { montant: Math.min(R(), cap) }); break; }
+      case 15: { const cap = floor50(cash); if (cap >= 50) fn = () => addEntry(s, p, 15, { montant: Math.min(R(), cap) }); break; }
+      case 18: { const cap = floor50(-bal(s, p, 220)); if (cap >= 50) fn = () => addEntry(s, p, 18, { montant: Math.min(R(), cap) }); break; }
+      case 20: { const cap = floor50(Math.min(-bal(s, p, 250), cash)); if (cap >= 50) fn = () => addEntry(s, p, 20, { montant: Math.min(R(), cap) }); break; }
+      case 21:
+        fn = () => { const a = R(), b = R(); addEntry(s, p, 21, { comptant: a, credit: b, montant: a + b }); }; break;
+      case 24:
+        if (others.length) fn = () => {
+          const y = pick(others, rng), m = R(), pair = s.nextPair++;
+          addEntry(s, p, 24, { montant: m, joueur: company(s, y), pair });
+          addEntry(s, y, 24, { montant: m, joueur: company(s, p), pair }, 'autre');
+          s.owes[y][p] += m;
+        }; break;
+      case 25: {
+        const ys = others.filter(y => s.owes[y][p] > 0);
+        if (ys.length) fn = () => {
+          const y = pick(ys, rng), m = s.owes[y][p], pair = s.nextPair++;
+          s.owes[y][p] = 0; // la dette réciproque est soldée par ces deux écritures
+          addEntry(s, p, 25, { montant: m, joueur: company(s, y), pair });
+          ensureCash(s, y, m);
+          addEntry(s, y, 25, { montant: m, joueur: company(s, p), pair }, 'autre');
+        }; break;
+      }
+      case 26: {
+        const ys = others.filter(y => s.owner.indexOf(y) >= 0);
+        if (ys.length) fn = () => {
+          const y = pick(ys, rng);
+          const props = []; s.owner.forEach((o, i) => { if (o === y) props.push(i); });
+          const sq = CONFIG.plateau[pick(props, rng)], m = R(), pair = s.nextPair++;
+          ensureCash(s, p, m);
+          addEntry(s, p, 26, { montant: m, joueur: company(s, y), immeuble: sq.nom, pair });
+          addEntry(s, y, 26, { montant: m, joueur: company(s, p), immeuble: sq.nom, pair }, 'autre');
+        }; break;
+      }
+    }
+    if (fn) out.push({ card, fn });
+  }
+  return out;
+}
+function drawChance(s, p, rng) {
+  const cands = chanceCandidates(s, p, rng);
+  const total = cands.reduce((a, c) => a + (c.card.poids || 1), 0);
+  let r = rng() * total, chosen = cands[cands.length - 1];
+  for (const c of cands) { r -= (c.card.poids || 1); if (r < 0) { chosen = c; break; } }
+  addLog(s, s.players[p].name + ' tire une carte Chance : ' + CONFIG.operations[chosen.card.op].nom.toLowerCase() + '.');
+  chosen.fn();
+  return chosen.card.op;
+}
+function nextPlayer(s) {
+  if (!canNext(s)) throw new Error('Passage interdit');
+  s.rolled = false; s.lastRoll = null;
+  s.current++;
+  if (s.current >= s.players.length) {
+    s.current = 0; s.turn++;
+    if (s.turn > s.tours) { s.turn = s.tours; endGame(s); return; }
+  }
+  addLog(s, 'Au tour de ' + s.players[s.current].name + '.');
+}
+function endGame(s) {
+  if (s.queue.length || s.pendingBuy !== null) throw new Error('Écritures en attente');
+  s.phase = 'end'; s.endIndex = 0;
+  addLog(s, 'Fin de la partie. Chaque joueur complète ses soldes, sa balance et ses états financiers.');
+}
+
+/* ---------------------- Vérification des écritures ---------------------- */
+const MESSAGES = {
+  balance: 'Les débits n’égalent pas les crédits.',
+  accounts: 'Un compte ne convient pas.',
+  side: 'Un compte n’est pas du bon côté.',
+  amount: 'Un montant n’est pas exact.',
+  date: 'La date n’est pas la bonne.'
+};
+function aggregate(lines) { const m = new Map(); for (const l of lines) m.set(l.acct, (m.get(l.acct) || 0) + (l.dr || 0) - (l.cr || 0)); return m; }
+function checkEntry(item, given) {
+  let sumD = 0, sumC = 0;
+  for (const l of given.lines) { sumD += l.dr || 0; sumC += l.cr || 0; }
+  if (sumD !== sumC || sumD === 0) return { ok: false, code: 'balance', sumD, sumC };
+  const exp = aggregate(item.lines), got = aggregate(given.lines);
+  const missing = [...exp.keys()].filter(a => !got.has(a)), extra = [...got.keys()].filter(a => !exp.has(a));
+  if (missing.length || extra.length) return { ok: false, code: 'accounts', missing, extra };
+  for (const [a, v] of exp) { if (Math.sign(got.get(a)) !== Math.sign(v)) return { ok: false, code: 'side', acct: a, debit: v > 0 }; }
+  for (const [a, v] of exp) { const g = got.get(a); if (g !== v) return { ok: false, code: 'amount', acct: a, high: Math.abs(g) > Math.abs(v) }; }
+  if (given.day !== item.day) return { ok: false, code: 'date' };
+  return { ok: true };
+}
+function sideReason(no, debit) {
+  const b = bloc(no);
+  if (no === ROLE('prelevements')) return 'Les prélèvements augmentent au débit.';
+  if (b === 1) return debit ? 'Un actif augmente au débit.' : 'Un actif diminue au crédit.';
+  if (b === 2) return debit ? 'Un passif diminue au débit.' : 'Un passif augmente au crédit.';
+  if (b === 3) return debit ? 'Le capital diminue au débit.' : 'Le capital augmente au crédit.';
+  if (b === 4) return 'Les produits s’inscrivent au crédit.';
+  if (b === 6) return 'Les charges s’inscrivent au débit.';
+  return '';
+}
+function hintFor(res, item, playerName) {
+  switch (res.code) {
+    case 'balance': return 'Total des débits : ' + fmt(res.sumD) + ' ; total des crédits : ' + fmt(res.sumC) + '. L’écart est de ' + fmt(Math.abs(res.sumD - res.sumC)) + '.';
+    case 'accounts': {
+      const parts = [];
+      if (res.missing.length) { const b = bloc(res.missing[0]); parts.push('Il manque un compte qui commence par ' + b + ', bloc des ' + (CONFIG.blocs[b] || '?') + '.'); }
+      if (res.extra.length) { const a = res.extra[0]; parts.push('Le compte ' + a + (PLAN.has(a) ? ' ' + acctName(a, playerName) : '') + ' ne fait pas partie de cette écriture.'); }
+      return parts.join(' ');
+    }
+    case 'side': return 'Le compte ' + res.acct + ' ' + acctName(res.acct, playerName) + ' doit être inscrit au ' + (res.debit ? 'débit' : 'crédit') + '. ' + sideReason(res.acct, res.debit);
+    case 'amount': return 'Le montant du compte ' + res.acct + ' ' + acctName(res.acct, playerName) + ' est trop ' + (res.high ? 'élevé' : 'bas') + '. Relis l’énoncé.';
+    case 'date': return 'L’écriture doit porter la date du tour : ' + fmtDate(item.day) + '.';
+  }
+  return '';
+}
+function sortLines(lines) { return lines.filter(l => l.dr > 0).concat(lines.filter(l => !(l.dr > 0))).map(l => ({ acct: l.acct, dr: l.dr || 0, cr: l.cr || 0 })); }
+function recordEntry(s, item, given, res) {
+  const pl = s.players[item.player];
+  const lines = sortLines(given.lines);
+  pl.journal.push({ id: item.id, day: given.day, lines, expl: given.expl, op: item.op, text: item.text });
+  pl.records.push({ id: item.id, op: item.op, attempts: item.attempts, correct: !!res.ok, code: res.code || null, text: item.text, expected: item.lines, expectedDay: item.day, given: { day: given.day, lines } });
+}
+// given = { day, lines:[{acct,dr,cr}], expl }
+function submitEntry(s, given) {
+  const item = s.queue[0]; if (!item) throw new Error('Aucune écriture en attente');
+  const pl = s.players[item.player];
+  item.attempts++;
+  const res = checkEntry(item, given);
+  if (s.mode === 'examen') {
+    if (res.code === 'balance') return { status: 'retry', message: MESSAGES.balance };
+    recordEntry(s, item, given, res); s.queue.shift();
+    return { status: 'ok' };
+  }
+  if (res.ok) { recordEntry(s, item, given, res); s.queue.shift(); return { status: 'ok', attempts: item.attempts }; }
+  let message;
+  if (item.attempts === 1) message = MESSAGES[res.code];
+  else if (item.attempts === 2) message = MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
+  else message = 'Recopie exactement le corrigé pour continuer. ' + MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
+  // detail : sert à surligner la ligne fautive à partir du 2e essai (mode guidé)
+  return { status: 'retry', message, showKey: item.attempts >= 3, detail: item.attempts >= 2 ? res : null };
+}
+
+/* ------------------- Vérification par un pair (option) -------------------
+   L'auteur soumet son écriture à un vérificateur (le joueur suivant dans l'ordre).
+   Le vérificateur confirme (le jeu corrige aussitôt) ou retourne l'écriture à l'auteur.
+   La vérification a lieu avant la 1re correction de chaque écriture seulement.
+   Après REVIEW_MAX_RETOURS retours, le vérificateur ne peut plus que confirmer. */
+const REVIEW_MAX_RETOURS = 2;
+const REVIEW_REASONS = { compte: 'Compte', cote: 'Côté (débit ou crédit)', montant: 'Montant', date: 'Date', equilibre: 'Débits ≠ crédits', explication: 'Explication' };
+function verifierOf(s, p) { return (p + 1) % s.players.length; }
+function needsReview(s) { const it = s.queue[0]; return !!(s.peerReview && it && !it.reviewed); }
+function emptyVerif() { return { confirmOk: 0, missed: 0, caught: 0, falseAlarm: 0 }; }
+function submitForReview(s, given) {
+  const it = s.queue[0]; if (!it || !needsReview(s)) throw new Error('Aucune vérification requise');
+  it.draft = given; it.stage = 'verify'; it.verifier = verifierOf(s, it.player); it.note = null; it.feedback = null;
+}
+// decision : 'confirm' ou 'return' ; note : { reasons:[...], rows:[...] }
+function reviewEntry(s, decision, note) {
+  const it = s.queue[0]; if (!it || it.stage !== 'verify') throw new Error('Aucune écriture à vérifier');
+  const v = s.players[it.verifier]; v.verif = v.verif || emptyVerif();
+  const correct = checkEntry(it, it.draft).ok;
+  it.reviews = (it.reviews || 0) + 1;
+  if (decision === 'return') {
+    if ((it.returns || 0) >= REVIEW_MAX_RETOURS) throw new Error('Nombre maximal de retours atteint');
+    if (correct) v.verif.falseAlarm++; else v.verif.caught++;
+    it.returns = (it.returns || 0) + 1; it.stage = 'write'; it.note = Object.assign({ by: it.verifier }, note || {});
+    return { status: 'returned' };
+  }
+  if (correct) v.verif.confirmOk++; else v.verif.missed++;
+  it.reviewed = true; it.stage = 'write'; it.confirmedBy = it.verifier;
+  const res = submitEntry(s, it.draft);
+  if (res.status !== 'ok') it.feedback = res;
+  return res;
+}
+
+/* -------------------- Livres de l'élève et fin de partie -------------------- */
+function studentLedger(pl) { const m = {}; for (const e of pl.journal) for (const l of e.lines) m[l.acct] = (m[l.acct] || 0) + l.dr - l.cr; return m; }
+function usedAccounts(pl) { const set = new Set(); for (const e of pl.journal) for (const l of e.lines) set.add(l.acct); return [...set].sort((a, b) => a - b); }
+function expectedTB(pl) {
+  const m = studentLedger(pl);
+  return usedAccounts(pl).filter(a => m[a]).map(a => ({ acct: a, dr: m[a] > 0 ? m[a] : 0, cr: m[a] < 0 ? -m[a] : 0 }));
+}
+function stateValues(pl) {
+  const m = studentLedger(pl);
+  const g = a => natural(a, m[a] || 0);
+  const v = {};
+  const prod = acctsOfBloc(4), chg = acctsOfBloc(6), act = acctsOfBloc(1), pas = acctsOfBloc(2);
+  prod.concat(chg, act, pas).forEach(a => { v['a' + a] = g(a); });
+  v.totProd = prod.reduce((x, a) => x + g(a), 0);
+  v.totChg = chg.reduce((x, a) => x + g(a), 0);
+  v.bn = v.totProd - v.totChg;
+  v.capDebut = 0;
+  v.invest = g(ROLE('capital'));
+  v.bn2 = v.bn;
+  v.prel = g(ROLE('prelevements'));
+  v.capFin = v.capDebut + v.invest + v.bn - v.prel;
+  v.totA = act.reduce((x, a) => x + g(a), 0);
+  v.totP = pas.reduce((x, a) => x + g(a), 0);
+  v.capFin2 = v.capFin;
+  v.totPCP = v.totP + v.capFin;
+  return v;
+}
+function stateForms(pl) {
+  const nm = a => a + ' ' + acctName(a, pl.name);
+  return {
+    is: { titre: 'État des résultats', rows: [
+      { h: 'Produits' }, ...acctsOfBloc(4).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totProd', l: 'Total des produits', t: 1 },
+      { h: 'Charges' }, ...acctsOfBloc(6).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totChg', l: 'Total des charges', t: 1 },
+      { k: 'bn', l: 'Bénéfice net (perte nette : inscrire un montant négatif)', t: 1 }] },
+    ce: { titre: 'État des capitaux propres', rows: [
+      { k: 'capDebut', l: 'Capital au ' + fmtDate(0) },
+      { k: 'invest', l: 'Plus : investissements du propriétaire' },
+      { k: 'bn2', l: 'Plus : bénéfice net (perte nette : montant négatif)' },
+      { k: 'prel', l: 'Moins : prélèvements' },
+      { k: 'capFin', l: 'Capital à la fin', t: 1 }] },
+    bs: { titre: 'Bilan', rows: [
+      { h: 'Actif' }, ...acctsOfBloc(1).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totA', l: 'Total de l’actif', t: 1 },
+      { h: 'Passif' }, ...acctsOfBloc(2).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totP', l: 'Total du passif', t: 1 },
+      { h: 'Capitaux propres' }, { k: 'capFin2', l: pl.name + ' – Capital à la fin' },
+      { k: 'totPCP', l: 'Total du passif et des capitaux propres', t: 1 }] }
+  };
+}
+// Vérifie une partie de la fin de partie et mémorise le score du 1er essai
+function gradePart(s, p, key, answers) {
+  const pl = s.players[p];
+  const marks = {}; let ok = 0, tot = 0;
+  if (key === 't') {
+    const m = studentLedger(pl);
+    for (const a of usedAccounts(pl)) {
+      const ans = answers[a] || {}; const exp = m[a] || 0;
+      const amt = ans.amt == null ? 0 : ans.amt;
+      const good = amt === Math.abs(exp) && (exp === 0 || ans.side === (exp > 0 ? 'D' : 'C'));
+      marks[a] = good; tot++; if (good) ok++;
+    }
+  } else if (key === 'tb') {
+    const exp = expectedTB(pl), rows = answers.rows || [];
+    const nRows = Math.max(exp.length, rows.length);
+    for (let i = 0; i < nRows; i++) {
+      const e = exp[i], r = rows[i];
+      const good = !!(e && r && r.acct === e.acct && (r.dr || 0) === e.dr && (r.cr || 0) === e.cr);
+      marks['r' + i] = good; tot++; if (good) ok++;
+    }
+    const sum = exp.reduce((x, e) => x + e.dr, 0);
+    const good = answers.totD === sum && answers.totC === sum;
+    marks.tot = good; tot++; if (good) ok++;
+  } else {
+    const v = stateValues(pl);
+    for (const row of stateForms(pl)[key].rows) {
+      if (!row.k) continue;
+      const a = answers[row.k] == null ? 0 : answers[row.k];
+      const good = a === v[row.k];
+      marks[row.k] = good; tot++; if (good) ok++;
+    }
+  }
+  const score = tot ? ok / tot : 1;
+  const prev = pl.end[key];
+  pl.end[key] = { attempts: (prev ? prev.attempts : 0) + 1, firstScore: prev ? prev.firstScore : score, score, ok: score === 1, answers, marks };
+  return pl.end[key];
+}
+const END_PARTS = ['t', 'tb', 'is', 'ce', 'bs'];
+const END_LABELS = { t: 'Soldes des comptes en T', tb: 'Balance de vérification', is: 'État des résultats', ce: 'État des capitaux propres', bs: 'Bilan' };
+function finishEndWork(s) { s.endIndex++; if (s.endIndex >= s.players.length) s.phase = 'results'; }
+function officialEquity(s, p) {
+  const L = s.players[p].ledger; let eq = 0;
+  for (const k in L) { const b = bloc(+k); if (b === 3 || b === 4 || b === 6) eq -= L[k]; }
+  return eq;
+}
+function computeResults(s) {
+  return s.players.map((pl, i) => {
+    const r = pl.records, n = r.length;
+    const t1 = r.filter(x => x.correct && x.attempts === 1).length;
+    const t2 = r.filter(x => x.correct && x.attempts === 2).length;
+    const t3 = r.filter(x => x.correct && x.attempts >= 3).length;
+    const wrong = r.filter(x => !x.correct).length;
+    const rate = n ? (s.mode === 'examen' ? r.filter(x => x.correct).length / n : t1 / n) : 0;
+    const missed = {};
+    r.forEach(x => { if (!(x.correct && x.attempts === 1)) missed[x.op] = (missed[x.op] || 0) + 1; });
+    const missedTop = Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([op, c]) => CONFIG.operations[op].nom + ' (' + c + ')');
+    const parts = END_PARTS.map(k => pl.end[k] ? pl.end[k].firstScore : 0);
+    const endAcc = parts.reduce((a, b) => a + b, 0) / parts.length;
+    return { i, name: pl.name, company: pl.company, color: pl.color, n, t1, t2, t3, wrong, rate, missedTop, end: pl.end, endAcc,
+      compta: Math.round((0.5 * rate + 0.5 * endAcc) * 1000) / 10, equity: officialEquity(s, i),
+      verif: Object.assign(emptyVerif(), pl.verif || {}) };
+  });
+}
+
+/* ------------------------------ Autotest ------------------------------ */
+function makeRng(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function checkInvariants(s, where) {
+  const errs = [];
+  s.players.forEach((pl, p) => {
+    if (pl.totDr !== pl.totCr) errs.push(where + ' – ' + pl.name + ' : débits ≠ crédits');
+    if ((pl.ledger[100] || 0) < 0) errs.push(where + ' – ' + pl.name + ' : encaisse négative (' + pl.ledger[100] + ')');
+    let A = 0, L = 0, C = 0, P = 0, Ch = 0, Pr = 0;
+    for (const k in pl.ledger) {
+      const v = pl.ledger[k], no = +k, b = bloc(no);
+      if (b === 1) A += v; else if (b === 2) L -= v; else if (no === ROLE('capital')) C -= v; else if (no === ROLE('prelevements')) Pr += v; else if (b === 4) P -= v; else if (b === 6) Ch += v;
+    }
+    if (A !== L + C + P - Ch - Pr) errs.push(where + ' – ' + pl.name + ' : actif ≠ passif + capital + produits − charges − prélèvements');
+    let owedTo = 0, owedBy = 0;
+    s.owes.forEach((row, j) => { owedTo += row[p]; if (row[p] < 0) errs.push(where + ' : dette négative'); });
+    s.owes[p].forEach(v => { owedBy += v; });
+    if (owedTo > (pl.ledger[110] || 0)) errs.push(where + ' – ' + pl.name + ' : créances entre joueurs > Clients');
+    if (owedBy > -(pl.ledger[200] || 0)) errs.push(where + ' – ' + pl.name + ' : dettes entre joueurs > Fournisseurs');
+  });
+  return errs;
+}
+function sampleVars(op, rng) {
+  const m = randAmt(rng, 50, 10000);
+  if (op === 4) { const prix = 100 * randInt(rng, 10, 60), c = cashPart(prix); return { montant: prix, comptant: c, emprunt: prix - c }; }
+  if (op === 21) { const a = randAmt(rng, 50, 3000), b = randAmt(rng, 50, 3000); return { comptant: a, credit: b, montant: a + b }; }
+  return { montant: m };
+}
+function autotest(nGames) {
+  nGames = nGames || 500;
+  const fails = [], info = [];
+  const F = m => { if (fails.length < 60) fails.push(m); };
+  const rng = makeRng(20230101);
+  // 1. Chaque modèle produit une écriture équilibrée, avec des comptes existants et des montants valides
+  for (const op of Object.keys(CONFIG.operations).map(Number)) {
+    const def = CONFIG.operations[op];
+    for (let k = 0; k < 50; k++) {
+      const v = sampleVars(op, rng);
+      for (const side of def.autre ? ['principal', 'autre'] : ['principal']) {
+        const lines = buildLines(op, v, side);
+        let d = 0, c = 0;
+        lines.forEach(l => { d += l.dr; c += l.cr; if (!PLAN.has(l.acct)) F('Modèle ' + op + ' : compte ' + l.acct + ' inexistant'); if ((l.dr + l.cr) % 50 || l.dr + l.cr <= 0) F('Modèle ' + op + ' : montant invalide'); });
+        if (d !== c) F('Modèle ' + op + ' (' + side + ') déséquilibré');
+        const txt = fill((side === 'autre' ? def.autre : def).enonce, Object.assign({ joueur: 'X', immeuble: 'Y' }, v));
+        if (/\{\w+\}/.test(txt)) F('Modèle ' + op + ' : énoncé incomplet');
+      }
+    }
+  }
+  info.push('Modèles d’opérations vérifiés : ' + Object.keys(CONFIG.operations).length);
+  // 2. Le correcteur accepte le corrigé et refuse les erreurs typiques
+  {
+    const item = { lines: buildLines(4, { montant: 3000, comptant: 1500, emprunt: 1500 }, 'principal'), day: 4 };
+    const g = l => ({ day: 4, lines: l });
+    if (!checkEntry(item, g(item.lines)).ok) F('Correcteur : corrigé refusé');
+    if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1500 }])).code !== 'balance') F('Correcteur : déséquilibre non détecté');
+    if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1500 }, { acct: 200, dr: 0, cr: 1500 }])).code !== 'accounts') F('Correcteur : mauvais compte non détecté');
+    if (checkEntry(item, g([{ acct: 100, dr: 3000, cr: 0 }, { acct: 170, dr: 0, cr: 1500 }, { acct: 250, dr: 0, cr: 1500 }])).code !== 'side') F('Correcteur : mauvais côté non détecté');
+    if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1000 }, { acct: 250, dr: 0, cr: 2000 }])).code !== 'amount') F('Correcteur : mauvais montant non détecté');
+    if (checkEntry(item, { day: 2, lines: item.lines }).code !== 'date') F('Correcteur : mauvaise date non détectée');
+  }
+  // 3. Simulation de parties complètes
+  let ops = 0, entries = 0, pairOps = 0, reviewTotal = 0, reviewCounted = 0;
+  for (let g = 0; g < nGames; g++) {
+    const n = randInt(rng, 2, 6);
+    const players = []; for (let i = 0; i < n; i++) players.push({ name: 'J' + (i + 1), color: CONFIG.couleursJoueurs[i].code });
+    const s = newGame({ players, invest: randAmt(rng, 1000, 15000), tours: randInt(rng, 4, 20), mode: g % 5 === 0 ? 'examen' : 'guide', peerReview: g % 2 === 1 });
+    s._onPost = (st) => { const e = checkInvariants(st, 'Partie ' + g + ', après écriture'); e.forEach(F); };
+    let guard = 0;
+    while (s.phase === 'play' && guard++ < 5000) {
+      // Vider la file : chaque joueur inscrit le corrigé
+      const pairs = {};
+      s.queue.forEach(it => { if (it.pair) (pairs[it.pair] = pairs[it.pair] || new Set()).add(it.player); });
+      for (const k in pairs) { pairOps++; if (pairs[k].size !== 2) F('Partie ' + g + ' : opération à deux joueurs sans écriture pour chacun'); }
+      while (s.queue.length) {
+        const it = s.queue[0];
+        const good = () => ({ day: it.day, lines: it.lines.map(l => Object.assign({}, l)), expl: 'test' });
+        if (s.peerReview) {
+          // L'auteur propose parfois une écriture fausse (côtés inversés) ; le vérificateur décide au hasard
+          let loops = 0;
+          while (s.queue[0] === it && loops++ < 20) {
+            if (needsReview(s)) {
+              const wrong = rng() < 0.3;
+              submitForReview(s, wrong ? { day: it.day, lines: it.lines.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr })), expl: 'test' } : good());
+              if (it.verifier === it.player) F('Partie ' + g + ' : le vérificateur est l’auteur');
+              reviewTotal++;
+              const canReturn = (it.returns || 0) < REVIEW_MAX_RETOURS;
+              const r = reviewEntry(s, canReturn && rng() < 0.4 ? 'return' : 'confirm', { reasons: ['compte'], rows: [] });
+              if (r.status === 'returned' && it.stage !== 'write') F('Partie ' + g + ' : retour sans renvoi à l’auteur');
+            } else {
+              const r = submitEntry(s, good());
+              if (r.status !== 'ok') F('Partie ' + g + ' : corrigé refusé après vérification (' + r.message + ')');
+            }
+          }
+          if (s.queue[0] === it) { F('Partie ' + g + ' : vérification bloquée'); s.queue.shift(); }
+        } else {
+          const r = submitEntry(s, good());
+          if (r.status !== 'ok') { F('Partie ' + g + ' : corrigé refusé (' + r.message + ')'); s.queue.shift(); }
+        }
+        entries++;
+      }
+      if (canNext(s)) { nextPlayer(s); continue; }
+      if (canRoll(s)) {
+        roll(s, randInt(rng, 1, 6), randInt(rng, 1, 6), rng); ops++;
+        if (s.pendingBuy !== null) { const cash = bal(s, s.current, 100), pr = CONFIG.plateau[s.pendingBuy].prix; const ch = []; if (cash >= pr) ch.push('cash'); if (cash >= cashPart(pr)) ch.push('half'); ch.push('pass'); decide(s, pick(ch, rng)); ops++; }
+        checkInvariants(s, 'Partie ' + g + ', tour ' + s.turn).forEach(F);
+        continue;
+      }
+      F('Partie ' + g + ' : état bloqué'); break;
+    }
+    if (s.phase !== 'end') F('Partie ' + g + ' : la partie ne se termine pas');
+    s.players.forEach(pl => { if (pl.verif) reviewCounted += pl.verif.confirmOk + pl.verif.missed + pl.verif.caught + pl.verif.falseAlarm; });
+    // Le livre de l'élève (écritures validées) concorde avec le grand livre officiel
+    s.players.forEach((pl, p) => {
+      const m = studentLedger(pl);
+      const keys = new Set(Object.keys(m).concat(Object.keys(pl.ledger)));
+      // (en mode examen, une écriture équilibrée mais fausse est acceptée : le livre de l'élève peut alors différer)
+      if (pl.records.every(r => r.correct)) keys.forEach(k => { if ((m[k] || 0) !== (pl.ledger[k] || 0)) F('Partie ' + g + ' : livre de ' + pl.name + ' ≠ grand livre officiel (compte ' + k + ')'); });
+      // États financiers cohérents : actif = passif + capitaux propres
+      const v = stateValues(pl);
+      if (v.totA !== v.totPCP) F('Partie ' + g + ' : bilan de ' + pl.name + ' non équilibré');
+      const tb = expectedTB(pl); const d = tb.reduce((x, e) => x + e.dr, 0), c = tb.reduce((x, e) => x + e.cr, 0);
+      if (d !== c) F('Partie ' + g + ' : balance de ' + pl.name + ' non équilibrée');
+      // Le corrigé des états obtient 100 %
+      const sv = {}; Object.keys(v).forEach(k => { sv[k] = v[k]; });
+      ['is', 'ce', 'bs'].forEach(k => { if (!gradePart(s, p, k, sv).ok) F('Partie ' + g + ' : corrigé de ' + END_LABELS[k] + ' refusé'); });
+      const ta = {}; usedAccounts(pl).forEach(a => { ta[a] = { amt: Math.abs(m[a] || 0), side: (m[a] || 0) >= 0 ? 'D' : 'C' }; });
+      if (!gradePart(s, p, 't', ta).ok) F('Partie ' + g + ' : corrigé des soldes T refusé');
+      if (!gradePart(s, p, 'tb', { rows: tb, totD: d, totC: c }).ok) F('Partie ' + g + ' : corrigé de la balance refusé');
+    });
+  }
+  if (reviewTotal !== reviewCounted) F('Vérification : ' + reviewTotal + ' verdicts rendus, ' + reviewCounted + ' comptés');
+  info.push('Vérifications par un pair simulées : ' + reviewTotal);
+  info.push('Parties simulées : ' + nGames + ' (2 à 6 joueurs), opérations : ' + ops + ', écritures : ' + entries + ', opérations à deux joueurs : ' + pairOps);
+  // 4. Chaque opération à deux joueurs crée une écriture dans la file de chacun
+  {
+    const mk = () => newGame({ players: [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }, { name: 'C', color: '#000' }], invest: 1000, tours: 5, mode: 'guide' });
+    const clear = s => { s.queue = []; };
+    const both = (s, a, b, label) => { const ps = s.queue.map(q => q.player); if (ps.indexOf(a) < 0 || ps.indexOf(b) < 0) F('Deux joueurs : ' + label + ' — écriture manquante'); if (s.queue[0].player !== a) F('Deux joueurs : ' + label + ' — le joueur actif doit être le premier dans la file'); };
+    // Loyer (avec prêt automatique pour le payeur)
+    let s = mk(); clear(s); s.owner[1] = 1; s.players[0].ledger = { 100: 100, 300: -100 };
+    resolveSquareAt(s, 0, 1); both(s, 0, 1, 'loyer');
+    if (s.queue[0].op !== 23) F('Prêt automatique : doit précéder le paiement du loyer');
+    if (s.queue[1].op !== 5 || s.queue[2].op !== 6) F('Loyer : ordre de la file incorrect');
+    // Carte 24
+    s = mk(); clear(s); forceCard(s, 0, 24); both(s, 0, s.queue[1].player, 'carte 24');
+    const y = s.queue[1].player; if (s.owes[y][0] <= 0) F('Carte 24 : dette non suivie');
+    // Carte 25
+    clear(s); forceCard(s, 0, 25); both(s, 0, y, 'carte 25'); if (s.owes[y][0] !== 0) F('Carte 25 : dette non soldée');
+    // Carte 26
+    s = mk(); clear(s); s.owner[4] = 2; forceCard(s, 0, 26); both(s, 0, 2, 'carte 26');
+    // Cartes impossibles non tirées
+    s = mk(); clear(s);
+    const ids = chanceCandidates(s, 0, rng).map(c => c.card.op);
+    [13, 14, 18, 20, 25, 26].forEach(op => { if (ids.indexOf(op) >= 0) F('Carte ' + op + ' offerte alors qu’elle est impossible'); });
+  }
+  // 5. Vérification par un pair : statistiques exactes et blocage après 2 retours
+  {
+    const s = newGame({ players: [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }], invest: 1000, tours: 3, mode: 'guide', peerReview: true });
+    const it = s.queue[0]; const good = { day: 0, lines: it.lines, expl: 'x' }, bad = { day: 0, lines: [{ acct: 100, dr: 0, cr: 1000 }, { acct: 300, dr: 1000, cr: 0 }], expl: 'x' };
+    submitForReview(s, good); if (it.verifier !== 1) F('Vérification : mauvais vérificateur');
+    reviewEntry(s, 'return', { reasons: ['compte'] }); if (s.players[1].verif.falseAlarm !== 1) F('Vérification : faux signalement non compté');
+    if (it.attempts !== 0) F('Vérification : un retour ne doit pas compter comme essai');
+    submitForReview(s, bad); reviewEntry(s, 'return', { reasons: ['cote'] }); if (s.players[1].verif.caught !== 1) F('Vérification : erreur détectée non comptée');
+    submitForReview(s, bad); let blocked = false; try { reviewEntry(s, 'return', {}); } catch (e) { blocked = true; }
+    if (!blocked) F('Vérification : 3e retour accepté');
+    reviewEntry(s, 'confirm'); if (s.players[1].verif.missed !== 1) F('Vérification : erreur manquée non comptée');
+    if (it.attempts !== 1 || !it.feedback) F('Vérification : la confirmation doit lancer la correction');
+    if (needsReview(s)) F('Vérification : demandée de nouveau après la 1re correction');
+    submitEntry(s, good); if (s.queue[0] === it) F('Vérification : écriture corrigée non retirée');
+    const it2 = s.queue[0]; submitForReview(s, { day: 0, lines: it2.lines, expl: 'x' }); reviewEntry(s, 'confirm');
+    if (s.players[0].verif.confirmOk !== 1 || s.queue.length) F('Vérification : bonne confirmation non comptée');
+  }
+  const ok = fails.length === 0;
+  return { ok, fails, info, text: ok ? 'OK' : fails.join('\n') };
+}
+function resolveSquareAt(s, p, pos) { s.players[p].pos = pos; resolveSquare(s, p, Math.random); }
+function forceCard(s, p, op) { const c = chanceCandidates(s, p, Math.random).find(x => x.card.op === op); if (!c) throw new Error('Carte ' + op + ' impossible'); c.fn(); }
+
+
+/* =============================== INTERFACE =============================== */
+let S = null;
+const ui = { view: 'board', holder: null, bookPlayer: 0, bookTab: 'journal', animating: false, animPos: null, dice: [1, 1], focus: true, storageOk: true, setup: null, activeRow: 0, activeField: 'acct', endStep: 0, pickModal: null, pickRow: null };
+const $ = sel => document.querySelector(sel);
+const STEPS_END = [{ k: 't', l: 'Comptes en T' }, { k: 'tb', l: 'Balance' }, { k: 'is', l: 'Résultats' }, { k: 'ce', l: 'Capitaux propres' }, { k: 'bs', l: 'Bilan' }];
+
+/* ----- Petits composants ----- */
+function hexToRgba(hex, a) { const h = String(hex).replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function initialsOf(name) { return String(name || '?').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+function avatar(pl, size) { return '<span class="avatar ' + (size || '') + '" style="background:' + pl.color + '" aria-hidden="true">' + esc(pl.emoji || initialsOf(pl.name)) + '</span>'; }
+function richText(t) { return esc(t).replace(/(−?\d{1,3}(?:\u00A0\d{3})*\u00A0\$)/g, '<strong class="hl">$1</strong>'); }
+function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
+function dieHTML(v, id) {
+  const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
+  let h = '<div class="die" id="' + id + '" role="img" aria-label="Dé : ' + v + '">'; for (let k = 0; k < 9; k++) h += '<span class="pip' + (on.indexOf(k) >= 0 ? ' on' : '') + '"></span>'; return h + '</div>';
+}
+
+/* ----- Sauvegarde ----- */
+function save() { if (!S) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); ui.storageOk = true; } catch (e) { ui.storageOk = false; } }
+function load() { try { const t = localStorage.getItem(STORAGE_KEY); if (!t) return null; const d = JSON.parse(t); return validGame(d) ? d : null; } catch (e) { ui.storageOk = false; return null; } }
+function validGame(d) { return d && d.version === 1 && Array.isArray(d.players) && d.players.length >= 2 && Array.isArray(d.queue) && typeof d.phase === 'string'; }
+function announce(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); }
+function toast(t, kind) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'toast' + (kind === 'warn' ? ' warn' : '');
+  d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2600);
+}
+function go(view) { ui.view = view; ui.focus = true; render(); }
+
+/* ----- Modales ----- */
+function modal(title, html, buttons, opts) {
+  opts = opts || {};
+  const root = $('#modal-root'); const prev = document.activeElement;
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">' + esc(title) + '</h2><div class="mbody">' + html + '</div><div class="row" style="margin-top:16px;justify-content:flex-end"></div></div>';
+  const bar = ov.querySelector('.row:last-child');
+  let closed = false;
+  const close = (noRestore) => { if (closed) return; closed = true; ov.remove(); document.removeEventListener('keydown', onKey); if (!noRestore && prev && prev.focus) prev.focus(); if (opts.onClose) opts.onClose(); };
+  (buttons || [{ label: 'Fermer' }]).forEach(b => {
+    const btn = document.createElement('button'); btn.className = 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''); btn.textContent = b.label;
+    btn.addEventListener('click', () => { close(); if (b.action) b.action(); }); bar.appendChild(btn);
+  });
+  const onKey = e => {
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { const f = [...ov.querySelectorAll('button:not([disabled]),input,select,textarea,a[href],summary')]; if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  };
+  document.addEventListener('keydown', onKey);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  root.appendChild(ov);
+  const fb = bar.querySelector('.btn.primary') || ov.querySelector('.mbody button') || bar.querySelector('.btn'); if (fb) fb.focus();
+  return { close, el: ov };
+}
+function confirmBox(title, text, okLabel, action, danger) { modal(title, '<p>' + esc(text) + '</p>', [{ label: 'Annuler' }, { label: okLabel, primary: !danger, danger: !!danger, action }]); }
+
+/* ----- Barre du haut ----- */
+function renderTopbar() {
+  const tb = $('#topbar');
+  let mid = '';
+  if (S && S.phase === 'play') {
+    const n = S.players.length, pct = Math.round(((S.turn - 1) * n + S.current) / (S.tours * n) * 100);
+    mid = '<div class="turninfo"><strong>Tour ' + S.turn + ' / ' + S.tours + '</strong><span class="bar" role="progressbar" aria-label="Progression de la partie" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></span><span class="pill">📅 ' + esc(fmtDate(currentDay(S))) + '</span><span class="pill">' + (S.mode === 'examen' ? '📝 Mode examen' : '🧭 Mode guidé') + '</span>' + (S.peerReview ? '<span class="pill">🔍 Vérification</span>' : '') + '</div>';
+  } else if (S && S.phase === 'end') mid = '<div class="turninfo"><span class="pill">🏁 Fin de partie : travaux de ' + esc(S.players[S.endIndex].name) + '</span></div>';
+  else if (S) mid = '<div class="turninfo"><span class="pill">🏆 Résultats</span></div>';
+  const items = [];
+  if (S) {
+    items.push(['go', 'board', S.phase === 'play' ? '🎲 Plateau' : (S.phase === 'end' ? '🏁 Fin de partie' : '🏆 Résultats')]);
+    items.push(['go', 'book', '📒 Livres']);
+  }
+  items.push(['go', 'plan', '📋 Plan comptable']);
+  items.push(['menu', '', '☰ Menu']);
+  const isMain = ui.view !== 'book' && ui.view !== 'plan';
+  tb.innerHTML = '<h1>🏘️ ' + esc(CONFIG.titre) + '</h1>' + mid + '<nav aria-label="Navigation principale">' + items.map(n => {
+    const cur = n[0] === 'go' && ((n[1] === 'board' && isMain) || n[1] === ui.view);
+    return '<button class="btn" data-act="' + n[0] + '" data-v="' + n[1] + '"' + (cur ? ' aria-current="page"' : '') + '>' + n[2] + '</button>';
+  }).join('') + '</nav>';
+}
+
+/* ----- Rendu principal ----- */
+function render() {
+  renderTopbar();
+  const app = $('#app');
+  if (!S) renderSetup(app);
+  else if (ui.view === 'plan') renderPlan(app);
+  else if (ui.view === 'book') renderBook(app);
+  else if (S.phase === 'results') renderResults(app);
+  else if (S.phase === 'end') renderEndWork(app);
+  else if (S.queue.length && ui.view === 'entry') renderEntry(app);
+  else { ui.view = 'board'; renderBoard(app); }
+  if (!ui.storageOk) app.insertAdjacentHTML('afterbegin', '<div class="msg warn" role="alert">La sauvegarde automatique n’est pas disponible dans ce navigateur. Utilisez « Exporter la partie » régulièrement.</div>');
+  if (ui.focus) {
+    ui.focus = false;
+    const t = app.querySelector('[data-primary]:not([disabled])') || app.querySelector('h2');
+    if (t) { if (t.tagName === 'H2') t.setAttribute('tabindex', '-1'); t.focus(); }
+  }
+}
+
+/* =========================== MISE EN PLACE =========================== */
+function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newOffer(u) { const used = u ? u.slots.map(s => s.name) : []; return shuffled(CONFIG.nomsJoueurs.filter(x => used.indexOf(x.nom) < 0)).slice(0, CONFIG.nomsParPage); }
+function newSetup() {
+  const u = { step: 1, n: 3, active: 0, slots: Array.from({ length: 6 }, (_, i) => ({ name: null, emoji: null, color: i })), invest: CONFIG.regles.investissementDefaut, dur: 'tours', tours: CONFIG.regles.toursDefaut, endDay: 17, endMonth: 0, mode: 'guide', peer: true };
+  u.offer = newOffer(u); return u;
+}
+function setupToursFromDate(u) { const d = dmToDay(u.endDay, u.endMonth); return d === null ? null : Math.min(CONFIG.regles.toursMax, Math.floor(d / CONFIG.regles.joursParTour) + 1); }
+function slotPl(s) { return { name: s.name || '?', emoji: s.emoji || '?', color: CONFIG.couleursJoueurs[s.color].code }; }
+function renderSetup(app) {
+  const u = ui.setup || (ui.setup = newSetup());
+  const labels = ['Joueurs', 'Noms et couleurs', 'Options'];
+  let h = '<div class="setup"><ol class="steps" aria-label="Étapes de la mise en place">' + labels.map((l, i) => '<li' + (u.step === i + 1 ? ' aria-current="step"' : (u.step > i + 1 ? ' class="done"' : '')) + '><span class="n">' + (u.step > i + 1 ? '✓' : i + 1) + '</span>' + l + '</li>').join('') + '</ol><div class="card">';
+  if (u.step === 1) {
+    h += '<h2>Combien de joueurs ?</h2><p class="muted">Un seul appareil, que les joueurs se passent à tour de rôle.</p><div class="count-grid" role="group" aria-label="Nombre de joueurs">' +
+      [2, 3, 4, 5, 6].map(n => '<button class="count-btn" data-act="su-n" data-v="' + n + '" aria-pressed="' + (u.n === n) + '"><span class="big">' + n + '</span><span>joueurs</span></button>').join('') + '</div>' +
+      '<div class="wizard-nav"><button class="btn ghost" data-act="import">📂 Importer une partie</button><button class="btn primary big" data-act="su-step" data-v="2" data-primary>Suivant →</button></div>';
+  } else if (u.step === 2) {
+    const slots = u.slots.slice(0, u.n);
+    const act = slots[u.active];
+    const takenBy = name => slots.findIndex((s, i) => i !== u.active && s.name === name);
+    const colorTaken = c => slots.some((s, i) => i !== u.active && s.color === c);
+    const allNamed = slots.every(s => s.name);
+    h += '<h2>Choisissez vos noms</h2><p class="muted">Touchez un joueur, puis choisissez son nom et sa couleur.</p>' +
+      '<div class="slots" role="group" aria-label="Joueurs">' + slots.map((s, i) => '<button class="slot" data-act="su-slot" data-v="' + i + '" aria-pressed="' + (i === u.active) + '">' + avatar(slotPl(s)) + '<span><small>Joueur ' + (i + 1) + '</small>' + (s.name ? '<strong>' + esc(s.name) + '</strong>' : '<span class="empty">Choisir un nom</span>') + '</span></button>').join('') + '</div>' +
+      '<div class="card flat" style="background:#fafbfe"><div class="row space"><h3 style="margin:0">Nom du joueur ' + (u.active + 1) + '</h3><div class="row"><button class="btn small" data-act="su-shuffle">🔀 Autres noms</button><button class="btn small" data-act="su-random">🎲 Au hasard pour tous</button></div></div>' +
+      '<div class="names-grid" role="group" aria-label="Noms offerts">' + u.offer.map(x => { const t = takenBy(x.nom); return '<button class="name-chip" data-act="su-name" data-v="' + esc(x.nom) + '" aria-pressed="' + (act.name === x.nom) + '"' + (t >= 0 ? ' disabled aria-label="' + esc(x.nom) + ', déjà pris par le joueur ' + (t + 1) + '"' : '') + '><span class="emo" aria-hidden="true">' + x.emoji + '</span>' + esc(x.nom) + '</button>'; }).join('') + '</div>' +
+      '<h3>Couleur du joueur ' + (u.active + 1) + '</h3><div class="swatches" role="group" aria-label="Couleurs">' + CONFIG.couleursJoueurs.map((c, k) => '<button class="swatch-btn" style="background:' + c.code + '" data-act="su-color" data-v="' + k + '" aria-pressed="' + (act.color === k) + '" aria-label="' + esc(c.nom) + (colorTaken(k) ? ' (déjà prise)' : '') + '"' + (colorTaken(k) ? ' disabled' : '') + '>' + (colorTaken(k) ? '<span aria-hidden="true">' + esc(slots.find((s, i) => i !== u.active && s.color === k).emoji || '×') + '</span>' : '') + '</button>').join('') + '</div></div>' +
+      '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="1">← Précédent</button>' + (allNamed ? '' : '<span class="muted" style="align-self:center">Il manque ' + plural(slots.filter(s => !s.name).length, 'nom') + '.</span>') + '<button class="btn primary big" data-act="su-step" data-v="3"' + (allNamed ? ' data-primary' : ' disabled') + '>Suivant →</button></div>';
+  } else {
+    let dayOpts = ''; for (let j = 1; j <= 31; j++) dayOpts += '<option value="' + j + '"' + (j === u.endDay ? ' selected' : '') + '>' + j + '</option>';
+    const monthOpts = MOIS.map((m, k) => '<option value="' + k + '"' + (k === u.endMonth ? ' selected' : '') + '>' + m + '</option>').join('');
+    const dt = setupToursFromDate(u);
+    h += '<h2>Options de la partie</h2><div class="opt-grid">' +
+      '<div class="card flat"><h3>💰 Investissement de départ</h3><p class="muted">Montant investi par chaque propriétaire.</p><div class="stepper"><button class="btn icon" data-act="su-inv" data-v="-1000" aria-label="Diminuer de 1 000 $">−</button><output aria-live="polite">' + fmt(u.invest) + '</output><button class="btn icon" data-act="su-inv" data-v="1000" aria-label="Augmenter de 1 000 $">+</button></div>' +
+      '<div class="presets">' + [5000, 10000, 15000, 20000].map(v => '<button class="btn small" data-act="su-invset" data-v="' + v + '" aria-pressed="' + (u.invest === v) + '">' + fmt(v) + '</button>').join('') + '</div></div>' +
+      '<div class="card flat"><h3>⏱️ Durée</h3><div class="seg" role="group" aria-label="Type de durée"><button class="btn" data-act="su-dur" data-v="tours" aria-pressed="' + (u.dur === 'tours') + '">Nombre de tours</button><button class="btn" data-act="su-dur" data-v="date" aria-pressed="' + (u.dur === 'date') + '">Date de fin</button></div>' +
+      (u.dur === 'tours'
+        ? '<div class="stepper"><button class="btn icon" data-act="su-tours" data-v="-1" aria-label="Un tour de moins">−</button><output aria-live="polite">' + plural(u.tours, 'tour') + '</output><button class="btn icon" data-act="su-tours" data-v="1" aria-label="Un tour de plus">+</button></div><div class="presets">' + [4, 6, 8, 10, 12].map(v => '<button class="btn small" data-act="su-toursset" data-v="' + v + '" aria-pressed="' + (u.tours === v) + '">' + v + '</button>').join('') + '</div>'
+        : '<div class="row"><label for="su-ed" class="sr-only">Jour de fin</label><select id="su-ed">' + dayOpts + '</select><label for="su-em" class="sr-only">Mois de fin</label><select id="su-em">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div><p style="margin-top:8px">' + (dt === null ? '<span class="mark err">Cette date n’existe pas.</span>' : '≈ <strong>' + plural(dt, 'tour') + '</strong>') + '</p>') +
+      '<p class="muted" style="margin-top:8px">Début : ' + fmtDate(0) + '. Chaque tour complet avance de ' + CONFIG.regles.joursParTour + ' jours.</p></div>' +
+      '<div class="card flat"><h3>✅ Correction</h3>' +
+      '<button class="mode-card" data-act="su-mode" data-v="guide" aria-pressed="' + (u.mode === 'guide') + '"><span class="emo" aria-hidden="true">🧭</span><span><strong>Guidé</strong><br><span class="muted">Correction immédiate : message, puis indice, puis corrigé.</span></span></button>' +
+      '<button class="mode-card" data-act="su-mode" data-v="examen" aria-pressed="' + (u.mode === 'examen') + '"><span class="emo" aria-hidden="true">📝</span><span><strong>Examen</strong><br><span class="muted">Aucun indice. Le corrigé est montré à la fin.</span></span></button></div>' +
+      '<div class="card flat"><h3>🔍 Vérification par un pair</h3>' +
+      '<button class="mode-card" data-act="su-peer" data-v="on" aria-pressed="' + u.peer + '"><span class="emo" aria-hidden="true">🤝</span><span><strong>Activée</strong><br><span class="muted">Le joueur suivant vérifie chaque écriture avant la correction du jeu.</span></span></button>' +
+      '<button class="mode-card" data-act="su-peer" data-v="off" aria-pressed="' + !u.peer + '"><span class="emo" aria-hidden="true">👤</span><span><strong>Désactivée</strong><br><span class="muted">Chaque joueur fait corriger son écriture directement.</span></span></button></div></div>' +
+      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><p class="muted">' + fmt(u.invest) + ' · ' + (u.dur === 'tours' ? plural(u.tours, 'tour') : 'fin le ' + (dt ? fmtDate(dmToDay(u.endDay, u.endMonth)) : '?')) + ' · ' + (u.mode === 'guide' ? 'mode guidé' : 'mode examen') + ' · vérification ' + (u.peer ? 'activée' : 'désactivée') + '</p><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
+      '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="2">← Précédent</button><button class="btn primary big" data-act="su-start" data-primary' + (u.dur === 'date' && dt === null ? ' disabled' : '') + '>🎲 Commencer la partie</button></div>';
+  }
+  h += '</div></div>';
+  app.innerHTML = h;
+  if (u.step === 3 && u.dur === 'date') {
+    $('#su-ed').addEventListener('change', e => { u.endDay = +e.target.value; render(); $('#su-ed').focus(); });
+    $('#su-em').addEventListener('change', e => { u.endMonth = +e.target.value; render(); $('#su-em').focus(); });
+  }
+}
+function setupAction(act, v) {
+  const u = ui.setup;
+  const keepFocus = sel => { render(); const el = document.querySelector(sel); if (el) el.focus(); };
+  switch (act) {
+    case 'su-n': u.n = +v; if (u.active >= u.n) u.active = 0; keepFocus('[data-act=su-n][data-v="' + v + '"]'); break;
+    case 'su-step': u.step = +v; ui.focus = true; render(); break;
+    case 'su-slot': u.active = +v; keepFocus('[data-act=su-slot][data-v="' + v + '"]'); break;
+    case 'su-name': {
+      const x = CONFIG.nomsJoueurs.find(y => y.nom === v); u.slots[u.active].name = x.nom; u.slots[u.active].emoji = x.emoji;
+      const next = u.slots.slice(0, u.n).findIndex(s => !s.name);
+      if (next >= 0) { u.active = next; announce(x.nom + ' choisi. Au tour du joueur ' + (next + 1) + '.'); keepFocus('.names-grid .name-chip:not([disabled])'); }
+      else { announce(x.nom + ' choisi. Tous les joueurs ont un nom.'); keepFocus('[data-act=su-step][data-v="3"]'); }
+      break;
+    }
+    case 'su-color': u.slots[u.active].color = +v; keepFocus('[data-act=su-color][data-v="' + v + '"]'); break;
+    case 'su-shuffle': u.offer = newOffer(u); keepFocus('[data-act=su-shuffle]'); break;
+    case 'su-random': {
+      const pool = shuffled(CONFIG.nomsJoueurs);
+      u.slots.slice(0, u.n).forEach((s, i) => { s.name = pool[i].nom; s.emoji = pool[i].emoji; });
+      u.offer = shuffled(pool.slice(0, u.n).concat(newOffer(u))).slice(0, CONFIG.nomsParPage);
+      keepFocus('[data-act=su-step][data-v="3"]'); break;
+    }
+    case 'su-inv': u.invest = Math.max(1000, Math.min(100000, u.invest + +v)); keepFocus('[data-act=su-inv][data-v="' + v + '"]'); break;
+    case 'su-invset': u.invest = +v; keepFocus('[data-act=su-invset][data-v="' + v + '"]'); break;
+    case 'su-dur': u.dur = v; keepFocus('[data-act=su-dur][data-v="' + v + '"]'); break;
+    case 'su-tours': u.tours = Math.max(1, Math.min(CONFIG.regles.toursMax, u.tours + +v)); keepFocus('[data-act=su-tours][data-v="' + v + '"]'); break;
+    case 'su-toursset': u.tours = +v; keepFocus('[data-act=su-toursset][data-v="' + v + '"]'); break;
+    case 'su-peer': u.peer = v === 'on'; keepFocus('[data-act=su-peer][data-v="' + v + '"]'); break;
+    case 'su-mode': u.mode = v; keepFocus('[data-act=su-mode][data-v="' + v + '"]'); break;
+    case 'su-start': {
+      const tours = u.dur === 'tours' ? u.tours : setupToursFromDate(u);
+      if (!tours) return;
+      const players = u.slots.slice(0, u.n).map(s => ({ name: s.name, emoji: s.emoji, color: CONFIG.couleursJoueurs[s.color].code }));
+      S = newGame({ players, invest: u.invest, tours, mode: u.mode, peerReview: u.peer });
+      ui.setup = null; save(); ui.holder = null; ui.view = 'board'; ui.focus = true; render();
+      toast('Partie créée : ' + plural(tours, 'tour') + '. Bonne partie !');
+      break;
+    }
+  }
+}
+
+/* ============================== PLATEAU ============================== */
+function cellRC(i, n) {
+  const side = n / 4, last = side;
+  if (i <= side) return [last, last - i];
+  if (i <= 2 * side) return [last - (i - side), 0];
+  if (i <= 3 * side) return [0, i - 2 * side];
+  return [i - 3 * side, last];
+}
+const SQ_ICON = { depart: '➜', chance: '❓', electricite: '⚡', publicite: '📣', assurance: '🛡️', reparations: '🔧', neutre: '☕' };
+function boardHTML() {
+  const n = CONFIG.plateau.length, g = n / 4 + 1;
+  let h = '<div class="board" style="--n:' + g + '" role="group" aria-label="Plateau de jeu">';
+  CONFIG.plateau.forEach((sq, i) => {
+    const [r, c] = cellRC(i, n);
+    const corner = i % (n / 4) === 0;
+    let cls = 'cell' + (corner ? ' corner' : '') + (sq.type === 'chance' ? ' chance' : (sq.type !== 'immeuble' && sq.type !== 'depart' ? ' special' : ''));
+    if (!ui.animating && S.rolled && S.lastLanding === i) cls += ' landed';
+    const o = S.owner[i];
+    if (o !== null) cls += ' owned';
+    let inner = '', aria = sq.nom, style = 'grid-row:' + (r + 1) + ';grid-column:' + (c + 1);
+    if (sq.type === 'immeuble') {
+      inner += '<div class="band" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></div><div class="cname">' + esc(sq.nom) + '</div><div class="cprice">' + fmt(sq.prix) + '</div>';
+      aria += ', prix ' + fmt(sq.prix) + ', loyer ' + fmt(rentOf(sq.prix));
+      if (o !== null) { const op = S.players[o]; inner += '<span class="owner">' + avatar(op, 'sm') + '</span>'; style += ';border-color:' + op.color + ';background:linear-gradient(' + hexToRgba(op.color, 0.13) + ',' + hexToRgba(op.color, 0.13) + '),#fff'; aria += ', appartient à ' + op.company; }
+      else aria += ', libre';
+    } else {
+      inner += '<div class="cicon" aria-hidden="true">' + (SQ_ICON[sq.type] || '') + '</div><div class="cname">' + esc(sq.nom) + '</div>';
+      if (sq.type === 'depart') inner += '<div class="cprice">+' + fmt(CONFIG.regles.honorairesDepart) + '</div>';
+    }
+    const here = S.players.map((p, k) => ({ p, k })).filter(x => (ui.animPos && ui.animPos.k === x.k ? ui.animPos.pos : x.p.pos) === i);
+    if (here.length) { aria += '. Pions : ' + here.map(x => x.p.name).join(', '); inner += '<div class="pawns">' + here.map(x => '<span class="' + (ui.animPos && ui.animPos.k === x.k ? 'pawn-moving' : '') + '">' + avatar(x.p) + '</span>').join('') + '</div>'; }
+    h += '<div class="' + cls + '" style="' + style + '" role="img" aria-label="' + esc(aria) + '">' + inner + '</div>';
+  });
+  const d = S.lastRoll || ui.dice;
+  const cur = S.players[S.current];
+  h += '<div class="center"><div class="logo">Quartiers <span>&amp;</span> Comptes</div><div class="date">📅 ' + esc(fmtDate(currentDay(S))) + '</div><div class="dice" aria-live="polite">' + dieHTML(d[0], 'd1') + dieHTML(d[1], 'd2') + '</div>' +
+    (S.lastRoll && !ui.animating ? '<div class="result">' + avatar(cur, 'sm') + ' <strong>' + esc(cur.name) + '</strong> : ' + (d[0] + d[1]) + ' → ' + esc(CONFIG.plateau[cur.pos].nom) + '</div>' : '') + '</div>';
+  return h + '</div>';
+}
+function turnHead(pl, sub) { return '<div class="turn-head">' + avatar(pl, 'lg') + '<div><small>' + esc(sub) + '</small><h2>' + esc(pl.name) + '</h2></div></div>'; }
+function eventsHTML() { const r = S.recent || []; return r.length ? '<ul class="events">' + r.map(t => '<li>' + richText(t) + '</li>').join('') + '</ul>' : ''; }
+function actionHTML() {
+  const pl = S.players[S.current];
+  if (ui.animating) return turnHead(pl, 'C’est le tour de') + '<p style="font-size:1.2rem">🎲 Les dés roulent…</p>';
+  if (S.queue.length) {
+    const counts = new Map(); S.queue.forEach(q => counts.set(q.player, (counts.get(q.player) || 0) + 1));
+    return turnHead(pl, 'Ce qui vient d’arriver') + eventsHTML() +
+      '<h3>✍️ À inscrire au journal</h3><ul class="who">' + [...counts].map(([p, c]) => '<li>' + avatar(S.players[p], 'sm') + '<span style="flex:1">' + esc(S.players[p].company) + '</span><strong>' + plural(c, 'écriture') + '</strong></li>').join('') + '</ul>' +
+      '<button class="btn primary huge" data-act="entry" data-primary>Inscrire les écritures</button><p class="muted" style="margin-top:8px">' + (S.peerReview ? '🔍 Chaque écriture est vérifiée par le joueur suivant avant la correction. ' : '') + 'Les dés restent bloqués tant que toutes les écritures ne sont pas inscrites.</p>';
+  }
+  if (S.pendingBuy !== null) {
+    const sq = CONFIG.plateau[S.pendingBuy], c = cashPart(sq.prix), gcol = CONFIG.groupes[sq.groupe].couleur;
+    const cashOk = bal(S, S.current, 100) >= sq.prix;
+    return turnHead(pl, 'Immeuble libre !') + eventsHTML() +
+      '<div class="prop-card"><div class="head" style="background:' + gcol + '">🏢 ' + esc(sq.nom) + '</div><div class="body"><dl><dt>Prix</dt><dd>' + fmt(sq.prix) + '</dd><dt>Loyer</dt><dd>' + fmt(rentOf(sq.prix)) + '</dd><dt>Groupe complet</dt><dd>' + fmt(rentOf(sq.prix) * CONFIG.regles.multiplicateurGroupe) + '</dd></dl></div></div>' +
+      '<div class="stack">' + (cashOk ? '<button class="btn primary big choice" data-act="buy" data-v="cash" data-primary><span>💵 Acheter comptant</span><small>' + fmt(sq.prix) + ' payés comptant</small></button>' : '') +
+      '<button class="btn primary big choice" data-act="buy" data-v="half"' + (cashOk ? '' : ' data-primary') + '><span>🏦 Acheter avec un emprunt</span><small>' + fmt(c) + ' comptant + ' + fmt(sq.prix - c) + ' empruntés à la banque</small></button>' +
+      '<button class="btn big" data-act="buy" data-v="pass">Ne pas acheter</button></div>' + (cashOk ? '' : '<p class="muted" style="margin-top:8px">L’encaisse ne permet pas l’achat entièrement comptant.</p>');
+  }
+  if (S.rolled) {
+    const lastTurn = S.current === S.players.length - 1 && S.turn >= S.tours;
+    const nx = S.players[(S.current + 1) % S.players.length];
+    return turnHead(pl, 'Tour terminé') + eventsHTML() + '<div class="msg ok">✓ Toutes les écritures sont inscrites.</div>' +
+      '<button class="btn primary huge" data-act="next" data-primary>' + (lastTurn ? '🏁 Terminer : passer à la fin de partie' : 'Joueur suivant : ' + esc(nx.emoji || '') + ' ' + esc(nx.name) + ' →') + '</button>';
+  }
+  return turnHead(pl, 'À toi de jouer') + '<p>' + esc(pl.company) + ' lance les dés.</p><button class="btn primary huge" data-act="roll" data-primary>🎲 Lancer les dés</button>';
+}
+function renderBoard(app) {
+  const companies = S.players.map((p, i) => {
+    const props = []; S.owner.forEach((o, k) => { if (o === i) props.push(CONFIG.plateau[k]); });
+    return '<li class="company' + (i === S.current ? ' active' : '') + '">' + avatar(p) + '<div style="flex:1"><strong>' + esc(p.company) + '</strong>' + (i === S.current ? ' <span class="muted">· joue</span>' : '') +
+      '<div class="props" aria-label="' + plural(props.length, 'immeuble') + '">' + (props.length ? props.map(sq => '<i title="' + esc(sq.nom) + '" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></i>').join('') : '<span class="muted" style="font-size:.85rem">Aucun immeuble</span>') + '</div></div></li>';
+  }).join('');
+  app.innerHTML = '<div class="game"><div>' + boardHTML() + '</div><aside><div class="card" id="action">' + actionHTML() + '</div>' +
+    '<div class="card"><h3>Entreprises</h3><ul style="list-style:none;padding:0;margin:0">' + companies + '</ul></div>' +
+    '<div class="card"><details><summary>📜 Historique de la partie</summary><ul class="log">' + S.log.slice(-30).reverse().map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details></div></aside></div>';
+}
+function doRoll() {
+  if (ui.animating || !canRoll(S)) return;
+  const d1 = randInt(Math.random, 1, 6), d2 = randInt(Math.random, 1, 6);
+  const p = S.current, from = S.players[p].pos;
+  roll(S, d1, d2, Math.random);
+  save();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saved = S.lastRoll;
+  ui.animating = true; ui.animPos = { k: p, pos: from }; S.lastRoll = null; render();
+  document.querySelectorAll('.die').forEach(e => e.classList.add('rolling'));
+  const spin = setInterval(() => {
+    const d = $('.dice'); if (d) { d.innerHTML = dieHTML(randInt(Math.random, 1, 6), 'd1') + dieHTML(randInt(Math.random, 1, 6), 'd2'); if (!reduce) d.querySelectorAll('.die').forEach(e => e.classList.add('rolling')); }
+  }, 90);
+  setTimeout(() => {
+    clearInterval(spin);
+    S.lastRoll = saved; ui.dice = saved;
+    const n = CONFIG.plateau.length, total = d1 + d2; let step = 0;
+    const stepFn = () => {
+      step++; ui.animPos = { k: p, pos: (from + step) % n }; render();
+      if (step < total) setTimeout(stepFn, reduce ? 15 : 160);
+      else setTimeout(() => { ui.animating = false; ui.animPos = null; ui.focus = true; render(); announce((S.recent || []).join(' ')); }, reduce ? 30 : 300);
+    };
+    stepFn();
+  }, reduce ? 80 : 650);
+}
+
+/* ======================== SAISIE DES ÉCRITURES ======================== */
+function planPickHTML(name, clickable) {
+  let h = '';
+  Object.keys(CONFIG.blocs).forEach(b => {
+    const list = CONFIG.comptes.filter(c => bloc(c.no) === +b);
+    if (!list.length) return;
+    h += '<div class="plan-group g' + b + '"><h4><span class="bdot b' + b + '"></span>' + b + ' – ' + esc(CONFIG.blocs[b].charAt(0).toUpperCase() + CONFIG.blocs[b].slice(1)) + '</h4>' +
+      list.map(c => clickable
+        ? '<button type="button" class="acct-pick" data-act="pick" data-v="' + c.no + '"><b>' + c.no + '</b><span>' + esc(acctName(c.no, name)) + '</span></button>'
+        : '<div class="acct-pick" style="cursor:default"><b>' + c.no + '</b><span>' + esc(acctName(c.no, name)) + '</span></div>').join('') + '</div>';
+  });
+  return h;
+}
+function passScreen(pl, label, text, act) {
+  return '<div class="pass" style="background:' + pl.color + '"><span class="label">' + label + '</span>' + avatar(pl, 'xl') + '<h2>' + esc(pl.name) + '</h2><p>' + text + '</p><button class="btn" data-act="' + act + '" data-primary>Je suis ' + esc(pl.name) + '</button></div>';
+}
+function renderEntry(app) {
+  const item = S.queue[0]; const pl = S.players[item.player];
+  // Résultat de la correction montré au vérificateur avant de rendre l'appareil
+  if (ui.reviewResult) {
+    const r = ui.reviewResult, v = S.players[r.verifier];
+    app.innerHTML = '<div class="card" style="max-width:760px;margin:0 auto"><div class="turn-head">' + avatar(v, 'lg') + '<div><small>🔍 Résultat de ta vérification</small><h2>' + esc(v.name) + '</h2></div></div>' +
+      '<div class="msg err" role="alert"><strong>✗ Le jeu a trouvé une erreur dans l’écriture que tu as confirmée.</strong><br>' + esc(r.message) + '</div>' +
+      '<p>Rends l’appareil à <strong>' + esc(pl.name) + '</strong> pour qu’elle ou il corrige son écriture.</p><button class="btn primary big" data-act="rrdone" data-primary>Rendre l’appareil à ' + esc(pl.name) + ' →</button></div>';
+    return;
+  }
+  if (needsReview(S) && item.stage === 'verify') {
+    const v = S.players[item.verifier];
+    if (ui.holder !== 'v' + item.id) { app.innerHTML = passScreen(v, '🔍 Vérification · passe l’appareil à', esc(v.name) + ' vérifie l’écriture de ' + esc(pl.company) + ' avant la correction.', 'iamv'); return; }
+    renderVerify(app, item, pl, v); return;
+  }
+  if (ui.holder !== item.player) {
+    const back = item.note || item.feedback;
+    app.innerHTML = passScreen(pl, back ? '↩️ Retour à l’auteur · passe l’appareil à' : 'Passe l’appareil à', back ? 'Ton écriture te revient' + (item.note ? ' : ' + esc(S.players[item.note.by].name) + ' pense qu’il y a une erreur.' : ' : le jeu a trouvé une erreur.') : esc(pl.company) + ' a ' + (S.queue.filter(q => q.player === item.player).length > 1 ? 'des écritures' : 'une écriture') + ' à inscrire dans son journal général.', 'iam');
+    return;
+  }
+  const guided = S.mode !== 'examen';
+  const peer = needsReview(S);
+  ui.activeRow = 0; ui.activeField = 'acct';
+  const dayOpts = '<option value="">Jour</option>' + Array.from({ length: 31 }, (_, k) => '<option value="' + (k + 1) + '">' + (k + 1) + '</option>').join('');
+  const monthOpts = '<option value="">Mois</option>' + MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
+  const chips = S.queue.map((q, k) => '<span class="qchip' + (k === 0 ? ' now' : '') + '">' + avatar(S.players[q.player], 'sm') + (k === 0 ? 'En cours' : esc(S.players[q.player].name)) + '</span>').join('');
+  const dots = guided ? '<span class="dots" id="dots" aria-label="Essai ' + (item.attempts + 1) + '">' + attemptDots(item.attempts) + '</span>' : '<span class="muted">📝 Mode examen</span>';
+  const vName = S.players[verifierOf(S, item.player)].name;
+  app.innerHTML = '<div class="entry-layout"><div>' +
+    '<div class="queue-chips" aria-label="File des écritures"><span class="muted">File :</span>' + chips + '</div>' +
+    '<div class="card"><div class="row space" style="margin-bottom:10px"><div class="row">' + avatar(pl) + '<h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div>' + dots + '</div>' +
+    '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
+    '<div id="keybox"></div><div id="feedback" aria-live="assertive"></div>' +
+    '<form id="jform" novalidate><div class="row" id="daterow" style="margin-bottom:12px"><span style="font-weight:700">Date :</span><label for="jday" class="sr-only">Jour</label><select id="jday">' + dayOpts + '</select><label for="jmonth" class="sr-only">Mois</label><select id="jmonth">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div>' +
+    '<div class="tablewrap"><table class="journal"><thead><tr><th scope="col">No</th><th scope="col">Intitulé du compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col"><span class="sr-only">Retirer</span></th></tr></thead><tbody id="jrows"></tbody>' +
+    '<tfoot><tr class="totals" id="totrow"><td colspan="2">Totaux <span id="balmark"></span></td><td class="num" id="totD">0 $</td><td class="num" id="totC">0 $</td><td></td></tr></tfoot></table></div>' +
+    '<div class="row" style="margin:8px 0 14px"><button type="button" class="btn small" data-act="addline">+ Ajouter une ligne</button><button type="button" class="btn small narrow-only" data-act="showplan">📋 Plan comptable</button><span class="muted">Débits d’abord, puis crédits (en retrait).</span></div>' +
+    '<label for="jexpl">Explication <span class="muted">(obligatoire)</span></label><textarea id="jexpl" maxlength="200" placeholder="Ex. : Achat d’un immeuble payé comptant."></textarea>' +
+    '<div class="row" style="margin-top:14px">' + (peer
+      ? '<button type="submit" class="btn primary big">🔍 Envoyer au vérificateur (' + esc(vName) + ')</button><span class="muted">' + esc(vName) + ' vérifiera ton écriture avant la correction.</span>'
+      : '<button type="submit" class="btn primary big">✓ Valider l’écriture</button>' + (guided ? '' : '<span class="muted">L’écriture est acceptée si elle est équilibrée.</span>')) + '</div></form></div></div>' +
+    '<aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3><p class="muted" style="font-size:.92rem">Touche un compte pour l’inscrire sur la ligne choisie.</p>' + planPickHTML(pl.name, true) + '</aside></div>';
+  addJRow(); addJRow();
+  if (item.draft) prefillForm(item.draft);
+  if (item.note) {
+    const by = S.players[item.note.by];
+    feedback('🔍 <strong>' + esc(by.name) + '</strong> a retourné ton écriture. Doute : ' + esc((item.note.reasons || []).map(r => REVIEW_REASONS[r] || r).join(', ')) + (item.note.rows && item.note.rows.length ? ' (ligne' + (item.note.rows.length > 1 ? 's ' : ' ') + item.note.rows.map(i => i + 1).join(', ') + ')' : '') + '. Vérifie, corrige au besoin, puis renvoie-la.', 'warn');
+    (item.note.rows || []).forEach(i => { const tr = $('#jrows').children[i]; if (tr) tr.classList.add('flag'); });
+  } else if (item.feedback) {
+    feedback('✗ ' + (item.confirmedBy != null && item.attempts === 1 ? 'Écriture confirmée par ' + esc(S.players[item.confirmedBy].name) + ', mais le jeu a trouvé une erreur. ' : '') + esc(item.feedback.message), 'err');
+    flagRows(item.feedback.detail);
+  }
+  if (guided && item.attempts >= 3) showKey(item, pl);
+  $('#jform').addEventListener('submit', e => { e.preventDefault(); submitJForm(); });
+  const rows = $('#jrows');
+  rows.addEventListener('input', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    if (e.target.classList.contains('dr') && e.target.value.trim()) tr.querySelector('.cr').value = '';
+    if (e.target.classList.contains('cr') && e.target.value.trim()) tr.querySelector('.dr').value = '';
+    e.target.classList.remove('field-err');
+    updateJRow(tr);
+  });
+  rows.addEventListener('focusin', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    ui.activeRow = [...rows.children].indexOf(tr); ui.activeField = e.target.classList.contains('acct') ? 'acct' : 'other';
+    [...rows.children].forEach(r => r.classList.toggle('active-row', r === tr));
+  });
+  rows.addEventListener('focusout', e => { if (e.target.classList.contains('amt')) { const v = parseMontant(e.target.value); if (v > 0) e.target.value = groupDigits(v); } });
+  rows.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { if (rows.children.length > 2) { rm.closest('tr').remove(); renumber(); updateTotals(); } else toast('Une écriture compte au moins deux lignes.', 'warn'); }
+  });
+}
+function groupDigits(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function prefillForm(d) {
+  const tb = $('#jrows');
+  while (tb.children.length < d.lines.length) addJRow();
+  d.lines.forEach((l, i) => {
+    const tr = tb.children[i];
+    tr.querySelector('.acct').value = l.acct;
+    if (l.dr) tr.querySelector('.dr').value = groupDigits(l.dr); else if (l.cr) tr.querySelector('.cr').value = groupDigits(l.cr);
+    updateJRow(tr);
+  });
+  if (d.day != null) { const x = dayToDM(d.day); $('#jday').value = String(x.jour); $('#jmonth').value = String(x.mois); }
+  $('#jexpl').value = d.expl || '';
+}
+function renderVerify(app, item, pl, v) {
+  const d = item.draft; const canReturn = (item.returns || 0) < REVIEW_MAX_RETOURS;
+  let td = 0, tc = 0; d.lines.forEach(l => { td += l.dr; tc += l.cr; });
+  app.innerHTML = '<div class="entry-layout"><div><div class="card">' +
+    '<div class="turn-head">' + avatar(v, 'lg') + '<div><small>🔍 Vérification de l’écriture de ' + esc(pl.company) + '</small><h2>' + esc(v.name) + ', es-tu d’accord ?</h2></div></div>' +
+    '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
+    (item.returns ? '<div class="msg info">Cette écriture a déjà été retournée ' + (item.returns > 1 ? item.returns + ' fois' : 'une fois') + ', puis renvoyée par ' + esc(pl.name) + '.</div>' : '') +
+    '<h3>Écriture proposée par ' + avatar(pl, 'sm') + ' ' + esc(pl.name) + '</h3>' +
+    '<div class="tablewrap"><table class="jrn"><thead><tr><th scope="col">Date</th><th scope="col">Intitulé du compte</th><th scope="col">No</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Ligne douteuse ?</th></tr></thead><tbody>' +
+    d.lines.map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(d.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '><span class="bdot b' + bloc(l.acct) + '"></span>' + esc(acctName(l.acct, pl.name) || '?') + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td><td><label class="radio" style="margin:0"><input type="checkbox" class="vrow" value="' + k + '"> <span>Ligne ' + (k + 1) + '</span></label></td></tr>').join('') +
+    '<tr class="expl"><td></td><td colspan="5">' + esc(d.expl) + '</td></tr></tbody><tfoot><tr class="totals"><td colspan="3">Totaux</td><td class="num">' + fmt(td) + '</td><td class="num">' + fmt(tc) + '</td><td></td></tr></tfoot></table></div>' +
+    '<h3 style="margin-top:16px">Ton verdict</h3>' +
+    '<div class="grid2"><div class="card flat" style="border-color:var(--ok)"><p><strong>L’écriture est exacte.</strong></p><button class="btn primary big block" data-act="vconfirm" data-primary>✓ Je confirme : faire corriger</button></div>' +
+    '<div class="card flat" style="border-color:var(--err)"><p><strong>Je vois une erreur.</strong> Où ? (au moins un choix)</p><div class="presets" role="group" aria-label="Type d’erreur" style="margin:0 0 10px">' +
+    Object.keys(REVIEW_REASONS).map(k => '<button type="button" class="btn small" data-act="vreason" data-v="' + k + '" aria-pressed="false"' + (canReturn ? '' : ' disabled') + '>' + esc(REVIEW_REASONS[k]) + '</button>').join('') + '</div>' +
+    '<div id="vmsg"></div><button class="btn danger big block" data-act="vreturn"' + (canReturn ? '' : ' disabled') + '>✗ Retourner à ' + esc(pl.name) + '</button>' +
+    (canReturn ? '' : '<p class="muted" style="margin-top:8px">Déjà retournée ' + REVIEW_MAX_RETOURS + ' fois : en cas de désaccord, la correction du jeu tranche.</p>') + '</div></div>' +
+    '<p class="muted">Ne modifie rien : explique ton doute à l’auteur. La correction du jeu suit ta confirmation.</p></div></div>' +
+    '<aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3>' + planPickHTML(pl.name, false) + '</aside></div>';
+}
+function doVerify(decision) {
+  const item = S.queue[0], pl = S.players[item.player], vIdx = item.verifier, v = S.players[vIdx];
+  if (decision === 'return') {
+    const reasons = [...document.querySelectorAll('[data-act=vreason][aria-pressed=true]')].map(b => b.dataset.v);
+    if (!reasons.length) { $('#vmsg').innerHTML = '<div class="msg warn" role="alert">Choisis au moins un type d’erreur pour aider ' + esc(pl.name) + '.</div>'; return; }
+    const rows = [...document.querySelectorAll('.vrow:checked')].map(c => +c.value);
+    reviewEntry(S, 'return', { reasons, rows }); save();
+    ui.holder = null; ui.focus = true; render(); toast('↩️ Écriture retournée à ' + pl.name + '.');
+    return;
+  }
+  const res = reviewEntry(S, 'confirm'); save();
+  ui.holder = null; ui.focus = true;
+  if (res.status === 'ok') {
+    toast(S.mode === 'examen' ? '✓ Écriture inscrite.' : '🎉 Exact ! Écriture de ' + pl.name + ' confirmée par ' + v.name + '.');
+    if (!S.queue.length) ui.view = 'board';
+  } else ui.reviewResult = { verifier: vIdx, message: res.message };
+  render();
+}
+function attemptDots(a) { if (a >= 3) return '●●● corrigé'; let s = ''; for (let k = 0; k < 3; k++) s += k <= a ? '●' : '○'; return s; }
+function addJRow() {
+  const tb = $('#jrows');
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><div class="acct-wrap"><input class="acct" inputmode="numeric" maxlength="3" autocomplete="off"><button type="button" class="btn icon small narrow-only" data-act="pickrow">📋</button></div></td><td class="nm"><span class="aname muted">—</span></td><td class="num"><input class="amt dr" inputmode="numeric" autocomplete="off"></td><td class="num"><input class="amt cr" inputmode="numeric" autocomplete="off"></td><td><button type="button" class="btn icon small danger" data-rm="1">✕</button></td>';
+  tb.appendChild(tr); renumber();
+  return tr;
+}
+function renumber() {
+  [...$('#jrows').children].forEach((tr, k) => {
+    tr.querySelector('.acct').setAttribute('aria-label', 'Numéro du compte, ligne ' + (k + 1));
+    tr.querySelector('[data-act=pickrow]').setAttribute('aria-label', 'Choisir un compte, ligne ' + (k + 1));
+    tr.querySelector('.dr').setAttribute('aria-label', 'Débit, ligne ' + (k + 1));
+    tr.querySelector('.cr').setAttribute('aria-label', 'Crédit, ligne ' + (k + 1));
+    tr.querySelector('[data-rm]').setAttribute('aria-label', 'Retirer la ligne ' + (k + 1));
+  });
+}
+function updateJRow(tr) {
+  const pl = S.players[S.queue[0].player];
+  const v = tr.querySelector('.acct').value.trim(); const nm = tr.querySelector('.aname');
+  nm.className = 'aname';
+  if (v === '') { nm.textContent = '—'; nm.classList.add('muted'); }
+  else if (/^\d{3}$/.test(v) && acctName(+v, pl.name)) nm.innerHTML = '<span class="bdot b' + bloc(+v) + '"></span>' + esc(acctName(+v, pl.name));
+  else if (v.length < 3) { nm.textContent = '…'; nm.classList.add('muted'); }
+  else { nm.textContent = 'Compte inconnu'; nm.classList.add('unknown'); }
+  tr.classList.toggle('credit', tr.querySelector('.cr').value.trim() !== '' && tr.querySelector('.dr').value.trim() === '');
+  tr.classList.remove('flag');
+  updateTotals();
+}
+function updateTotals() {
+  let d = 0, c = 0;
+  $('#jrows').querySelectorAll('tr').forEach(tr => { const a = parseMontant(tr.querySelector('.dr').value), b = parseMontant(tr.querySelector('.cr').value); if (a > 0) d += a; if (b > 0) c += b; });
+  $('#totD').textContent = fmt(d); $('#totC').textContent = fmt(c);
+  const eq = d === c && d > 0;
+  ['#totD', '#totC'].forEach(s => { $(s).classList.toggle('bad', d !== c); $(s).classList.toggle('good', eq); });
+  $('#balmark').textContent = eq ? '· équilibrés ✓' : (d || c ? '· écart de ' + fmt(Math.abs(d - c)) : '');
+  $('#totrow').classList.remove('flag');
+}
+function pickAccount(no, rowIdx) {
+  const rows = [...$('#jrows').children];
+  let tr = rowIdx != null ? rows[rowIdx] : rows[ui.activeRow];
+  if (rowIdx == null && (!tr || (tr.querySelector('.acct').value.trim() !== '' && ui.activeField !== 'acct'))) {
+    tr = rows.find(r => r.querySelector('.acct').value.trim() === '') || addJRow();
+  }
+  const inp = tr.querySelector('.acct'); inp.value = String(no); inp.classList.remove('field-err');
+  updateJRow(tr);
+  const nextIdx = [...$('#jrows').children].indexOf(tr);
+  const dr = tr.querySelector('.dr'), cr = tr.querySelector('.cr');
+  const target = cr.value.trim() ? cr : dr;
+  target.focus(); if (target.select) target.select();
+  ui.activeRow = nextIdx; ui.activeField = 'other';
+}
+function readJForm() {
+  const pl = S.players[S.queue[0].player];
+  const errs = [], bad = [], lines = [];
+  $('#jrows').querySelectorAll('tr').forEach((tr, k) => {
+    const ai = tr.querySelector('.acct'), di = tr.querySelector('.dr'), ci = tr.querySelector('.cr');
+    const a = ai.value.trim(), dv = di.value, cv = ci.value;
+    if (!a && !dv.trim() && !cv.trim()) return;
+    const n = k + 1;
+    if (!/^\d{3}$/.test(a) || !acctName(+a, pl.name)) { errs.push('Ligne ' + n + ' : numéro de compte inconnu. Consulte le plan comptable.'); bad.push(ai); return; }
+    const d = parseMontant(dv), c = parseMontant(cv);
+    if (Number.isNaN(d) || d < 0) { errs.push('Ligne ' + n + ' : inscris un montant entier (ex. : 1500).'); bad.push(di); return; }
+    if (Number.isNaN(c) || c < 0) { errs.push('Ligne ' + n + ' : inscris un montant entier (ex. : 1500).'); bad.push(ci); return; }
+    if (!d && !c) { errs.push('Ligne ' + n + ' : inscris un montant au débit ou au crédit.'); bad.push(di, ci); return; }
+    lines.push({ acct: +a, dr: d || 0, cr: c || 0 });
+  });
+  if (!errs.length && lines.length < 2) errs.push('Une écriture compte au moins deux lignes.');
+  const j = $('#jday').value, m = $('#jmonth').value;
+  let day = null;
+  if (j === '' || m === '') { errs.push('Choisis la date de l’écriture.'); bad.push($('#jday'), $('#jmonth')); }
+  else { day = dmToDay(+j, +m); if (day === null) { errs.push('Cette date n’existe pas.'); bad.push($('#jday')); } }
+  const expl = $('#jexpl').value.trim();
+  if (!expl) { errs.push('L’explication est obligatoire.'); bad.push($('#jexpl')); }
+  return { errs, bad, given: { day, lines, expl } };
+}
+function feedback(html, kind) { $('#feedback').innerHTML = '<div class="msg ' + kind + '" role="alert">' + html + '</div>'; }
+function showKey(item, pl) {
+  $('#keybox').innerHTML = '<div class="key"><h3>🔑 Corrigé à recopier</h3><div class="tablewrap"><table class="jrn"><thead><tr><th>Date</th><th>Intitulé du compte</th><th>No</th><th class="num">Débit</th><th class="num">Crédit</th></tr></thead><tbody>' +
+    sortLines(item.lines).map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(item.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '>' + esc(acctName(l.acct, pl.name)) + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') + '</tbody></table></div></div>';
+}
+function flagRows(detail) {
+  if (!detail) return;
+  const rows = [...$('#jrows').children];
+  const accts = detail.code === 'accounts' ? detail.extra : (detail.acct ? [detail.acct] : []);
+  rows.forEach(tr => { if (accts.indexOf(+tr.querySelector('.acct').value.trim()) >= 0) tr.classList.add('flag'); });
+  if (detail.code === 'balance') $('#totrow').classList.add('flag');
+  if (detail.code === 'date') { $('#jday').classList.add('field-err'); $('#jmonth').classList.add('field-err'); }
+}
+function submitJForm() {
+  const item = S.queue[0], pl = S.players[item.player];
+  document.querySelectorAll('#jform .field-err').forEach(e => e.classList.remove('field-err'));
+  document.querySelectorAll('#jrows tr.flag').forEach(e => e.classList.remove('flag'));
+  const { errs, bad, given } = readJForm();
+  if (errs.length) { bad.forEach(e => e.classList.add('field-err')); feedback('⚠️ ' + errs.map(esc).join('<br>'), 'warn'); if (bad[0]) bad[0].focus(); return; }
+  if (needsReview(S)) {
+    submitForReview(S, given); save();
+    ui.holder = null; ui.focus = true; render(); toast('🔍 Écriture envoyée à ' + S.players[item.verifier].name + '.');
+    return;
+  }
+  item.note = null;
+  const res = submitEntry(S, given);
+  if (res.status !== 'ok') { item.draft = given; item.feedback = res; }
+  save();
+  if (res.status === 'ok') {
+    toast(S.mode === 'examen' ? '✓ Écriture inscrite.' : (res.attempts === 1 ? '🎉 Exact du premier coup !' : '✓ Écriture exacte.'));
+    ui.focus = true;
+    if (!S.queue.length) { ui.view = 'board'; ui.holder = null; }
+    render();
+  } else {
+    feedback('✗ ' + esc(res.message), 'err');
+    flagRows(res.detail);
+    if (res.showKey) showKey(item, pl);
+    const d = $('#dots'); if (d) { d.textContent = attemptDots(item.attempts); d.setAttribute('aria-label', 'Essai ' + (item.attempts + 1)); }
+  }
+}
+
+/* ============================ PLAN, LIVRES ============================ */
+function renderPlan(app) { app.innerHTML = '<div class="card" style="max-width:720px;margin:0 auto"><h2>📋 Plan comptable</h2><p class="muted">Numéros à 3 chiffres : 1 = actifs, 2 = passifs, 3 = capitaux propres, 4 = produits, 6 = charges.</p>' + planPickHTML(null, false).replace(/null/g, '[Nom du joueur]') + '</div>'; }
+function journalHTML(pl) {
+  if (!pl.journal.length) return '<p class="muted">Aucune écriture inscrite pour l’instant.</p>';
+  return '<div class="tablewrap"><table class="jrn"><thead><tr><th scope="col">Date</th><th scope="col">Intitulé du compte et explication</th><th scope="col">No</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th></tr></thead><tbody>' +
+    pl.journal.map(e => e.lines.map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(e.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '>' + esc(acctName(l.acct, pl.name) || l.acct) + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') +
+      '<tr class="expl"><td></td><td colspan="4">' + esc(e.expl) + '</td></tr>').join('') + '</tbody></table></div>';
+}
+function markHTML(mk) { return mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓ Exact' : '✗ À revoir') + '</span>'; }
+function fieldCls(mk) { return mk === undefined ? '' : (mk ? 'field-ok' : 'field-err'); }
+function tAccountsHTML(pl, editable, part) {
+  const accts = usedAccounts(pl);
+  if (!accts.length) return '<p class="muted">Aucun compte utilisé pour l’instant.</p>';
+  const ans = part ? part.answers : {};
+  const locked = part && S.mode === 'examen';
+  const m = studentLedger(pl);
+  let h = '<div class="tgrid">';
+  accts.forEach(a => {
+    const dr = [], cr = [];
+    pl.journal.forEach(e => e.lines.forEach(l => { if (l.acct === a) { if (l.dr) dr.push([e.day, l.dr]); else cr.push([e.day, l.cr]); } }));
+    const td = dr.reduce((x, y) => x + y[1], 0), tc = cr.reduce((x, y) => x + y[1], 0);
+    const line = r => { const x = dayToDM(r[0]); return '<div class="tline"><span class="muted">' + x.jour + ' ' + MOIS[x.mois].slice(0, 4) + '.</span><span>' + fmt(r[1]) + '</span></div>'; };
+    h += '<div class="taccount"><h4><span class="bdot b' + bloc(a) + '"></span>' + a + ' ' + esc(acctName(a, pl.name)) + '</h4><div class="tcols"><div>' + dr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(td) + '</span></div></div><div>' + cr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(tc) + '</span></div></div></div>';
+    if (editable || part) {
+      const v = ans[a] || {}; const mk = part ? part.marks[a] : undefined;
+      const dis = (!editable || locked) ? ' disabled' : '';
+      h += '<div class="solde"><label for="ts' + a + '">Solde</label><input type="text" inputmode="numeric" id="ts' + a + '" class="' + fieldCls(mk) + '" value="' + (v.amt != null ? v.amt : '') + '"' + dis + '><label for="tsd' + a + '" class="sr-only">Côté du solde, compte ' + a + '</label><select id="tsd' + a + '" class="' + fieldCls(mk) + '"' + dis + '><option value="">Côté</option><option value="D"' + (v.side === 'D' ? ' selected' : '') + '>Débiteur</option><option value="C"' + (v.side === 'C' ? ' selected' : '') + '>Créditeur</option></select>' + markHTML(mk) +
+        (locked && !mk ? '<span class="muted">Attendu : ' + fmt(Math.abs(m[a] || 0)) + ' ' + ((m[a] || 0) > 0 ? 'débiteur' : ((m[a] || 0) < 0 ? 'créditeur' : '')) + '</span>' : '') + '</div>';
+    }
+    h += '</div>';
+  });
+  return h + '</div>';
+}
+function tbHTML(pl, editable, part) {
+  const locked = part && S.mode === 'examen';
+  const rows = part ? part.answers.rows : [];
+  const n = Math.max(usedAccounts(pl).length, rows.length, 2);
+  const opts = v => '<option value="">—</option>' + CONFIG.comptes.map(c => '<option value="' + c.no + '"' + (v === c.no ? ' selected' : '') + '>' + c.no + ' ' + esc(acctName(c.no, pl.name)) + '</option>').join('');
+  const dis = (!editable || locked) ? ' disabled' : '';
+  const exp = locked ? expectedTB(pl) : null;
+  let h = '<div class="tablewrap"><table><caption class="sr-only">Balance de vérification</caption><thead><tr><th scope="col">Compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Vérification</th></tr></thead><tbody id="tbrows">';
+  for (let i = 0; i < n; i++) {
+    const r = rows[i] || {}; const mk = part ? part.marks['r' + i] : undefined; const cls = fieldCls(mk);
+    h += '<tr><td><label class="sr-only" for="tba' + i + '">Compte, ligne ' + (i + 1) + '</label><select id="tba' + i + '" class="' + cls + '"' + dis + '>' + opts(r.acct) + '</select></td><td class="num"><input type="text" inputmode="numeric" id="tbd' + i + '" aria-label="Débit, ligne ' + (i + 1) + '" value="' + (r.dr || '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbc' + i + '" aria-label="Crédit, ligne ' + (i + 1) + '" value="' + (r.cr || '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' +
+      markHTML(mk) + (exp && !mk && exp[i] ? ' <span class="muted">Attendu : ' + exp[i].acct + ' ' + (exp[i].dr ? fmt(exp[i].dr) + ' (D)' : fmt(exp[i].cr) + ' (C)') + '</span>' : '') + '</td></tr>';
+  }
+  const mk = part ? part.marks.tot : undefined; const cls = fieldCls(mk);
+  h += '</tbody><tfoot><tr class="totals"><td>Totaux</td><td class="num"><input type="text" inputmode="numeric" id="tbtd" aria-label="Total des débits" value="' + (part && part.answers.totD != null ? part.answers.totD : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbtc" aria-label="Total des crédits" value="' + (part && part.answers.totC != null ? part.answers.totC : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' + markHTML(mk) + '</td></tr></tfoot></table></div>';
+  if (editable && !locked) h += '<div class="row" style="margin-top:10px"><button class="btn small" data-act="tbadd">+ Ajouter une ligne</button></div>';
+  return h;
+}
+function stateHTML(pl, key, editable, part) {
+  const f = stateForms(pl)[key];
+  const locked = part && S.mode === 'examen';
+  const dis = (!editable || locked) ? ' disabled' : '';
+  const v = locked ? stateValues(pl) : null;
+  let h = '<h3>' + esc(f.titre) + ' — ' + esc(pl.company) + '</h3><p class="muted">' + (key === 'bs' ? 'Au ' : 'Pour la période terminée le ') + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table class="state-table"><tbody>';
+  f.rows.forEach(r => {
+    if (r.h) { h += '<tr><th colspan="3">' + esc(r.h) + '</th></tr>'; return; }
+    const a = part ? part.answers[r.k] : null; const mk = part ? part.marks[r.k] : undefined;
+    h += '<tr' + (r.t ? ' class="total"' : '') + '><td class="lbl"><label for="st-' + key + '-' + r.k + '">' + esc(r.l) + '</label></td><td class="num"><input type="text" inputmode="numeric" id="st-' + key + '-' + r.k + '" value="' + (a != null ? a : '') + '" class="' + fieldCls(mk) + '"' + dis + '></td><td>' + markHTML(mk) + (v && !mk ? ' <span class="muted">Attendu : ' + fmt(v[r.k]) + '</span>' : '') + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function tbReadOnly(pl) {
+  const p = pl.end.tb;
+  if (!p) return '<p class="muted">Balance pas encore vérifiée.</p>';
+  return '<table><thead><tr><th>Compte</th><th class="num">Débit</th><th class="num">Crédit</th></tr></thead><tbody>' + p.answers.rows.filter(r => r.acct).map(r => '<tr><td>' + r.acct + ' ' + esc(acctName(r.acct, pl.name)) + '</td><td class="num">' + (r.dr ? fmt(r.dr) : '') + '</td><td class="num">' + (r.cr ? fmt(r.cr) : '') + '</td></tr>').join('') + '</tbody></table>';
+}
+function renderBook(app) {
+  const p = Math.min(ui.bookPlayer, S.players.length - 1), pl = S.players[p];
+  const ended = S.phase !== 'play';
+  const tabs = [['journal', '📖 Journal général'], ['t', '⊥ Comptes en T'], ['tb', '⚖️ Balance'], ['states', '📊 États financiers'], ['plan', '📋 Plan comptable']];
+  if (!tabs.some(t => t[0] === ui.bookTab)) ui.bookTab = 'journal';
+  let h = '<div class="card"><h2>📒 Livres</h2><div class="row" role="group" aria-label="Choisir un joueur" style="margin-bottom:14px">' + S.players.map((q, i) => '<button class="btn" data-act="bookp" data-v="' + i + '" aria-pressed="' + (i === p) + '" style="' + (i === p ? 'background:' + q.color + ';color:#fff;border-color:' + q.color : 'border-color:' + q.color + ';color:#111') + '">' + esc(q.emoji || '') + ' ' + esc(q.name) + '</button>').join('') + '</div>' +
+    '<div class="tabs" role="tablist">' + tabs.map(t => '<button class="btn small" role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (ui.bookTab === t[0]) + '">' + t[1] + '</button>').join('') + '</div><div role="tabpanel">';
+  const sub = ui.bookTab;
+  if (sub === 'journal') h += '<h3>Journal général — ' + esc(pl.company) + '</h3>' + journalHTML(pl);
+  else if (sub === 't') h += '<h3>Comptes en T — ' + esc(pl.company) + '</h3>' + tAccountsHTML(pl, false, pl.end.t);
+  else if (sub === 'tb') h += '<h3>Balance de vérification — ' + esc(pl.company) + '</h3>' + (ended && pl.end.tb ? tbHTML(pl, false, pl.end.tb) : '<p class="muted">La balance de vérification se remplit en fin de partie.</p>');
+  else if (sub === 'states') h += ended && (pl.end.is || pl.end.ce || pl.end.bs) ? ['is', 'ce', 'bs'].map(k => '<div class="card flat">' + stateHTML(pl, k, false, pl.end[k]) + '</div>').join('') : '<p class="muted">Les états financiers se remplissent en fin de partie.</p>';
+  else h += planPickHTML(pl.name, false);
+  app.innerHTML = h + '</div></div>';
+}
+
+/* ============================ FIN DE PARTIE ============================ */
+function renderEndWork(app) {
+  const p = S.endIndex, pl = S.players[p];
+  if (ui.holder !== 'end' + p) {
+    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><span class="label">Fin de partie · passe l’appareil à</span>' + avatar(pl, 'xl') + '<h2>' + esc(pl.name) + '</h2><p>' + esc(pl.company) + ' calcule les soldes de ses comptes, prépare sa balance de vérification et ses trois états financiers.</p><button class="btn" data-act="iamend" data-primary>Je suis ' + esc(pl.name) + '</button></div>';
+    return;
+  }
+  const step = STEPS_END[ui.endStep], k = step.k, part = pl.end[k];
+  const locked = part && S.mode === 'examen';
+  const allDone = END_PARTS.every(x => pl.end[x]);
+  const instr = {
+    t: 'Calcule le solde de chaque compte en T et indique s’il est débiteur ou créditeur. Solde nul : inscris 0.',
+    tb: 'Inscris les comptes dans l’ordre du plan comptable, chacun avec son solde du bon côté. N’inscris pas les comptes dont le solde est nul.',
+    is: 'Produits − charges = bénéfice net. Laisse vide ou inscris 0 pour un compte sans solde.',
+    ce: 'Capital au début + investissements + bénéfice net − prélèvements = capital à la fin.',
+    bs: 'Actif = passif + capitaux propres.'
+  }[k];
+  let body = '';
+  if (k === 't') body = tAccountsHTML(pl, true, part);
+  else if (k === 'tb') body = '<details class="card flat"><summary>👀 Voir mes comptes en T</summary>' + tAccountsHTML(pl, false, pl.end.t) + '</details>' + tbHTML(pl, true, part);
+  else body = '<details class="card flat"><summary>👀 Voir ma balance de vérification</summary>' + tbReadOnly(pl) + '</details>' + stateHTML(pl, k, true, part);
+  let result = '';
+  if (part) result = '<div class="msg ' + (part.ok ? 'ok' : 'warn') + '" role="status">' + (part.ok ? '✓ Tout est exact !' : Math.round(part.score * 100) + ' % exact.' + (locked ? ' Le corrigé est affiché.' : ' Corrige les cases en rouge et vérifie de nouveau.')) + ' <span class="muted">(1er essai : ' + Math.round(part.firstScore * 100) + ' %)</span></div>';
+  const last = ui.endStep === STEPS_END.length - 1;
+  app.innerHTML = '<div class="card"><div class="row space"><div class="row">' + avatar(pl, 'lg') + '<div><small class="muted" style="font-weight:600">Fin de partie · joueur ' + (p + 1) + ' sur ' + S.players.length + '</small><h2 style="margin:0">' + esc(pl.company) + '</h2></div></div>' +
+    '<button class="btn primary" data-act="enddone"' + (allDone ? '' : ' disabled') + '>🏁 J’ai terminé' + (p < S.players.length - 1 ? ' · joueur suivant' : ' · voir les résultats') + '</button></div>' +
+    '<nav class="endsteps" aria-label="Étapes de fin de partie">' + STEPS_END.map((s, i) => '<button class="btn small' + (pl.end[s.k] ? ' done' : '') + '" data-act="endstep" data-v="' + i + '"' + (i === ui.endStep ? ' aria-current="step"' : '') + '>' + (pl.end[s.k] ? '✓ ' : (i + 1) + '. ') + esc(s.l) + '</button>').join('') + '</nav>' +
+    '<h3>Étape ' + (ui.endStep + 1) + ' : ' + esc(END_LABELS[k]) + '</h3><p>' + esc(instr) + (S.mode === 'examen' ? ' <strong>Mode examen : une seule vérification.</strong>' : ' Seul le premier essai compte pour le classement.') + '</p>' +
+    body + result +
+    '<div class="wizard-nav"><button class="btn big" data-act="endstep" data-v="' + (ui.endStep - 1) + '"' + (ui.endStep === 0 ? ' disabled' : '') + '>← Précédent</button><div class="row">' +
+    (locked ? '' : '<button class="btn ' + (part ? '' : 'primary ') + 'big" data-act="grade" data-v="' + k + '"' + (part ? '' : ' data-primary') + '>✓ Vérifier</button>') +
+    (last ? '' : '<button class="btn ' + (part ? 'primary ' : '') + 'big" data-act="endstep" data-v="' + (ui.endStep + 1) + '"' + (part ? ' data-primary' : '') + '>Étape suivante →</button>') + '</div></div></div>';
+}
+function gatherPart(key) {
+  const pl = S.players[S.endIndex];
+  const num = id => { const el = document.getElementById(id); if (!el) return null; const v = parseMontant(el.value); return Number.isNaN(v) ? NaN : v; };
+  if (key === 't') {
+    const a = {}; let bad = false;
+    usedAccounts(pl).forEach(no => { const v = num('ts' + no); if (Number.isNaN(v) || v < 0) bad = true; a[no] = { amt: v, side: document.getElementById('tsd' + no).value }; });
+    return bad ? null : a;
+  }
+  if (key === 'tb') {
+    const rows = []; let bad = false; let i = 0;
+    while (document.getElementById('tba' + i)) {
+      const acct = document.getElementById('tba' + i).value; const d = num('tbd' + i), c = num('tbc' + i);
+      if (Number.isNaN(d) || Number.isNaN(c)) bad = true;
+      if (acct || d || c) rows.push({ acct: acct ? +acct : null, dr: d || 0, cr: c || 0 });
+      i++;
+    }
+    const totD = num('tbtd'), totC = num('tbtc');
+    if (Number.isNaN(totD) || Number.isNaN(totC)) bad = true;
+    return bad ? null : { rows, totD, totC };
+  }
+  const a = {}; let bad = false;
+  stateForms(pl)[key].rows.forEach(r => { if (!r.k) return; const v = num('st-' + key + '-' + r.k); if (Number.isNaN(v)) bad = true; a[r.k] = v; });
+  return bad ? null : a;
+}
+function doGrade(key) {
+  const ans = gatherPart(key);
+  if (!ans) { toast('Inscris des montants entiers (ex. : 1500 ou -300).', 'warn'); return; }
+  const run = () => {
+    const r = gradePart(S, S.endIndex, key, ans); save(); ui.focus = true; render();
+    toast(r.ok ? '🎉 ' + END_LABELS[key] + ' : tout est exact !' : END_LABELS[key] + ' : ' + Math.round(r.score * 100) + ' % exact.', r.ok ? '' : 'warn');
+  };
+  if (S.mode === 'examen') confirmBox('Soumettre', 'En mode examen, cette partie ne peut être vérifiée qu’une seule fois. Soumettre maintenant ?', 'Soumettre', run);
+  else run();
+}
+
+/* ============================== RÉSULTATS ============================== */
+function pct(x) { return Math.round(x * 100) + ' %'; }
+function verifTotal(v) { return v.confirmOk + v.missed + v.caught + v.falseAlarm; }
+function verifRate(v) { const t = verifTotal(v); return t ? (v.confirmOk + v.caught) / t : 0; }
+function renderResults(app) {
+  const R = computeResults(S);
+  const medals = ['🥇', '🥈', '🥉'];
+  const podium = (list, val) => '<ol class="podium">' + list.map((r, i) => '<li><span class="medal" aria-hidden="true">' + (medals[i] || (i + 1) + '.') + '</span>' + avatar(S.players[r.i]) + '<strong>' + esc(r.company) + '</strong><span class="val">' + val(r) + '</span></li>').join('') + '</ol>';
+  let h = '<div class="grid2"><div class="card"><h2>🧮 Meilleure comptabilité</h2>' + podium(R.slice().sort((a, b) => b.compta - a.compta), r => r.compta + ' / 100') +
+    '<p class="muted" style="margin-top:10px">50 % × écritures ' + (S.mode === 'examen' ? 'exactes' : 'réussies au 1er essai') + ' + 50 % × exactitude (1er essai) des soldes, de la balance et des états.</p></div>' +
+    '<div class="card"><h2>🏢 Meilleure entreprise</h2>' + podium(R.slice().sort((a, b) => b.equity - a.equity), r => fmt(r.equity)) + '<p class="muted" style="margin-top:10px">Capitaux propres de la fin, selon le grand livre officiel tenu par le jeu.</p></div>' +
+    (S.peerReview ? '<div class="card"><h2>🔍 Meilleur vérificateur</h2>' + podium(R.slice().sort((a, b) => verifRate(b.verif) - verifRate(a.verif) || b.verif.caught - a.verif.caught), r => (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + ' verdicts justes') + '<p class="muted" style="margin-top:10px">Verdict juste : confirmer une écriture exacte ou retourner une écriture fausse.</p></div>' : '') + '</div>';
+  h += '<div class="card"><h2>👩‍🏫 Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + plural(S.tours, 'tour') + ' · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + (S.peerReview ? '<th>Vérification : justes / total</th><th class="num">Erreurs détectées</th><th class="num">Erreurs manquées</th><th class="num">Faux signalements</th>' : '') + '</tr></thead><tbody>' +
+    R.map(r => '<tr><td>' + esc((S.players[r.i].emoji || '') + ' ' + r.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.t1 + '</td><td class="num">' + r.t2 + '</td><td class="num">' + r.t3 + '</td>' + (S.mode === 'examen' ? '<td class="num">' + r.wrong + '</td>' : '') + '<td>' + (r.missedTop.length ? esc(r.missedTop.join(' ; ')) : '—') + '</td>' +
+      END_PARTS.map(k => { const e = r.end[k]; return '<td style="white-space:nowrap">' + (e ? (e.ok ? '✓ ' : '✗ ') + pct(e.firstScore) : '—') + '</td>'; }).join('') + (S.peerReview ? '<td>' + (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + '</td><td class="num">' + r.verif.caught + '</td><td class="num">' + r.verif.missed + '</td><td class="num">' + r.verif.falseAlarm + '</td>' : '') + '</tr>').join('') + '</tbody></table></div><p class="muted" style="margin-top:6px">États : ✓ réussi, ✗ non réussi ; le pourcentage est l’exactitude au 1er essai.</p>' +
+    '<div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="csv">⬇️ Exporter CSV</button><button class="btn" data-act="export">💾 Exporter la partie</button><button class="btn danger" data-act="new">Nouvelle partie</button></div></div>';
+  if (S.mode === 'examen') {
+    h += '<div class="card"><h2>Corrigé des écritures erronées (mode examen)</h2>';
+    S.players.forEach(pl => {
+      const bad = pl.records.filter(r => !r.correct);
+      h += '<h3>' + esc(pl.company) + ' — ' + plural(bad.length, 'écriture') + ' erronée' + (bad.length > 1 ? 's' : '') + '</h3>';
+      if (!bad.length) { h += '<p>Aucune erreur.</p>'; return; }
+      const show = (lines, day) => esc(fmtDate(day)) + '<br>' + lines.map(l => (l.cr ? '&nbsp;&nbsp;&nbsp;&nbsp;' : '') + l.acct + ' ' + esc(acctName(l.acct, pl.name) || '') + ' : ' + (l.dr ? 'D ' + fmt(l.dr) : 'C ' + fmt(l.cr))).join('<br>');
+      h += '<div class="tablewrap"><table><thead><tr><th>Opération</th><th>Erreur</th><th>Écriture inscrite</th><th>Écriture attendue</th></tr></thead><tbody>' + bad.map(r => '<tr><td>' + esc(r.text) + '</td><td>' + esc(MESSAGES[r.code] || '') + '</td><td>' + show(r.given.lines, r.given.day) + '</td><td>' + show(sortLines(r.expected), r.expectedDay) + '</td></tr>').join('') + '</tbody></table></div>';
+    });
+    h += '</div>';
+  }
+  app.innerHTML = h;
+}
+function csvExport() {
+  const R = computeResults(S);
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin', 'Vérif. confirmations exactes', 'Vérif. erreurs détectées', 'Vérif. erreurs manquées', 'Vérif. faux signalements']);
+  const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity, r.verif.confirmOk, r.verif.caught, r.verif.missed, r.verif.falseAlarm]));
+  download('quartiers-comptes-resultats.csv', '\uFEFF' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+function exportGame() { const d = new Date(); const p2 = x => String(x).padStart(2, '0'); download('quartiers-comptes-partie-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json', JSON.stringify(S, null, 1), 'application/json'); toast('💾 Partie exportée.'); }
+function importGame() { const f = $('#import-file'); f.value = ''; f.click(); }
+$('#import-file').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let d; try { d = JSON.parse(r.result); } catch (err) { modal('Importation impossible', '<p>Ce fichier n’est pas un fichier JSON valide.</p>'); return; }
+    if (!validGame(d)) { modal('Importation impossible', '<p>Ce fichier ne contient pas une partie de ' + esc(CONFIG.titre) + '.</p>'); return; }
+    const doIt = () => { S = d; save(); ui.holder = null; ui.view = 'board'; ui.bookPlayer = 0; ui.endStep = 0; ui.focus = true; render(); toast('📂 Partie importée.'); };
+    if (S) confirmBox('Importer une partie', 'La partie en cours sera remplacée par la partie importée. Continuer ?', 'Importer', doIt); else doIt();
+  };
+  r.readAsText(file);
+});
+
+/* ================================ MENU ================================ */
+function resetGame() { try { localStorage.removeItem(STORAGE_KEY); } catch (err) { } S = null; ui.setup = null; ui.view = 'board'; ui.holder = null; ui.endStep = 0; ui.focus = true; render(); }
+function openMenu() {
+  const inPlay = S && S.phase === 'play';
+  const html = '<div class="stack menu-list">' +
+    (S ? '<button class="btn" data-m="export">💾 Exporter la partie (JSON)</button>' : '') +
+    '<button class="btn" data-m="import">📂 Importer une partie</button>' +
+    (inPlay ? '<button class="btn" data-m="end"' + (canEnd(S) ? '' : ' disabled') + '>🏁 Terminer la partie</button>' + (canEnd(S) ? '' : '<p class="muted">Impossible de terminer tant qu’une écriture ou un achat est en attente.</p>') : '') +
+    '<button class="btn" data-m="rules">📘 Règles du jeu</button>' +
+    (S ? '<button class="btn danger" data-m="new">🗑️ Nouvelle partie</button>' : '') +
+    '<details><summary>👩‍🏫 Outils de l’enseignant</summary><button class="btn small" data-m="test">Lancer l’autotest</button></details></div>';
+  const m = modal('Menu', html, [{ label: 'Fermer' }]);
+  m.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
+    m.close(true);
+    const k = b.dataset.m;
+    if (k === 'export') exportGame();
+    else if (k === 'import') importGame();
+    else if (k === 'new') confirmBox('Nouvelle partie', 'La partie en cours sera effacée de cet appareil (exporte-la d’abord si tu veux la garder). Commencer une nouvelle partie ?', 'Effacer et recommencer', resetGame, true);
+    else if (k === 'end') confirmBox('Terminer la partie', 'Terminer la partie maintenant ? Chaque joueur passera ensuite à ses soldes, sa balance de vérification et ses états financiers.', 'Terminer', () => { endGame(S); save(); ui.view = 'board'; ui.holder = null; ui.endStep = 0; ui.focus = true; render(); });
+    else if (k === 'rules') showRules();
+    else if (k === 'test') runAutotestUI();
+  });
+}
+function showRules() {
+  const r = CONFIG.regles;
+  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>➜ Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>🏢 Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou ne pas acheter.</li><li>🏠 Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>⚡ Électricité : facture à payer plus tard. 📣 Publicité et 🔧 réparations urgentes : payées comptant. 🛡️ Assurance : payée d’avance pour 6 mois. ❓ Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li>' + (S && S.peerReview ? '<li>🔍 Vérification par un pair : avant la correction, le joueur suivant vérifie l’écriture. Il la confirme (le jeu corrige aussitôt) ou la retourne à l’auteur en indiquant son doute. Après ' + REVIEW_MAX_RETOURS + ' retours, la correction du jeu tranche.</li>' : '') + '<li>✍️ Après chaque opération, chaque joueur concerné inscrit son écriture. Les dés restent bloqués tant qu’une écriture est en attente.</li><li>📅 La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>🏁 En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
+}
+function runAutotestUI() {
+  const m = modal('Autotest', '<p>Exécution en cours… (500 parties simulées)</p>', [{ label: 'Fermer' }]);
+  setTimeout(() => {
+    const t0 = performance.now(); const r = autotest(500); const ms = Math.round(performance.now() - t0);
+    m.el.querySelector('.mbody').innerHTML = '<p id="autotest-result" style="font-size:1.6rem;font-weight:800;color:' + (r.ok ? 'var(--ok)' : 'var(--err)') + '">' + (r.ok ? 'OK' : 'ÉCHECS') + '</p><ul>' + r.info.map(t => '<li>' + esc(t) + '</li>').join('') + '<li>Durée : ' + ms + ' ms</li></ul>' + (r.ok ? '' : '<pre style="white-space:pre-wrap;background:#fdecec;padding:10px;border-radius:8px">' + esc(r.fails.join('\n')) + '</pre>');
+    window.__autotest = r;
+  }, 50);
+}
+
+/* ========================= ÉVÉNEMENTS GLOBAUX ========================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act.startsWith('su-')) { setupAction(act, v); return; }
+  switch (act) {
+    case 'go': go(v); break;
+    case 'menu': openMenu(); break;
+    case 'import': importGame(); break;
+    case 'export': exportGame(); break;
+    case 'roll': doRoll(); break;
+    case 'entry': go('entry'); break;
+    case 'iam': ui.holder = S.queue[0].player; ui.focus = true; render(); break;
+    case 'iamv': ui.holder = 'v' + S.queue[0].id; ui.focus = true; render(); break;
+    case 'vconfirm': doVerify('confirm'); break;
+    case 'vreturn': doVerify('return'); break;
+    case 'vreason': b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); break;
+    case 'rrdone': ui.reviewResult = null; ui.holder = null; ui.focus = true; render(); break;
+    case 'iamend': ui.holder = 'end' + S.endIndex; ui.endStep = 0; ui.focus = true; render(); break;
+    case 'buy': try { decide(S, v); save(); ui.focus = true; render(); } catch (err) { toast(err.message, 'warn'); } break;
+    case 'next': nextPlayer(S); save(); ui.focus = true; render(); break;
+    case 'addline': { const tr = addJRow(); tr.querySelector('.acct').focus(); break; }
+    case 'pick': {
+      const row = ui.pickModal ? ui.pickRow : null;
+      if (ui.pickModal) { const pm = ui.pickModal; ui.pickModal = null; pm.close(true); }
+      pickAccount(+v, row); break;
+    }
+    case 'pickrow': case 'showplan': {
+      const tr = b.closest('tr'); ui.pickRow = tr ? [...$('#jrows').children].indexOf(tr) : null;
+      ui.pickModal = modal('Choisir un compte', planPickHTML(S.players[S.queue[0].player].name, true), [{ label: 'Fermer' }], { onClose: () => { ui.pickModal = null; } });
+      break;
+    }
+    case 'bookp': ui.bookPlayer = +v; render(); { const t = document.querySelector('[data-act=bookp][data-v="' + v + '"]'); if (t) t.focus(); } break;
+    case 'tab': ui.bookTab = v; render(); { const t = document.querySelector('[data-act=tab][data-v="' + v + '"]'); if (t) t.focus(); } break;
+    case 'grade': doGrade(v); break;
+    case 'endstep': ui.endStep = Math.max(0, Math.min(STEPS_END.length - 1, +v)); ui.focus = true; render(); break;
+    case 'tbadd': {
+      const tb = $('#tbrows'); const i = tb.children.length; const tr = tb.lastElementChild.cloneNode(true);
+      tr.querySelectorAll('select,input').forEach(el => { el.id = el.id.replace(/\d+$/, i); el.value = ''; el.className = ''; if (el.tagName === 'INPUT') el.setAttribute('aria-label', (el.id.startsWith('tbd') ? 'Débit' : 'Crédit') + ', ligne ' + (i + 1)); });
+      tr.querySelectorAll('label').forEach(l => { l.htmlFor = 'tba' + i; l.textContent = 'Compte, ligne ' + (i + 1); });
+      tr.lastElementChild.innerHTML = ''; tb.appendChild(tr); tr.querySelector('select').focus(); break;
+    }
+    case 'enddone': confirmBox('Terminer mes travaux', 'As-tu terminé tes soldes, ta balance et tes états financiers ?', 'Oui, j’ai terminé', () => { finishEndWork(S); save(); ui.holder = null; ui.endStep = 0; ui.view = 'board'; ui.focus = true; render(); }); break;
+    case 'print': window.print(); break;
+    case 'csv': csvExport(); break;
+    case 'new': confirmBox('Nouvelle partie', 'Effacer cette partie de l’appareil et en commencer une nouvelle ?', 'Effacer et recommencer', resetGame, true); break;
+  }
+});
+
+/* ============================== DÉMARRAGE ============================== */
+S = load();
+render();
+window.autotest = autotest;
+if (/[?&]test\b/.test(location.search)) runAutotestUI();
+</script>
+</body>
+</html>
