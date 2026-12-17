@@ -3,7 +3,7 @@
 Jeu de plateau éducatif de comptabilité (partie double), de 2 à 6 joueurs sur un seul appareil.
 Fichier unique : `quartiers-et-comptes.html` (aucune installation, aucun Internet).
 
-**Jouer en ligne :** https://sgirouard-rb.github.io/Monopoly_Ensemble/ (GitHub Pages). La partie est sauvegardée dans le navigateur de chaque appareil ; pour changer d'appareil, utiliser « Exporter la partie » puis « Importer une partie ».
+**Jouer en ligne :** https://sgirouard-rb.github.io/Quartiers-et-Comptes/ (GitHub Pages). La partie est sauvegardée dans le navigateur de chaque appareil ; pour changer d'appareil, utiliser « Exporter la partie » puis « Importer une partie ».
 
 ## Notice pour l'enseignant
 
