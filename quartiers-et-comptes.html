@@ -492,7 +492,7 @@ function natural(no, signed) { return isDebitNature(no) ? signed : -signed; }
 function newGame(opts) {
   const n = opts.players.length;
   const s = {
-    version: 1, mode: opts.mode, invest: opts.invest, tours: opts.tours,
+    version: 1, mode: opts.mode, invest: opts.invest, tours: opts.tours, peerReview: !!opts.peerReview,
     turn: 1, current: 0, rolled: false, pendingBuy: null, phase: 'play',
     queue: [], nextId: 1, nextPair: 1, endIndex: 0, lastRoll: null, lastLanding: null,
     owner: CONFIG.plateau.map(() => null),
@@ -767,6 +767,39 @@ function submitEntry(s, given) {
   return { status: 'retry', message, showKey: item.attempts >= 3, detail: item.attempts >= 2 ? res : null };
 }
 
+/* ------------------- Vérification par un pair (option) -------------------
+   L'auteur soumet son écriture à un vérificateur (le joueur suivant dans l'ordre).
+   Le vérificateur confirme (le jeu corrige aussitôt) ou retourne l'écriture à l'auteur.
+   La vérification a lieu avant la 1re correction de chaque écriture seulement.
+   Après REVIEW_MAX_RETOURS retours, le vérificateur ne peut plus que confirmer. */
+const REVIEW_MAX_RETOURS = 2;
+const REVIEW_REASONS = { compte: 'Compte', cote: 'Côté (débit ou crédit)', montant: 'Montant', date: 'Date', equilibre: 'Débits ≠ crédits', explication: 'Explication' };
+function verifierOf(s, p) { return (p + 1) % s.players.length; }
+function needsReview(s) { const it = s.queue[0]; return !!(s.peerReview && it && !it.reviewed); }
+function emptyVerif() { return { confirmOk: 0, missed: 0, caught: 0, falseAlarm: 0 }; }
+function submitForReview(s, given) {
+  const it = s.queue[0]; if (!it || !needsReview(s)) throw new Error('Aucune vérification requise');
+  it.draft = given; it.stage = 'verify'; it.verifier = verifierOf(s, it.player); it.note = null; it.feedback = null;
+}
+// decision : 'confirm' ou 'return' ; note : { reasons:[...], rows:[...] }
+function reviewEntry(s, decision, note) {
+  const it = s.queue[0]; if (!it || it.stage !== 'verify') throw new Error('Aucune écriture à vérifier');
+  const v = s.players[it.verifier]; v.verif = v.verif || emptyVerif();
+  const correct = checkEntry(it, it.draft).ok;
+  it.reviews = (it.reviews || 0) + 1;
+  if (decision === 'return') {
+    if ((it.returns || 0) >= REVIEW_MAX_RETOURS) throw new Error('Nombre maximal de retours atteint');
+    if (correct) v.verif.falseAlarm++; else v.verif.caught++;
+    it.returns = (it.returns || 0) + 1; it.stage = 'write'; it.note = Object.assign({ by: it.verifier }, note || {});
+    return { status: 'returned' };
+  }
+  if (correct) v.verif.confirmOk++; else v.verif.missed++;
+  it.reviewed = true; it.stage = 'write'; it.confirmedBy = it.verifier;
+  const res = submitEntry(s, it.draft);
+  if (res.status !== 'ok') it.feedback = res;
+  return res;
+}
+
 /* -------------------- Livres de l'élève et fin de partie -------------------- */
 function studentLedger(pl) { const m = {}; for (const e of pl.journal) for (const l of e.lines) m[l.acct] = (m[l.acct] || 0) + l.dr - l.cr; return m; }
 function usedAccounts(pl) { const set = new Set(); for (const e of pl.journal) for (const l of e.lines) set.add(l.acct); return [...set].sort((a, b) => a - b); }
@@ -873,7 +906,8 @@ function computeResults(s) {
     const parts = END_PARTS.map(k => pl.end[k] ? pl.end[k].firstScore : 0);
     const endAcc = parts.reduce((a, b) => a + b, 0) / parts.length;
     return { i, name: pl.name, company: pl.company, color: pl.color, n, t1, t2, t3, wrong, rate, missedTop, end: pl.end, endAcc,
-      compta: Math.round((0.5 * rate + 0.5 * endAcc) * 1000) / 10, equity: officialEquity(s, i) };
+      compta: Math.round((0.5 * rate + 0.5 * endAcc) * 1000) / 10, equity: officialEquity(s, i),
+      verif: Object.assign(emptyVerif(), pl.verif || {}) };
   });
 }
 
@@ -937,11 +971,11 @@ function autotest(nGames) {
     if (checkEntry(item, { day: 2, lines: item.lines }).code !== 'date') F('Correcteur : mauvaise date non détectée');
   }
   // 3. Simulation de parties complètes
-  let ops = 0, entries = 0, pairOps = 0;
+  let ops = 0, entries = 0, pairOps = 0, reviewTotal = 0, reviewCounted = 0;
   for (let g = 0; g < nGames; g++) {
     const n = randInt(rng, 2, 6);
     const players = []; for (let i = 0; i < n; i++) players.push({ name: 'J' + (i + 1), color: CONFIG.couleursJoueurs[i].code });
-    const s = newGame({ players, invest: randAmt(rng, 1000, 15000), tours: randInt(rng, 4, 20), mode: g % 5 === 0 ? 'examen' : 'guide' });
+    const s = newGame({ players, invest: randAmt(rng, 1000, 15000), tours: randInt(rng, 4, 20), mode: g % 5 === 0 ? 'examen' : 'guide', peerReview: g % 2 === 1 });
     s._onPost = (st) => { const e = checkInvariants(st, 'Partie ' + g + ', après écriture'); e.forEach(F); };
     let guard = 0;
     while (s.phase === 'play' && guard++ < 5000) {
@@ -951,8 +985,29 @@ function autotest(nGames) {
       for (const k in pairs) { pairOps++; if (pairs[k].size !== 2) F('Partie ' + g + ' : opération à deux joueurs sans écriture pour chacun'); }
       while (s.queue.length) {
         const it = s.queue[0];
-        const r = submitEntry(s, { day: it.day, lines: it.lines.map(l => Object.assign({}, l)), expl: 'test' });
-        if (r.status !== 'ok') { F('Partie ' + g + ' : corrigé refusé (' + r.message + ')'); s.queue.shift(); }
+        const good = () => ({ day: it.day, lines: it.lines.map(l => Object.assign({}, l)), expl: 'test' });
+        if (s.peerReview) {
+          // L'auteur propose parfois une écriture fausse (côtés inversés) ; le vérificateur décide au hasard
+          let loops = 0;
+          while (s.queue[0] === it && loops++ < 20) {
+            if (needsReview(s)) {
+              const wrong = rng() < 0.3;
+              submitForReview(s, wrong ? { day: it.day, lines: it.lines.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr })), expl: 'test' } : good());
+              if (it.verifier === it.player) F('Partie ' + g + ' : le vérificateur est l’auteur');
+              reviewTotal++;
+              const canReturn = (it.returns || 0) < REVIEW_MAX_RETOURS;
+              const r = reviewEntry(s, canReturn && rng() < 0.4 ? 'return' : 'confirm', { reasons: ['compte'], rows: [] });
+              if (r.status === 'returned' && it.stage !== 'write') F('Partie ' + g + ' : retour sans renvoi à l’auteur');
+            } else {
+              const r = submitEntry(s, good());
+              if (r.status !== 'ok') F('Partie ' + g + ' : corrigé refusé après vérification (' + r.message + ')');
+            }
+          }
+          if (s.queue[0] === it) { F('Partie ' + g + ' : vérification bloquée'); s.queue.shift(); }
+        } else {
+          const r = submitEntry(s, good());
+          if (r.status !== 'ok') { F('Partie ' + g + ' : corrigé refusé (' + r.message + ')'); s.queue.shift(); }
+        }
         entries++;
       }
       if (canNext(s)) { nextPlayer(s); continue; }
@@ -965,11 +1020,13 @@ function autotest(nGames) {
       F('Partie ' + g + ' : état bloqué'); break;
     }
     if (s.phase !== 'end') F('Partie ' + g + ' : la partie ne se termine pas');
+    s.players.forEach(pl => { if (pl.verif) reviewCounted += pl.verif.confirmOk + pl.verif.missed + pl.verif.caught + pl.verif.falseAlarm; });
     // Le livre de l'élève (écritures validées) concorde avec le grand livre officiel
     s.players.forEach((pl, p) => {
       const m = studentLedger(pl);
       const keys = new Set(Object.keys(m).concat(Object.keys(pl.ledger)));
-      keys.forEach(k => { if ((m[k] || 0) !== (pl.ledger[k] || 0)) F('Partie ' + g + ' : livre de ' + pl.name + ' ≠ grand livre officiel (compte ' + k + ')'); });
+      // (en mode examen, une écriture équilibrée mais fausse est acceptée : le livre de l'élève peut alors différer)
+      if (pl.records.every(r => r.correct)) keys.forEach(k => { if ((m[k] || 0) !== (pl.ledger[k] || 0)) F('Partie ' + g + ' : livre de ' + pl.name + ' ≠ grand livre officiel (compte ' + k + ')'); });
       // États financiers cohérents : actif = passif + capitaux propres
       const v = stateValues(pl);
       if (v.totA !== v.totPCP) F('Partie ' + g + ' : bilan de ' + pl.name + ' non équilibré');
@@ -983,6 +1040,8 @@ function autotest(nGames) {
       if (!gradePart(s, p, 'tb', { rows: tb, totD: d, totC: c }).ok) F('Partie ' + g + ' : corrigé de la balance refusé');
     });
   }
+  if (reviewTotal !== reviewCounted) F('Vérification : ' + reviewTotal + ' verdicts rendus, ' + reviewCounted + ' comptés');
+  info.push('Vérifications par un pair simulées : ' + reviewTotal);
   info.push('Parties simulées : ' + nGames + ' (2 à 6 joueurs), opérations : ' + ops + ', écritures : ' + entries + ', opérations à deux joueurs : ' + pairOps);
   // 4. Chaque opération à deux joueurs crée une écriture dans la file de chacun
   {
@@ -1005,6 +1064,23 @@ function autotest(nGames) {
     s = mk(); clear(s);
     const ids = chanceCandidates(s, 0, rng).map(c => c.card.op);
     [13, 14, 18, 20, 25, 26].forEach(op => { if (ids.indexOf(op) >= 0) F('Carte ' + op + ' offerte alors qu’elle est impossible'); });
+  }
+  // 5. Vérification par un pair : statistiques exactes et blocage après 2 retours
+  {
+    const s = newGame({ players: [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }], invest: 1000, tours: 3, mode: 'guide', peerReview: true });
+    const it = s.queue[0]; const good = { day: 0, lines: it.lines, expl: 'x' }, bad = { day: 0, lines: [{ acct: 100, dr: 0, cr: 1000 }, { acct: 300, dr: 1000, cr: 0 }], expl: 'x' };
+    submitForReview(s, good); if (it.verifier !== 1) F('Vérification : mauvais vérificateur');
+    reviewEntry(s, 'return', { reasons: ['compte'] }); if (s.players[1].verif.falseAlarm !== 1) F('Vérification : faux signalement non compté');
+    if (it.attempts !== 0) F('Vérification : un retour ne doit pas compter comme essai');
+    submitForReview(s, bad); reviewEntry(s, 'return', { reasons: ['cote'] }); if (s.players[1].verif.caught !== 1) F('Vérification : erreur détectée non comptée');
+    submitForReview(s, bad); let blocked = false; try { reviewEntry(s, 'return', {}); } catch (e) { blocked = true; }
+    if (!blocked) F('Vérification : 3e retour accepté');
+    reviewEntry(s, 'confirm'); if (s.players[1].verif.missed !== 1) F('Vérification : erreur manquée non comptée');
+    if (it.attempts !== 1 || !it.feedback) F('Vérification : la confirmation doit lancer la correction');
+    if (needsReview(s)) F('Vérification : demandée de nouveau après la 1re correction');
+    submitEntry(s, good); if (s.queue[0] === it) F('Vérification : écriture corrigée non retirée');
+    const it2 = s.queue[0]; submitForReview(s, { day: 0, lines: it2.lines, expl: 'x' }); reviewEntry(s, 'confirm');
+    if (s.players[0].verif.confirmOk !== 1 || s.queue.length) F('Vérification : bonne confirmation non comptée');
   }
   const ok = fails.length === 0;
   return { ok, fails, info, text: ok ? 'OK' : fails.join('\n') };
@@ -1074,7 +1150,7 @@ function renderTopbar() {
   let mid = '';
   if (S && S.phase === 'play') {
     const n = S.players.length, pct = Math.round(((S.turn - 1) * n + S.current) / (S.tours * n) * 100);
-    mid = '<div class="turninfo"><strong>Tour ' + S.turn + ' / ' + S.tours + '</strong><span class="bar" role="progressbar" aria-label="Progression de la partie" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></span><span class="pill">📅 ' + esc(fmtDate(currentDay(S))) + '</span><span class="pill">' + (S.mode === 'examen' ? '📝 Mode examen' : '🧭 Mode guidé') + '</span></div>';
+    mid = '<div class="turninfo"><strong>Tour ' + S.turn + ' / ' + S.tours + '</strong><span class="bar" role="progressbar" aria-label="Progression de la partie" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></span><span class="pill">📅 ' + esc(fmtDate(currentDay(S))) + '</span><span class="pill">' + (S.mode === 'examen' ? '📝 Mode examen' : '🧭 Mode guidé') + '</span>' + (S.peerReview ? '<span class="pill">🔍 Vérification</span>' : '') + '</div>';
   } else if (S && S.phase === 'end') mid = '<div class="turninfo"><span class="pill">🏁 Fin de partie : travaux de ' + esc(S.players[S.endIndex].name) + '</span></div>';
   else if (S) mid = '<div class="turninfo"><span class="pill">🏆 Résultats</span></div>';
   const items = [];
@@ -1114,7 +1190,7 @@ function render() {
 function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function newOffer(u) { const used = u ? u.slots.map(s => s.name) : []; return shuffled(CONFIG.nomsJoueurs.filter(x => used.indexOf(x.nom) < 0)).slice(0, CONFIG.nomsParPage); }
 function newSetup() {
-  const u = { step: 1, n: 3, active: 0, slots: Array.from({ length: 6 }, (_, i) => ({ name: null, emoji: null, color: i })), invest: CONFIG.regles.investissementDefaut, dur: 'tours', tours: CONFIG.regles.toursDefaut, endDay: 17, endMonth: 0, mode: 'guide' };
+  const u = { step: 1, n: 3, active: 0, slots: Array.from({ length: 6 }, (_, i) => ({ name: null, emoji: null, color: i })), invest: CONFIG.regles.investissementDefaut, dur: 'tours', tours: CONFIG.regles.toursDefaut, endDay: 17, endMonth: 0, mode: 'guide', peer: true };
   u.offer = newOffer(u); return u;
 }
 function setupToursFromDate(u) { const d = dmToDay(u.endDay, u.endMonth); return d === null ? null : Math.min(CONFIG.regles.toursMax, Math.floor(d / CONFIG.regles.joursParTour) + 1); }
@@ -1153,8 +1229,11 @@ function renderSetup(app) {
       '<p class="muted" style="margin-top:8px">Début : ' + fmtDate(0) + '. Chaque tour complet avance de ' + CONFIG.regles.joursParTour + ' jours.</p></div>' +
       '<div class="card flat"><h3>✅ Correction</h3>' +
       '<button class="mode-card" data-act="su-mode" data-v="guide" aria-pressed="' + (u.mode === 'guide') + '"><span class="emo" aria-hidden="true">🧭</span><span><strong>Guidé</strong><br><span class="muted">Correction immédiate : message, puis indice, puis corrigé.</span></span></button>' +
-      '<button class="mode-card" data-act="su-mode" data-v="examen" aria-pressed="' + (u.mode === 'examen') + '"><span class="emo" aria-hidden="true">📝</span><span><strong>Examen</strong><br><span class="muted">Aucun indice. Le corrigé est montré à la fin.</span></span></button></div></div>' +
-      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
+      '<button class="mode-card" data-act="su-mode" data-v="examen" aria-pressed="' + (u.mode === 'examen') + '"><span class="emo" aria-hidden="true">📝</span><span><strong>Examen</strong><br><span class="muted">Aucun indice. Le corrigé est montré à la fin.</span></span></button></div>' +
+      '<div class="card flat"><h3>🔍 Vérification par un pair</h3>' +
+      '<button class="mode-card" data-act="su-peer" data-v="on" aria-pressed="' + u.peer + '"><span class="emo" aria-hidden="true">🤝</span><span><strong>Activée</strong><br><span class="muted">Le joueur suivant vérifie chaque écriture avant la correction du jeu.</span></span></button>' +
+      '<button class="mode-card" data-act="su-peer" data-v="off" aria-pressed="' + !u.peer + '"><span class="emo" aria-hidden="true">👤</span><span><strong>Désactivée</strong><br><span class="muted">Chaque joueur fait corriger son écriture directement.</span></span></button></div></div>' +
+      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><p class="muted">' + fmt(u.invest) + ' · ' + (u.dur === 'tours' ? plural(u.tours, 'tour') : 'fin le ' + (dt ? fmtDate(dmToDay(u.endDay, u.endMonth)) : '?')) + ' · ' + (u.mode === 'guide' ? 'mode guidé' : 'mode examen') + ' · vérification ' + (u.peer ? 'activée' : 'désactivée') + '</p><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
       '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="2">← Précédent</button><button class="btn primary big" data-act="su-start" data-primary' + (u.dur === 'date' && dt === null ? ' disabled' : '') + '>🎲 Commencer la partie</button></div>';
   }
   h += '</div></div>';
@@ -1191,12 +1270,13 @@ function setupAction(act, v) {
     case 'su-dur': u.dur = v; keepFocus('[data-act=su-dur][data-v="' + v + '"]'); break;
     case 'su-tours': u.tours = Math.max(1, Math.min(CONFIG.regles.toursMax, u.tours + +v)); keepFocus('[data-act=su-tours][data-v="' + v + '"]'); break;
     case 'su-toursset': u.tours = +v; keepFocus('[data-act=su-toursset][data-v="' + v + '"]'); break;
+    case 'su-peer': u.peer = v === 'on'; keepFocus('[data-act=su-peer][data-v="' + v + '"]'); break;
     case 'su-mode': u.mode = v; keepFocus('[data-act=su-mode][data-v="' + v + '"]'); break;
     case 'su-start': {
       const tours = u.dur === 'tours' ? u.tours : setupToursFromDate(u);
       if (!tours) return;
       const players = u.slots.slice(0, u.n).map(s => ({ name: s.name, emoji: s.emoji, color: CONFIG.couleursJoueurs[s.color].code }));
-      S = newGame({ players, invest: u.invest, tours, mode: u.mode });
+      S = newGame({ players, invest: u.invest, tours, mode: u.mode, peerReview: u.peer });
       ui.setup = null; save(); ui.holder = null; ui.view = 'board'; ui.focus = true; render();
       toast('Partie créée : ' + plural(tours, 'tour') + '. Bonne partie !');
       break;
@@ -1252,7 +1332,7 @@ function actionHTML() {
     const counts = new Map(); S.queue.forEach(q => counts.set(q.player, (counts.get(q.player) || 0) + 1));
     return turnHead(pl, 'Ce qui vient d’arriver') + eventsHTML() +
       '<h3>✍️ À inscrire au journal</h3><ul class="who">' + [...counts].map(([p, c]) => '<li>' + avatar(S.players[p], 'sm') + '<span style="flex:1">' + esc(S.players[p].company) + '</span><strong>' + plural(c, 'écriture') + '</strong></li>').join('') + '</ul>' +
-      '<button class="btn primary huge" data-act="entry" data-primary>Inscrire les écritures</button><p class="muted" style="margin-top:8px">Les dés restent bloqués tant que toutes les écritures ne sont pas inscrites.</p>';
+      '<button class="btn primary huge" data-act="entry" data-primary>Inscrire les écritures</button><p class="muted" style="margin-top:8px">' + (S.peerReview ? '🔍 Chaque écriture est vérifiée par le joueur suivant avant la correction. ' : '') + 'Les dés restent bloqués tant que toutes les écritures ne sont pas inscrites.</p>';
   }
   if (S.pendingBuy !== null) {
     const sq = CONFIG.plateau[S.pendingBuy], c = cashPart(sq.prix), gcol = CONFIG.groupes[sq.groupe].couleur;
@@ -1320,18 +1400,37 @@ function planPickHTML(name, clickable) {
   });
   return h;
 }
+function passScreen(pl, label, text, act) {
+  return '<div class="pass" style="background:' + pl.color + '"><span class="label">' + label + '</span>' + avatar(pl, 'xl') + '<h2>' + esc(pl.name) + '</h2><p>' + text + '</p><button class="btn" data-act="' + act + '" data-primary>Je suis ' + esc(pl.name) + '</button></div>';
+}
 function renderEntry(app) {
   const item = S.queue[0]; const pl = S.players[item.player];
+  // Résultat de la correction montré au vérificateur avant de rendre l'appareil
+  if (ui.reviewResult) {
+    const r = ui.reviewResult, v = S.players[r.verifier];
+    app.innerHTML = '<div class="card" style="max-width:760px;margin:0 auto"><div class="turn-head">' + avatar(v, 'lg') + '<div><small>🔍 Résultat de ta vérification</small><h2>' + esc(v.name) + '</h2></div></div>' +
+      '<div class="msg err" role="alert"><strong>✗ Le jeu a trouvé une erreur dans l’écriture que tu as confirmée.</strong><br>' + esc(r.message) + '</div>' +
+      '<p>Rends l’appareil à <strong>' + esc(pl.name) + '</strong> pour qu’elle ou il corrige son écriture.</p><button class="btn primary big" data-act="rrdone" data-primary>Rendre l’appareil à ' + esc(pl.name) + ' →</button></div>';
+    return;
+  }
+  if (needsReview(S) && item.stage === 'verify') {
+    const v = S.players[item.verifier];
+    if (ui.holder !== 'v' + item.id) { app.innerHTML = passScreen(v, '🔍 Vérification · passe l’appareil à', esc(v.name) + ' vérifie l’écriture de ' + esc(pl.company) + ' avant la correction.', 'iamv'); return; }
+    renderVerify(app, item, pl, v); return;
+  }
   if (ui.holder !== item.player) {
-    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><span class="label">Passe l’appareil à</span>' + avatar(pl, 'xl') + '<h2>' + esc(pl.name) + '</h2><p>' + esc(pl.company) + ' a ' + (S.queue.filter(q => q.player === item.player).length > 1 ? 'des écritures' : 'une écriture') + ' à inscrire dans son journal général.</p><button class="btn" data-act="iam" data-primary>Je suis ' + esc(pl.name) + '</button></div>';
+    const back = item.note || item.feedback;
+    app.innerHTML = passScreen(pl, back ? '↩️ Retour à l’auteur · passe l’appareil à' : 'Passe l’appareil à', back ? 'Ton écriture te revient' + (item.note ? ' : ' + esc(S.players[item.note.by].name) + ' pense qu’il y a une erreur.' : ' : le jeu a trouvé une erreur.') : esc(pl.company) + ' a ' + (S.queue.filter(q => q.player === item.player).length > 1 ? 'des écritures' : 'une écriture') + ' à inscrire dans son journal général.', 'iam');
     return;
   }
   const guided = S.mode !== 'examen';
+  const peer = needsReview(S);
   ui.activeRow = 0; ui.activeField = 'acct';
   const dayOpts = '<option value="">Jour</option>' + Array.from({ length: 31 }, (_, k) => '<option value="' + (k + 1) + '">' + (k + 1) + '</option>').join('');
   const monthOpts = '<option value="">Mois</option>' + MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
   const chips = S.queue.map((q, k) => '<span class="qchip' + (k === 0 ? ' now' : '') + '">' + avatar(S.players[q.player], 'sm') + (k === 0 ? 'En cours' : esc(S.players[q.player].name)) + '</span>').join('');
   const dots = guided ? '<span class="dots" id="dots" aria-label="Essai ' + (item.attempts + 1) + '">' + attemptDots(item.attempts) + '</span>' : '<span class="muted">📝 Mode examen</span>';
+  const vName = S.players[verifierOf(S, item.player)].name;
   app.innerHTML = '<div class="entry-layout"><div>' +
     '<div class="queue-chips" aria-label="File des écritures"><span class="muted">File :</span>' + chips + '</div>' +
     '<div class="card"><div class="row space" style="margin-bottom:10px"><div class="row">' + avatar(pl) + '<h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div>' + dots + '</div>' +
@@ -1342,9 +1441,20 @@ function renderEntry(app) {
     '<tfoot><tr class="totals" id="totrow"><td colspan="2">Totaux <span id="balmark"></span></td><td class="num" id="totD">0 $</td><td class="num" id="totC">0 $</td><td></td></tr></tfoot></table></div>' +
     '<div class="row" style="margin:8px 0 14px"><button type="button" class="btn small" data-act="addline">+ Ajouter une ligne</button><button type="button" class="btn small narrow-only" data-act="showplan">📋 Plan comptable</button><span class="muted">Débits d’abord, puis crédits (en retrait).</span></div>' +
     '<label for="jexpl">Explication <span class="muted">(obligatoire)</span></label><textarea id="jexpl" maxlength="200" placeholder="Ex. : Achat d’un immeuble payé comptant."></textarea>' +
-    '<div class="row" style="margin-top:14px"><button type="submit" class="btn primary big">✓ Valider l’écriture</button>' + (guided ? '' : '<span class="muted">L’écriture est acceptée si elle est équilibrée.</span>') + '</div></form></div></div>' +
+    '<div class="row" style="margin-top:14px">' + (peer
+      ? '<button type="submit" class="btn primary big">🔍 Envoyer au vérificateur (' + esc(vName) + ')</button><span class="muted">' + esc(vName) + ' vérifiera ton écriture avant la correction.</span>'
+      : '<button type="submit" class="btn primary big">✓ Valider l’écriture</button>' + (guided ? '' : '<span class="muted">L’écriture est acceptée si elle est équilibrée.</span>')) + '</div></form></div></div>' +
     '<aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3><p class="muted" style="font-size:.92rem">Touche un compte pour l’inscrire sur la ligne choisie.</p>' + planPickHTML(pl.name, true) + '</aside></div>';
   addJRow(); addJRow();
+  if (item.draft) prefillForm(item.draft);
+  if (item.note) {
+    const by = S.players[item.note.by];
+    feedback('🔍 <strong>' + esc(by.name) + '</strong> a retourné ton écriture. Doute : ' + esc((item.note.reasons || []).map(r => REVIEW_REASONS[r] || r).join(', ')) + (item.note.rows && item.note.rows.length ? ' (ligne' + (item.note.rows.length > 1 ? 's ' : ' ') + item.note.rows.map(i => i + 1).join(', ') + ')' : '') + '. Vérifie, corrige au besoin, puis renvoie-la.', 'warn');
+    (item.note.rows || []).forEach(i => { const tr = $('#jrows').children[i]; if (tr) tr.classList.add('flag'); });
+  } else if (item.feedback) {
+    feedback('✗ ' + (item.confirmedBy != null && item.attempts === 1 ? 'Écriture confirmée par ' + esc(S.players[item.confirmedBy].name) + ', mais le jeu a trouvé une erreur. ' : '') + esc(item.feedback.message), 'err');
+    flagRows(item.feedback.detail);
+  }
   if (guided && item.attempts >= 3) showKey(item, pl);
   $('#jform').addEventListener('submit', e => { e.preventDefault(); submitJForm(); });
   const rows = $('#jrows');
@@ -1360,11 +1470,62 @@ function renderEntry(app) {
     ui.activeRow = [...rows.children].indexOf(tr); ui.activeField = e.target.classList.contains('acct') ? 'acct' : 'other';
     [...rows.children].forEach(r => r.classList.toggle('active-row', r === tr));
   });
-  rows.addEventListener('focusout', e => { if (e.target.classList.contains('amt')) { const v = parseMontant(e.target.value); if (v > 0) e.target.value = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); } });
+  rows.addEventListener('focusout', e => { if (e.target.classList.contains('amt')) { const v = parseMontant(e.target.value); if (v > 0) e.target.value = groupDigits(v); } });
   rows.addEventListener('click', e => {
     const rm = e.target.closest('[data-rm]');
     if (rm) { if (rows.children.length > 2) { rm.closest('tr').remove(); renumber(); updateTotals(); } else toast('Une écriture compte au moins deux lignes.', 'warn'); }
   });
+}
+function groupDigits(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function prefillForm(d) {
+  const tb = $('#jrows');
+  while (tb.children.length < d.lines.length) addJRow();
+  d.lines.forEach((l, i) => {
+    const tr = tb.children[i];
+    tr.querySelector('.acct').value = l.acct;
+    if (l.dr) tr.querySelector('.dr').value = groupDigits(l.dr); else if (l.cr) tr.querySelector('.cr').value = groupDigits(l.cr);
+    updateJRow(tr);
+  });
+  if (d.day != null) { const x = dayToDM(d.day); $('#jday').value = String(x.jour); $('#jmonth').value = String(x.mois); }
+  $('#jexpl').value = d.expl || '';
+}
+function renderVerify(app, item, pl, v) {
+  const d = item.draft; const canReturn = (item.returns || 0) < REVIEW_MAX_RETOURS;
+  let td = 0, tc = 0; d.lines.forEach(l => { td += l.dr; tc += l.cr; });
+  app.innerHTML = '<div class="entry-layout"><div><div class="card">' +
+    '<div class="turn-head">' + avatar(v, 'lg') + '<div><small>🔍 Vérification de l’écriture de ' + esc(pl.company) + '</small><h2>' + esc(v.name) + ', es-tu d’accord ?</h2></div></div>' +
+    '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
+    (item.returns ? '<div class="msg info">Cette écriture a déjà été retournée ' + (item.returns > 1 ? item.returns + ' fois' : 'une fois') + ', puis renvoyée par ' + esc(pl.name) + '.</div>' : '') +
+    '<h3>Écriture proposée par ' + avatar(pl, 'sm') + ' ' + esc(pl.name) + '</h3>' +
+    '<div class="tablewrap"><table class="jrn"><thead><tr><th scope="col">Date</th><th scope="col">Intitulé du compte</th><th scope="col">No</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Ligne douteuse ?</th></tr></thead><tbody>' +
+    d.lines.map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(d.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '><span class="bdot b' + bloc(l.acct) + '"></span>' + esc(acctName(l.acct, pl.name) || '?') + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td><td><label class="radio" style="margin:0"><input type="checkbox" class="vrow" value="' + k + '"> <span>Ligne ' + (k + 1) + '</span></label></td></tr>').join('') +
+    '<tr class="expl"><td></td><td colspan="5">' + esc(d.expl) + '</td></tr></tbody><tfoot><tr class="totals"><td colspan="3">Totaux</td><td class="num">' + fmt(td) + '</td><td class="num">' + fmt(tc) + '</td><td></td></tr></tfoot></table></div>' +
+    '<h3 style="margin-top:16px">Ton verdict</h3>' +
+    '<div class="grid2"><div class="card flat" style="border-color:var(--ok)"><p><strong>L’écriture est exacte.</strong></p><button class="btn primary big block" data-act="vconfirm" data-primary>✓ Je confirme : faire corriger</button></div>' +
+    '<div class="card flat" style="border-color:var(--err)"><p><strong>Je vois une erreur.</strong> Où ? (au moins un choix)</p><div class="presets" role="group" aria-label="Type d’erreur" style="margin:0 0 10px">' +
+    Object.keys(REVIEW_REASONS).map(k => '<button type="button" class="btn small" data-act="vreason" data-v="' + k + '" aria-pressed="false"' + (canReturn ? '' : ' disabled') + '>' + esc(REVIEW_REASONS[k]) + '</button>').join('') + '</div>' +
+    '<div id="vmsg"></div><button class="btn danger big block" data-act="vreturn"' + (canReturn ? '' : ' disabled') + '>✗ Retourner à ' + esc(pl.name) + '</button>' +
+    (canReturn ? '' : '<p class="muted" style="margin-top:8px">Déjà retournée ' + REVIEW_MAX_RETOURS + ' fois : en cas de désaccord, la correction du jeu tranche.</p>') + '</div></div>' +
+    '<p class="muted">Ne modifie rien : explique ton doute à l’auteur. La correction du jeu suit ta confirmation.</p></div></div>' +
+    '<aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3>' + planPickHTML(pl.name, false) + '</aside></div>';
+}
+function doVerify(decision) {
+  const item = S.queue[0], pl = S.players[item.player], vIdx = item.verifier, v = S.players[vIdx];
+  if (decision === 'return') {
+    const reasons = [...document.querySelectorAll('[data-act=vreason][aria-pressed=true]')].map(b => b.dataset.v);
+    if (!reasons.length) { $('#vmsg').innerHTML = '<div class="msg warn" role="alert">Choisis au moins un type d’erreur pour aider ' + esc(pl.name) + '.</div>'; return; }
+    const rows = [...document.querySelectorAll('.vrow:checked')].map(c => +c.value);
+    reviewEntry(S, 'return', { reasons, rows }); save();
+    ui.holder = null; ui.focus = true; render(); toast('↩️ Écriture retournée à ' + pl.name + '.');
+    return;
+  }
+  const res = reviewEntry(S, 'confirm'); save();
+  ui.holder = null; ui.focus = true;
+  if (res.status === 'ok') {
+    toast(S.mode === 'examen' ? '✓ Écriture inscrite.' : '🎉 Exact ! Écriture de ' + pl.name + ' confirmée par ' + v.name + '.');
+    if (!S.queue.length) ui.view = 'board';
+  } else ui.reviewResult = { verifier: vIdx, message: res.message };
+  render();
 }
 function attemptDots(a) { if (a >= 3) return '●●● corrigé'; let s = ''; for (let k = 0; k < 3; k++) s += k <= a ? '●' : '○'; return s; }
 function addJRow() {
@@ -1461,7 +1622,15 @@ function submitJForm() {
   document.querySelectorAll('#jrows tr.flag').forEach(e => e.classList.remove('flag'));
   const { errs, bad, given } = readJForm();
   if (errs.length) { bad.forEach(e => e.classList.add('field-err')); feedback('⚠️ ' + errs.map(esc).join('<br>'), 'warn'); if (bad[0]) bad[0].focus(); return; }
-  const res = submitEntry(S, given); save();
+  if (needsReview(S)) {
+    submitForReview(S, given); save();
+    ui.holder = null; ui.focus = true; render(); toast('🔍 Écriture envoyée à ' + S.players[item.verifier].name + '.');
+    return;
+  }
+  item.note = null;
+  const res = submitEntry(S, given);
+  if (res.status !== 'ok') { item.draft = given; item.feedback = res; }
+  save();
   if (res.status === 'ok') {
     toast(S.mode === 'examen' ? '✓ Écriture inscrite.' : (res.attempts === 1 ? '🎉 Exact du premier coup !' : '✓ Écriture exacte.'));
     ui.focus = true;
@@ -1630,16 +1799,19 @@ function doGrade(key) {
 
 /* ============================== RÉSULTATS ============================== */
 function pct(x) { return Math.round(x * 100) + ' %'; }
+function verifTotal(v) { return v.confirmOk + v.missed + v.caught + v.falseAlarm; }
+function verifRate(v) { const t = verifTotal(v); return t ? (v.confirmOk + v.caught) / t : 0; }
 function renderResults(app) {
   const R = computeResults(S);
   const medals = ['🥇', '🥈', '🥉'];
   const podium = (list, val) => '<ol class="podium">' + list.map((r, i) => '<li><span class="medal" aria-hidden="true">' + (medals[i] || (i + 1) + '.') + '</span>' + avatar(S.players[r.i]) + '<strong>' + esc(r.company) + '</strong><span class="val">' + val(r) + '</span></li>').join('') + '</ol>';
   let h = '<div class="grid2"><div class="card"><h2>🧮 Meilleure comptabilité</h2>' + podium(R.slice().sort((a, b) => b.compta - a.compta), r => r.compta + ' / 100') +
     '<p class="muted" style="margin-top:10px">50 % × écritures ' + (S.mode === 'examen' ? 'exactes' : 'réussies au 1er essai') + ' + 50 % × exactitude (1er essai) des soldes, de la balance et des états.</p></div>' +
-    '<div class="card"><h2>🏢 Meilleure entreprise</h2>' + podium(R.slice().sort((a, b) => b.equity - a.equity), r => fmt(r.equity)) + '<p class="muted" style="margin-top:10px">Capitaux propres de la fin, selon le grand livre officiel tenu par le jeu.</p></div></div>';
-  h += '<div class="card"><h2>👩‍🏫 Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + plural(S.tours, 'tour') + ' · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + '</tr></thead><tbody>' +
+    '<div class="card"><h2>🏢 Meilleure entreprise</h2>' + podium(R.slice().sort((a, b) => b.equity - a.equity), r => fmt(r.equity)) + '<p class="muted" style="margin-top:10px">Capitaux propres de la fin, selon le grand livre officiel tenu par le jeu.</p></div>' +
+    (S.peerReview ? '<div class="card"><h2>🔍 Meilleur vérificateur</h2>' + podium(R.slice().sort((a, b) => verifRate(b.verif) - verifRate(a.verif) || b.verif.caught - a.verif.caught), r => (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + ' verdicts justes') + '<p class="muted" style="margin-top:10px">Verdict juste : confirmer une écriture exacte ou retourner une écriture fausse.</p></div>' : '') + '</div>';
+  h += '<div class="card"><h2>👩‍🏫 Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + plural(S.tours, 'tour') + ' · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + (S.peerReview ? '<th>Vérification : justes / total</th><th class="num">Erreurs détectées</th><th class="num">Erreurs manquées</th><th class="num">Faux signalements</th>' : '') + '</tr></thead><tbody>' +
     R.map(r => '<tr><td>' + esc((S.players[r.i].emoji || '') + ' ' + r.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.t1 + '</td><td class="num">' + r.t2 + '</td><td class="num">' + r.t3 + '</td>' + (S.mode === 'examen' ? '<td class="num">' + r.wrong + '</td>' : '') + '<td>' + (r.missedTop.length ? esc(r.missedTop.join(' ; ')) : '—') + '</td>' +
-      END_PARTS.map(k => { const e = r.end[k]; return '<td>' + (e ? (e.ok ? '✓ Réussi' : '✗ Non réussi') + '<br><span class="muted">1er essai : ' + pct(e.firstScore) + '</span>' : '—') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' +
+      END_PARTS.map(k => { const e = r.end[k]; return '<td style="white-space:nowrap">' + (e ? (e.ok ? '✓ ' : '✗ ') + pct(e.firstScore) : '—') + '</td>'; }).join('') + (S.peerReview ? '<td>' + (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + '</td><td class="num">' + r.verif.caught + '</td><td class="num">' + r.verif.missed + '</td><td class="num">' + r.verif.falseAlarm + '</td>' : '') + '</tr>').join('') + '</tbody></table></div><p class="muted" style="margin-top:6px">États : ✓ réussi, ✗ non réussi ; le pourcentage est l’exactitude au 1er essai.</p>' +
     '<div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="csv">⬇️ Exporter CSV</button><button class="btn" data-act="export">💾 Exporter la partie</button><button class="btn danger" data-act="new">Nouvelle partie</button></div></div>';
   if (S.mode === 'examen') {
     h += '<div class="card"><h2>Corrigé des écritures erronées (mode examen)</h2>';
@@ -1657,8 +1829,8 @@ function renderResults(app) {
 function csvExport() {
   const R = computeResults(S);
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin']);
-  const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity]));
+  const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin', 'Vérif. confirmations exactes', 'Vérif. erreurs détectées', 'Vérif. erreurs manquées', 'Vérif. faux signalements']);
+  const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity, r.verif.confirmOk, r.verif.caught, r.verif.missed, r.verif.falseAlarm]));
   download('quartiers-comptes-resultats.csv', '\uFEFF' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 function download(name, text, type) {
@@ -1706,7 +1878,7 @@ function openMenu() {
 }
 function showRules() {
   const r = CONFIG.regles;
-  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>➜ Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>🏢 Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou ne pas acheter.</li><li>🏠 Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>⚡ Électricité : facture à payer plus tard. 📣 Publicité et 🔧 réparations urgentes : payées comptant. 🛡️ Assurance : payée d’avance pour 6 mois. ❓ Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li><li>✍️ Après chaque opération, chaque joueur concerné inscrit son écriture. Les dés restent bloqués tant qu’une écriture est en attente.</li><li>📅 La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>🏁 En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
+  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>➜ Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>🏢 Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou ne pas acheter.</li><li>🏠 Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>⚡ Électricité : facture à payer plus tard. 📣 Publicité et 🔧 réparations urgentes : payées comptant. 🛡️ Assurance : payée d’avance pour 6 mois. ❓ Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li>' + (S && S.peerReview ? '<li>🔍 Vérification par un pair : avant la correction, le joueur suivant vérifie l’écriture. Il la confirme (le jeu corrige aussitôt) ou la retourne à l’auteur en indiquant son doute. Après ' + REVIEW_MAX_RETOURS + ' retours, la correction du jeu tranche.</li>' : '') + '<li>✍️ Après chaque opération, chaque joueur concerné inscrit son écriture. Les dés restent bloqués tant qu’une écriture est en attente.</li><li>📅 La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>🏁 En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
 }
 function runAutotestUI() {
   const m = modal('Autotest', '<p>Exécution en cours… (500 parties simulées)</p>', [{ label: 'Fermer' }]);
@@ -1730,6 +1902,11 @@ document.addEventListener('click', e => {
     case 'roll': doRoll(); break;
     case 'entry': go('entry'); break;
     case 'iam': ui.holder = S.queue[0].player; ui.focus = true; render(); break;
+    case 'iamv': ui.holder = 'v' + S.queue[0].id; ui.focus = true; render(); break;
+    case 'vconfirm': doVerify('confirm'); break;
+    case 'vreturn': doVerify('return'); break;
+    case 'vreason': b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); break;
+    case 'rrdone': ui.reviewResult = null; ui.holder = null; ui.focus = true; render(); break;
     case 'iamend': ui.holder = 'end' + S.endIndex; ui.endStep = 0; ui.focus = true; render(); break;
     case 'buy': try { decide(S, v); save(); ui.focus = true; render(); } catch (err) { toast(err.message, 'warn'); } break;
     case 'next': nextPlayer(S); save(); ui.focus = true; render(); break;
