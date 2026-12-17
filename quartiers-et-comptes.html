@@ -289,9 +289,29 @@ table.journal tr.flag{background:#fff1f1;box-shadow:inset 5px 0 0 var(--err)}
 .hintbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .audit-card{text-align:center;padding:26px 18px}
 .audit-card .big{font-size:3.2rem;line-height:1}
-.optrow{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
-.optrow .seg{margin-bottom:2px}
-.optrow .seg .btn{flex:1 1 auto;padding:8px 6px;font-size:.86rem;line-height:1.2}
+.prof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.prof-grid .mode-card{margin:0;height:100%}
+.reco{display:inline-block;font-size:.72rem;font-weight:700;background:var(--ok-bg);color:var(--ok);border-radius:99px;padding:1px 8px;vertical-align:middle}
+.prof-sum{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.pill-perso{background:var(--warn-bg);color:var(--warn);font-weight:700;border-radius:99px;padding:1px 8px}
+.srow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line);margin-top:14px}
+.srow+.srow{margin-top:0}
+.srow h3{margin:0}
+.preset2{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-width:86px;min-height:52px}
+.preset2 small{font-size:.74rem;font-weight:600;opacity:.85}
+.linkbtn{background:none;border:none;color:var(--primary);text-decoration:underline;font:inherit;font-weight:600;cursor:pointer;padding:6px 2px;min-height:40px}
+details.custom{border-top:1px solid var(--line)}
+details.custom>summary{font-weight:800;cursor:pointer;padding:12px 0;font-size:1.05rem}
+.orow{display:grid;grid-template-columns:minmax(190px,1fr) minmax(280px,1.5fr);gap:6px 12px;align-items:center;padding:8px 0;border-top:1px dashed #e4e8f1}
+.orow .odesc{grid-column:1/-1;margin:0;color:var(--muted);font-size:.9rem}
+.olab{display:flex;align-items:center;gap:8px}
+.info-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--primary);cursor:pointer;flex:none}
+.info-btn[aria-expanded=true]{background:var(--primary-soft);border-color:var(--primary)}
+.orow .seg{margin:0}
+.orow .seg .btn{flex:1 1 auto;padding:8px 6px;font-size:.88rem;line-height:1.2}
+.wizard-nav.sticky{position:sticky;bottom:0;z-index:5;background:var(--surface);margin:16px -18px -18px;padding:12px 18px;border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius);align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.wizard-nav .sum{flex:1;margin:0;text-align:center;font-weight:600;min-width:200px}
+@media (max-width:640px){.srow,.orow{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   #topbar,.noprint,.btn{display:none!important}
@@ -328,16 +348,27 @@ const CONFIG = {
     tauxLoyer: 0.20,             // loyer = 20 % du prix, arrondi à 50 $
     multiplicateurGroupe: 2,     // loyer doublé si le groupe est complet
     joursParTour: 2,             // chaque tour complet avance de 2 jours
-    trancheEmprunt: 1000         // prêt automatique arrondi à la tranche de 1 000 $ supérieure
+    trancheEmprunt: 1000,        // prêt automatique arrondi à la tranche de 1 000 $ supérieure
+    investissementsOfferts: [5000, 10000, 15000, 20000], // choix offerts à la mise en place
+    toursOfferts: [4, 6, 8, 10, 12, 16],                 // choix offerts (autre durée : « Date de fin »)
+    minutesParTourJoueur: 2.5    // estimation affichée à la mise en place (à ajuster selon la classe)
   },
+
+  // Profils proposés à la mise en place (le premier est recommandé et sert de valeur par défaut)
+  profils: [
+    { id: 'decouverte', emoji: '🌱', nom: 'Découverte', desc: 'Pour apprendre : correction guidée, commis et indices sur demande, sans frais.',
+      reglages: { mode: 'guide', audit: 0.25, clerk: true, mailbox: true, fee: 0, hints: 'demande' } },
+    { id: 'defi', emoji: '💪', nom: 'Défi', desc: 'Plus d’audits et des frais comptables pour chaque erreur.',
+      reglages: { mode: 'guide', audit: 0.5, clerk: true, mailbox: true, fee: 100, hints: 'demande' } },
+    { id: 'evaluation', emoji: '📝', nom: 'Évaluation', desc: 'Mode examen : aucun indice, sans commis, corrigé à la fin.',
+      reglages: { mode: 'examen', audit: 0, clerk: false, mailbox: true, fee: 0, hints: 'off' } }
+  ],
 
   // Options pédagogiques (valeurs proposées dans la mise en place)
   options: {
     tauxAudit: [0, 0.25, 0.5, 1],    // probabilité qu'une écriture soit vérifiée par un pair (« audit surprise »)
-    tauxAuditDefaut: 0.25,
     tauxErreurCommis: 0.30,          // proportion des écritures du commis qui contiennent une erreur
-    frais: [0, 50, 100, 200],        // frais comptables par écriture erronée (mode guidé)
-    fraisDefaut: 0,                  // « Aucun » : option à activer par l'enseignant (écriture de règlement plus complexe)
+    frais: [0, 50, 100, 200],        // frais comptables par écriture erronée (mode guidé ; écriture de règlement plus exigeante)
     fraisFausseAlerte: 50,           // payés par le vérificateur qui retourne une écriture exacte
     fraisIndice: 50,                 // coût d'un indice sur demande (si les frais sont activés)
     essaisAvantCorrige: 4            // indices désactivés : le corrigé apparaît après ce nombre d'essais
@@ -1481,7 +1512,7 @@ function autotest(nGames) {
     if (c[0]) F('Dés : valeur 0 obtenue');
     let chi = 0; for (let f = 1; f <= 6; f++) chi += (c[f] - N / 6) ** 2 / (N / 6);
     if (chi > 25) F('Dés : distribution non uniforme (khi carré = ' + chi.toFixed(1) + ')');
-    info.push('Dés : 60 000 lancers, khi carré = ' + chi.toFixed(1) + ' (seuil à 5 % : 11,1)');
+    info.push('Dés : 60 000 lancers, khi carré = ' + chi.toFixed(1) + ' (6 faces : par simple hasard, une valeur supérieure à 11,1 sort 1 fois sur 20 ; échec au-delà de 25)');
   }
   const ok = fails.length === 0;
   return { ok, fails, info, text: ok ? 'OK' : fails.join('\n') };
@@ -1596,8 +1627,16 @@ function newSetup() {
   setupDefaults(u);
   u.offer = newOffer(u); return u;
 }
-// Valeurs recommandées des options pédagogiques
-function setupDefaults(u) { u.audit = CONFIG.options.tauxAuditDefaut; u.clerk = true; u.mailbox = true; u.fee = CONFIG.options.fraisDefaut; u.hints = 'demande'; }
+// Profils : appliquer, reconnaître
+const PROFILE_KEYS = ['mode', 'audit', 'clerk', 'mailbox', 'fee', 'hints'];
+function applyProfile(u, id) { const p = CONFIG.profils.find(x => x.id === id) || CONFIG.profils[0]; PROFILE_KEYS.forEach(k => { u[k] = p.reglages[k]; }); }
+function setupDefaults(u) { applyProfile(u, CONFIG.profils[0].id); u.info = {}; u.custom = false; }
+function matchProfile(u) {
+  // En mode examen, les frais et les indices ne s'appliquent pas : on ne les compare pas
+  const p = CONFIG.profils.find(x => PROFILE_KEYS.every(k => (u.mode === 'examen' && (k === 'fee' || k === 'hints')) || x.reglages[k] === u[k]));
+  return p ? p.id : null;
+}
+function estMinutes(u, tours) { return Math.max(5, Math.round(tours * u.n * CONFIG.regles.minutesParTourJoueur * (1 + 0.3 * (u.audit || 0)) / 5) * 5); }
 function segHTML(act, label, choices, cur, disabled) {
   return '<div class="seg" role="group" aria-label="' + esc(label) + '">' + choices.map(([v, l]) => '<button class="btn small" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '"' + (disabled ? ' disabled' : '') + '>' + l + '</button>').join('') + '</div>';
 }
@@ -1607,6 +1646,7 @@ function optionsSummary(o) {
   return 'audit ' + auditLabel(o.audit != null ? o.audit : o.auditRate) + ' · commis ' + (o.clerk ? 'activé' : 'désactivé') + ' · courrier ' + (o.mailbox ? 'activé' : 'désactivé') +
     (exam ? '' : ' · frais ' + (o.fee ? fmt(o.fee) : 'aucun') + ' · indices ' + hintsLabel(o.hints));
 }
+function modeSummary(o) { return (o.mode === 'examen' ? 'Examen' : 'Guidé') + ' · ' + optionsSummary(o); }
 function setupToursFromDate(u) { const d = dmToDay(u.endDay, u.endMonth); return d === null ? null : Math.min(CONFIG.regles.toursMax, Math.floor(d / CONFIG.regles.joursParTour) + 1); }
 function slotPl(s) { return { name: s.name || '?', emoji: s.emoji || '?', color: CONFIG.couleursJoueurs[s.color].code }; }
 function renderSetup(app) {
@@ -1632,31 +1672,42 @@ function renderSetup(app) {
   } else {
     let dayOpts = ''; for (let j = 1; j <= 31; j++) dayOpts += '<option value="' + j + '"' + (j === u.endDay ? ' selected' : '') + '>' + j + '</option>';
     const monthOpts = MOIS.map((m, k) => '<option value="' + k + '"' + (k === u.endMonth ? ' selected' : '') + '>' + m + '</option>').join('');
-    const dt = setupToursFromDate(u);
-    h += '<h2>Options de la partie</h2><div class="opt-grid">' +
-      '<div class="card flat"><h3>💰 Investissement de départ</h3><p class="muted">Montant investi par chaque propriétaire.</p><div class="stepper"><button class="btn icon" data-act="su-inv" data-v="-1000" aria-label="Diminuer de 1 000 $">−</button><output aria-live="polite">' + fmt(u.invest) + '</output><button class="btn icon" data-act="su-inv" data-v="1000" aria-label="Augmenter de 1 000 $">+</button></div>' +
-      '<div class="presets">' + [5000, 10000, 15000, 20000].map(v => '<button class="btn small" data-act="su-invset" data-v="' + v + '" aria-pressed="' + (u.invest === v) + '">' + fmt(v) + '</button>').join('') + '</div></div>' +
-      '<div class="card flat"><h3>⏱️ Durée</h3><div class="seg" role="group" aria-label="Type de durée"><button class="btn" data-act="su-dur" data-v="tours" aria-pressed="' + (u.dur === 'tours') + '">Nombre de tours</button><button class="btn" data-act="su-dur" data-v="date" aria-pressed="' + (u.dur === 'date') + '">Date de fin</button></div>' +
+    const dt = setupToursFromDate(u), prof = matchProfile(u), exam = u.mode === 'examen';
+    const tours = u.dur === 'tours' ? u.tours : dt;
+    const profName = prof ? CONFIG.profils.find(x => x.id === prof).nom : 'Personnalisé';
+    const invDef = CONFIG.regles.investissementDefaut;
+    // Une option par ligne ; l'explication s'affiche avec le bouton ⓘ
+    const orow = (key, label, plain, control, desc) => '<div class="orow"><div class="olab"><strong>' + label + '</strong><button type="button" class="info-btn" data-act="su-info" data-v="' + key + '" aria-expanded="' + !!u.info[key] + '" aria-label="Explication : ' + esc(plain) + '">ⓘ</button></div>' + control +
+      (u.info[key] || (exam && (key === 'fee' || key === 'hints')) ? '<p class="odesc">' + desc + '</p>' : '') + '</div>';
+    h += '<h2>Options de la partie</h2>' +
+      '<section aria-labelledby="h-prof"><h3 id="h-prof" style="margin-top:0">Façon de jouer</h3><div class="prof-grid" role="group" aria-label="Profils">' +
+      CONFIG.profils.map((p, i) => '<button class="mode-card" data-act="su-prof" data-v="' + p.id + '" aria-pressed="' + (prof === p.id) + '"><span class="emo" aria-hidden="true">' + p.emoji + '</span><span><strong>' + esc(p.nom) + '</strong>' + (i === 0 ? ' <span class="reco">recommandé</span>' : '') + '<br><span class="muted">' + esc(p.desc) + '</span></span></button>').join('') + '</div>' +
+      '<p class="prof-sum">' + (prof ? '' : '<span class="pill-perso">Personnalisé</span> ') + esc(modeSummary(u)) + '</p></section>' +
+      '<div class="srow"><h3>💰 Investissement</h3><div class="presets" role="group" aria-label="Investissement de départ de chaque propriétaire" style="margin:0">' +
+      CONFIG.regles.investissementsOfferts.map(v => '<button class="btn preset2" data-act="su-invset" data-v="' + v + '" aria-pressed="' + (u.invest === v) + '"><span>' + fmt(v) + '</span>' + (v === invDef ? '<small>recommandé</small>' : '') + '</button>').join('') + '</div></div>' +
+      '<div class="srow"><h3>⏱️ Durée</h3><div>' +
       (u.dur === 'tours'
-        ? '<div class="stepper"><button class="btn icon" data-act="su-tours" data-v="-1" aria-label="Un tour de moins">−</button><output aria-live="polite">' + plural(u.tours, 'tour') + '</output><button class="btn icon" data-act="su-tours" data-v="1" aria-label="Un tour de plus">+</button></div><div class="presets">' + [4, 6, 8, 10, 12].map(v => '<button class="btn small" data-act="su-toursset" data-v="' + v + '" aria-pressed="' + (u.tours === v) + '">' + v + '</button>').join('') + '</div>'
-        : '<div class="row"><label for="su-ed" class="sr-only">Jour de fin</label><select id="su-ed">' + dayOpts + '</select><label for="su-em" class="sr-only">Mois de fin</label><select id="su-em">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div><p style="margin-top:8px">' + (dt === null ? '<span class="mark err">Cette date n’existe pas.</span>' : '≈ <strong>' + plural(dt, 'tour') + '</strong>') + '</p>') +
-      '<p class="muted" style="margin-top:8px">Début : ' + fmtDate(0) + '. Chaque tour complet avance de ' + CONFIG.regles.joursParTour + ' jours.</p></div>' +
-      '<div class="card flat"><h3>✅ Correction</h3>' +
-      '<button class="mode-card" data-act="su-mode" data-v="guide" aria-pressed="' + (u.mode === 'guide') + '"><span class="emo" aria-hidden="true">🧭</span><span><strong>Guidé</strong><br><span class="muted">Correction immédiate : message, puis indice, puis corrigé.</span></span></button>' +
-      '<button class="mode-card" data-act="su-mode" data-v="examen" aria-pressed="' + (u.mode === 'examen') + '"><span class="emo" aria-hidden="true">📝</span><span><strong>Examen</strong><br><span class="muted">Aucun indice. Le corrigé est montré à la fin.</span></span></button></div>' +
-      '</div>' +
-      '<div class="card flat"><div class="row space"><h3 style="margin:0">🎛️ Options pédagogiques</h3><button class="btn small" data-act="su-reco">↺ Valeurs recommandées</button></div><div class="opt-grid" style="margin-top:12px">' +
-      '<div class="optrow"><strong>🎲 Audit surprise</strong>' + segHTML('su-audit', 'Fréquence de l’audit', CONFIG.options.tauxAudit.map(r => [r, auditLabel(r).replace(/^./, c => c.toUpperCase()).replace(/ /g, '\u00A0')]), u.audit) + '<span class="muted">Après l’envoi, une écriture peut être tirée au hasard pour être vérifiée par un autre joueur, lui aussi tiré au hasard.</span></div>' +
-      '<div class="optrow"><strong>🧑‍💼 Commis comptable</strong>' + segHTML('su-clerk', 'Commis comptable', [['on', 'Activé'], ['off', 'Désactivé']], u.clerk ? 'on' : 'off') + '<span class="muted">Il prépare l’écriture de départ et les opérations déjà réussies du premier coup, et glisse parfois une erreur (≈\u00A0' + Math.round(CONFIG.options.tauxErreurCommis * 100) + ' %) : approuver ou corriger.</span></div>' +
-      '<div class="optrow"><strong>📬 Courrier</strong>' + segHTML('su-mail', 'Courrier', [['on', 'Activé'], ['off', 'Désactivé']], u.mailbox ? 'on' : 'off') + '<span class="muted">Une écriture causée par le tour d’un autre joueur (ex. : loyer reçu) attend le début de ton tour : l’appareil change moins souvent de main.</span></div>' +
-      '<div class="optrow"><strong>🧾 Frais comptables</strong>' + segHTML('su-fee', 'Frais par écriture erronée', CONFIG.options.frais.map(f => [f, f ? fmt(f) : 'Aucun']), u.fee, u.mode === 'examen') + '<span class="muted">' + (u.mode === 'examen' ? 'Non offerts en mode examen : ils révéleraient les erreurs.' : 'Écriture erronée : l’auteur paie. Erreur repérée à l’audit : le vérificateur touche les frais. Fausse alerte : ' + fmt(CONFIG.options.fraisFausseAlerte) + '. Réglés au passage du Départ.') + '</span></div>' +
-      '<div class="optrow"><strong>💡 Indices après une erreur</strong>' + segHTML('su-hints', 'Indices', [['auto', 'Automatiques'], ['demande', 'Sur demande'], ['off', 'Désactivés']], u.hints, u.mode === 'examen') + '<span class="muted">' + (u.mode === 'examen' ? 'Aucun indice en mode examen.' : 'Sur demande : bouton 💡 (3 niveaux' + (u.fee ? ', ' + fmt(CONFIG.options.fraisIndice) + ' chacun' : '') + '). Désactivés : seule la nature de l’erreur est donnée.') + '</span></div>' +
+        ? '<div class="presets" role="group" aria-label="Nombre de tours" style="margin:0">' + CONFIG.regles.toursOfferts.map(v => '<button class="btn preset2" data-act="su-toursset" data-v="' + v + '" aria-pressed="' + (u.tours === v) + '"><span>' + v + ' tours</span><small>≈ ' + estMinutes(u, v) + ' min</small></button>').join('') + '</div>' +
+          '<p class="muted" style="margin:6px 0 0">Durée de jeu estimée pour ' + u.n + ' joueurs, sans les travaux de fin de partie. <button class="linkbtn" data-act="su-dur" data-v="date">Choisir plutôt une date de fin…</button></p>'
+        : '<div class="row"><label for="su-ed" class="sr-only">Jour de fin</label><select id="su-ed">' + dayOpts + '</select><label for="su-em" class="sr-only">Mois de fin</label><select id="su-em">' + monthOpts + '</select><span>' + CONFIG.annee + '</span>' +
+          '<span>' + (dt === null ? '<span class="mark err">Cette date n’existe pas.</span>' : '≈ <strong>' + plural(dt, 'tour') + '</strong> · ≈ ' + estMinutes(u, dt) + ' min') + '</span></div>' +
+          '<p class="muted" style="margin:6px 0 0">Début : ' + fmtDate(0) + ' ; chaque tour complet avance de ' + CONFIG.regles.joursParTour + ' jours. <button class="linkbtn" data-act="su-dur" data-v="tours">Choisir plutôt un nombre de tours…</button></p>') +
       '</div></div>' +
-      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><p class="muted">' + fmt(u.invest) + ' · ' + (u.dur === 'tours' ? plural(u.tours, 'tour') : 'fin le ' + (dt ? fmtDate(dmToDay(u.endDay, u.endMonth)) : '?')) + ' · ' + (u.mode === 'guide' ? 'mode guidé' : 'mode examen') + ' · ' + esc(optionsSummary(u)) + '</p><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
-      '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="2">← Précédent</button><button class="btn primary big" data-act="su-start" data-primary' + (u.dur === 'date' && dt === null ? ' disabled' : '') + '>🎲 Commencer la partie</button></div>';
+      '<details class="custom" id="su-custom"' + (u.custom ? ' open' : '') + '><summary>⚙️ Personnaliser (6 options)</summary>' +
+      orow('mode', '✅ Correction', 'Correction', segHTML('su-mode', 'Correction', [['guide', 'Guidée'], ['examen', 'Examen']], u.mode), 'Guidée : correction immédiate de chaque écriture. Examen : toute écriture équilibrée est acceptée, aucun indice, corrigé à la fin.') +
+      orow('audit', '🎲 Audit surprise', 'Audit surprise', segHTML('su-audit', 'Fréquence de l’audit', CONFIG.options.tauxAudit.map(r => [r, auditLabel(r).replace(/^./, c => c.toUpperCase()).replace(/ /g, '\u00A0')]), u.audit), 'Après l’envoi, une écriture peut être tirée au hasard pour être vérifiée par un autre joueur, lui aussi tiré au hasard.') +
+      orow('clerk', '🧑‍💼 Commis comptable', 'Commis comptable', segHTML('su-clerk', 'Commis comptable', [['on', 'Activé'], ['off', 'Désactivé']], u.clerk ? 'on' : 'off'), 'Il prépare l’écriture de départ et les opérations déjà réussies du premier coup, et glisse parfois une erreur (≈\u00A0' + Math.round(CONFIG.options.tauxErreurCommis * 100) + ' %) : approuver ou corriger.') +
+      orow('mail', '📬 Courrier', 'Courrier', segHTML('su-mail', 'Courrier', [['on', 'Activé'], ['off', 'Désactivé']], u.mailbox ? 'on' : 'off'), 'Une écriture causée par le tour d’un autre joueur (ex. : loyer reçu) attend le début de son tour : l’appareil change moins souvent de main.') +
+      orow('fee', '🧾 Frais comptables', 'Frais comptables', segHTML('su-fee', 'Frais par écriture erronée', CONFIG.options.frais.map(f => [f, f ? fmt(f) : 'Aucun']), exam ? 0 : u.fee, exam), exam ? 'Non offerts en mode examen : ils révéleraient les erreurs.' : 'Écriture erronée : l’auteur paie. Erreur repérée à l’audit : le vérificateur touche les frais. Fausse alerte : ' + fmt(CONFIG.options.fraisFausseAlerte) + '. Réglés au passage du Départ par une écriture composée (plus exigeante).') +
+      orow('hints', '💡 Indices', 'Indices après une erreur', segHTML('su-hints', 'Indices après une erreur', [['auto', 'Automatiques'], ['demande', 'Sur demande'], ['off', 'Désactivés']], exam ? 'off' : u.hints, exam), exam ? 'Aucun indice en mode examen.' : 'Après une erreur. Sur demande : bouton 💡 à 3 niveaux' + (u.fee ? ' (' + fmt(CONFIG.options.fraisIndice) + ' chacun)' : '') + '. Désactivés : seule la nature de l’erreur est donnée.') +
+      '</details>' +
+      '<div class="wizard-nav sticky"><button class="btn big" data-act="su-step" data-v="2">← Précédent</button>' +
+      '<p class="sum" aria-live="polite">' + plural(u.n, 'joueur') + ' · ' + fmt(u.invest) + ' · ' + (tours ? plural(tours, 'tour') + ' (≈ ' + estMinutes(u, tours) + ' min)' : 'date invalide') + ' · ' + esc(profName) + '</p>' +
+      '<button class="btn primary big" data-act="su-start" data-primary' + (u.dur === 'date' && dt === null ? ' disabled' : '') + '>🎲 Commencer la partie</button></div>';
   }
   h += '</div></div>';
   app.innerHTML = h;
+  if (u.step === 3) { const d = $('#su-custom'); if (d) d.addEventListener('toggle', () => { u.custom = d.open; }); }
   if (u.step === 3 && u.dur === 'date') {
     $('#su-ed').addEventListener('change', e => { u.endDay = +e.target.value; render(); $('#su-ed').focus(); });
     $('#su-em').addEventListener('change', e => { u.endMonth = +e.target.value; render(); $('#su-em').focus(); });
@@ -1684,17 +1735,16 @@ function setupAction(act, v) {
       u.offer = shuffled(pool.slice(0, u.n).concat(newOffer(u))).slice(0, CONFIG.nomsParPage);
       keepFocus('[data-act=su-step][data-v="3"]'); break;
     }
-    case 'su-inv': u.invest = Math.max(1000, Math.min(100000, u.invest + +v)); keepFocus('[data-act=su-inv][data-v="' + v + '"]'); break;
     case 'su-invset': u.invest = +v; keepFocus('[data-act=su-invset][data-v="' + v + '"]'); break;
-    case 'su-dur': u.dur = v; keepFocus('[data-act=su-dur][data-v="' + v + '"]'); break;
-    case 'su-tours': u.tours = Math.max(1, Math.min(CONFIG.regles.toursMax, u.tours + +v)); keepFocus('[data-act=su-tours][data-v="' + v + '"]'); break;
+    case 'su-dur': u.dur = v; keepFocus(v === 'date' ? '#su-ed' : '[data-act=su-toursset][aria-pressed=true]'); break;
     case 'su-toursset': u.tours = +v; keepFocus('[data-act=su-toursset][data-v="' + v + '"]'); break;
     case 'su-audit': u.audit = +v; keepFocus('[data-act=su-audit][data-v="' + v + '"]'); break;
     case 'su-clerk': u.clerk = v === 'on'; keepFocus('[data-act=su-clerk][data-v="' + v + '"]'); break;
     case 'su-mail': u.mailbox = v === 'on'; keepFocus('[data-act=su-mail][data-v="' + v + '"]'); break;
     case 'su-fee': u.fee = +v; keepFocus('[data-act=su-fee][data-v="' + v + '"]'); break;
     case 'su-hints': u.hints = v; keepFocus('[data-act=su-hints][data-v="' + v + '"]'); break;
-    case 'su-reco': setupDefaults(u); keepFocus('[data-act=su-reco]'); break;
+    case 'su-prof': applyProfile(u, v); keepFocus('[data-act=su-prof][data-v="' + v + '"]'); break;
+    case 'su-info': u.info[v] = !u.info[v]; keepFocus('[data-act=su-info][data-v="' + v + '"]'); break;
     case 'su-mode': u.mode = v; keepFocus('[data-act=su-mode][data-v="' + v + '"]'); break;
     case 'su-start': {
       const tours = u.dur === 'tours' ? u.tours : setupToursFromDate(u);

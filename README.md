@@ -9,12 +9,12 @@ Fichier unique : `quartiers-et-comptes.html` (aucune installation, aucun Interne
 
 ### Mise en place
 1. Copier `quartiers-et-comptes.html` sur l'appareil (ordinateur, tablette, Chromebook), puis l'ouvrir par un double-clic.
-2. Suivre les 3 étapes de mise en place : nombre de joueurs ; nom et couleur de chacun (les noms se choisissent dans une liste, aucune saisie libre) ; options (investissement de départ, durée en tours ou date de fin, mode guidé ou examen, options pédagogiques ci-dessous). Le bouton « Valeurs recommandées » rétablit les réglages par défaut.
+2. Suivre les 3 étapes de mise en place : nombre de joueurs ; nom et couleur de chacun (les noms se choisissent dans une liste, aucune saisie libre) ; options. L'écran des options propose d'abord une **façon de jouer** en un clic : 🌱 *Découverte* (recommandé : correction guidée, audit 1 sur 4, commis, courrier, indices sur demande, sans frais), 💪 *Défi* (audit 1 sur 2, frais de 100 $) ou 📝 *Évaluation* (mode examen, sans commis ni audit, aucun indice). Choisir ensuite l'investissement de départ (5 000, 10 000, 15 000 ou 20 000 $) et la durée (4 à 16 tours, chacun avec une estimation en minutes pour le nombre de joueurs ; le lien « Choisir plutôt une date de fin… » permet une date de fin). La section repliée « ⚙️ Personnaliser (6 options) » donne accès à chaque option ci-dessous ; le bouton ⓘ de chaque ligne en explique l'effet. Une modification affiche « Personnalisé ». Le bas de l'écran résume la partie (joueurs, investissement, durée, façon de jouer) et reste visible.
 3. Chaque joueur vérifie d'abord son investissement initial, préparé par le commis. Ensuite, à chaque opération, l'appareil indique à qui le passer (« Passe l'appareil à… »).
 4. Pendant son tour, le bandeau **Mon entreprise** montre l'encaisse, l'emprunt bancaire et les immeubles du joueur (groupe complet ou non, loyer). Ces soldes ne comptent que les écritures déjà validées. Toucher un immeuble le met en évidence sur le plateau.
 
 ### Options pédagogiques
-| Option | Par défaut | Effet |
+| Option | Découverte | Effet |
 |---|---|---|
 | 🎲 **Audit surprise** | 1 sur 4 | À la 1re soumission d'une écriture, un tirage au hasard décide si elle est vérifiée par un autre joueur, lui aussi tiré au hasard. Le tirage ne dépend pas de l'exactitude de l'écriture. Le vérificateur confirme (le jeu corrige aussitôt) ou retourne l'écriture en indiquant son doute (compte, côté, montant, date, équilibre, explication). Un retour ne compte pas comme essai ; après 2 retours, la correction du jeu tranche. Choix : jamais, 1 sur 4, 1 sur 2, toujours. |
 | 🧑‍💼 **Commis comptable** | Activé | Le commis prépare l'écriture de départ et chaque type d'opération que le joueur a déjà réussi du premier coup. Il glisse une erreur dans environ 30 % des cas (côtés inversés, mauvais compte, mauvais montant ou mauvaise date). Le joueur approuve ou corrige. Une erreur du joueur le ramène à la rédaction de ce type d'opération. En mode examen, le commis prend un type d'opération en charge dès que le joueur l'a rédigé une fois. |
@@ -35,9 +35,10 @@ Les dés utilisent `crypto.getRandomValues`. Chaque lancer est conservé : histo
 
 ### Modifier la configuration
 Ouvrir le fichier dans un éditeur de texte (Bloc-notes, TextEdit en mode texte brut, VS Code). L'objet `CONFIG`, en haut du script, est commenté :
-- `options` : taux d'audit offerts et par défaut, taux d'erreur du commis, montants des frais, frais de fausse alerte et d'indice, nombre d'essais avant le corrigé quand les indices sont désactivés.
+- `profils` : les trois façons de jouer (nom, emoji, description et valeur de chaque option). Le premier profil est appliqué par défaut.
+- `options` : taux d'audit offerts, taux d'erreur du commis, montants des frais, frais de fausse alerte et d'indice, nombre d'essais avant le corrigé quand les indices sont désactivés.
 - `confusions` : erreurs de compte que le commis peut glisser.
-- `regles` : investissement et nombre de tours par défaut, honoraires du Départ, taux du loyer, multiplicateur de groupe, jours par tour, tranche du prêt automatique.
+- `regles` : investissement et nombre de tours par défaut, montants d'investissement et nombres de tours offerts (`investissementsOfferts`, `toursOfferts`), minutes estimées par tour et par joueur (`minutesParTourJoueur`), honoraires du Départ, taux du loyer, multiplicateur de groupe, jours par tour, tranche du prêt automatique.
 - `nomsJoueurs` : liste des noms offerts aux joueurs (nom + emoji servant de pion) ; `nomsParPage` : nombre de noms affichés à la fois.
 - `comptes` : plan comptable (numéros et intitulés ; `{nom}` = prénom du joueur).
 - `plateau` : nom, groupe et prix des immeubles et des cases spéciales. Le nombre de cases doit être un multiple de 4.
