@@ -255,6 +255,43 @@ table.journal tr.flag{background:#fff1f1;box-shadow:inset 5px 0 0 var(--err)}
 .modal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .menu-list .btn{justify-content:flex-start;width:100%}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.mybiz{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;background:#fbfcff}
+.mybiz .mb-head{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:4px}
+.mybiz .mb-cash{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mybiz .mb-cash .lbl{font-weight:700;color:var(--muted)}
+.mybiz .mb-cash .v{font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.mybiz dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:8px 0 4px}
+.mybiz dt{color:var(--muted)} .mybiz dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.mybiz .note{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+.delta{font-weight:800;padding:2px 10px;border-radius:99px;animation:deltain 2.6s ease-out forwards}
+.delta.up{background:var(--ok-bg);color:var(--ok)} .delta.down{background:var(--err-bg);color:var(--err)}
+@keyframes deltain{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:.35}}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bchip{border:2px solid var(--line);border-left-width:10px;border-radius:10px;padding:5px 9px;background:#fff;font:inherit;font-size:.86rem;text-align:left;cursor:pointer;min-height:44px;line-height:1.2}
+.bchip strong{display:block}
+.bchip small{color:var(--muted)}
+.bchip.full small{color:var(--ok);font-weight:700}
+.feenote{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:.9rem}
+.feenote .neg{color:var(--err);font-weight:700} .feenote .pos{color:var(--ok);font-weight:700}
+.cell.hl{box-shadow:inset 0 0 0 5px #f5b301;animation:hlpulse 1s ease-in-out 3}
+@keyframes hlpulse{50%{box-shadow:inset 0 0 0 9px #f5b301}}
+.die.q{display:flex;align-items:center;justify-content:center;font-size:clamp(1.4rem,3vw,2.1rem);font-weight:800;color:#8a93a6}
+.dstats{width:100%;border-collapse:collapse;font-size:.88rem}
+.dstats td,.dstats th{padding:3px 6px;border-bottom:1px solid #eef1f6;text-align:left}
+.dstats .barcell{width:55%}
+.dstats .bar2{position:relative;height:14px;background:#eef1f6;border-radius:4px}
+.dstats .bar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--primary);border-radius:4px}
+.dstats .bar2 b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#b45309;border-radius:2px}
+.clerk{border:2px dashed var(--primary);background:var(--primary-soft);border-radius:14px;padding:12px 14px;margin:10px 0}
+.clerk h3{margin:0 0 8px}
+.tasktag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-weight:800;font-size:.92rem;background:#e4e8f1}
+.tasktag.check{background:var(--primary);color:#fff}
+.hintbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.audit-card{text-align:center;padding:26px 18px}
+.audit-card .big{font-size:3.2rem;line-height:1}
+.optrow{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.optrow .seg{margin-bottom:2px}
+.optrow .seg .btn{flex:1 1 auto;padding:8px 6px;font-size:.86rem;line-height:1.2}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   #topbar,.noprint,.btn{display:none!important}
@@ -292,6 +329,18 @@ const CONFIG = {
     multiplicateurGroupe: 2,     // loyer doublé si le groupe est complet
     joursParTour: 2,             // chaque tour complet avance de 2 jours
     trancheEmprunt: 1000         // prêt automatique arrondi à la tranche de 1 000 $ supérieure
+  },
+
+  // Options pédagogiques (valeurs proposées dans la mise en place)
+  options: {
+    tauxAudit: [0, 0.25, 0.5, 1],    // probabilité qu'une écriture soit vérifiée par un pair (« audit surprise »)
+    tauxAuditDefaut: 0.25,
+    tauxErreurCommis: 0.30,          // proportion des écritures du commis qui contiennent une erreur
+    frais: [0, 50, 100, 200],        // frais comptables par écriture erronée (mode guidé)
+    fraisDefaut: 100,
+    fraisFausseAlerte: 50,           // payés par le vérificateur qui retourne une écriture exacte
+    fraisIndice: 50,                 // coût d'un indice sur demande (si les frais sont activés)
+    essaisAvantCorrige: 4            // indices désactivés : le corrigé apparaît après ce nombre d'essais
   },
 
   // Couleurs offertes aux joueurs (contraste suffisant avec du texte blanc)
@@ -334,13 +383,18 @@ const CONFIG = {
     { no: 310, nom: '{nom} – Prélèvements', role: 'prelevements' },
     { no: 400, nom: 'Honoraires de gestion' },
     { no: 410, nom: 'Produits de location' },
+    { no: 420, nom: 'Honoraires de vérification', option: 'frais' },
     { no: 600, nom: 'Loyer' },
     { no: 610, nom: 'Électricité' },
     { no: 620, nom: 'Publicité' },
     { no: 630, nom: 'Réparations' },
-    { no: 640, nom: 'Salaires' }
+    { no: 640, nom: 'Salaires' },
+    { no: 650, nom: 'Frais de comptabilité', option: 'frais' }
   ],
   blocs: { 1: 'actifs', 2: 'passifs', 3: 'capitaux propres', 4: 'produits', 6: 'charges' },
+  // Erreurs de compte que le commis peut glisser (compte exact → comptes confondus)
+  confusions: { 100: [110], 110: [100, 400], 120: [130, 630], 130: [120, 610], 170: [630], 200: [250, 220], 220: [200, 400], 250: [200],
+    300: [310, 400], 310: [300, 600], 400: [410, 220], 410: [400], 420: [400], 600: [610, 410], 610: [600, 200], 620: [600], 630: [170, 600], 640: [600], 650: [600] },
 
   // 8 groupes de 2 immeubles (la couleur ne sert qu'au bandeau)
   groupes: [
@@ -426,7 +480,10 @@ const CONFIG = {
     26: { nom: 'Location d’un bureau entre joueurs',
           enonce: 'Vous louez pour un mois un bureau dans l’immeuble « {immeuble} » de {joueur} et payez {montant} comptant.',
           lignes: [['D', 600, 'montant'], ['C', 100, 'montant']],
-          autre: { enonce: '{joueur} loue pour un mois un bureau dans votre immeuble « {immeuble} » et vous paie {montant} comptant.', lignes: [['D', 100, 'montant'], ['C', 410, 'montant']] } }
+          autre: { enonce: '{joueur} loue pour un mois un bureau dans votre immeuble « {immeuble} » et vous paie {montant} comptant.', lignes: [['D', 100, 'montant'], ['C', 410, 'montant']] } },
+    // Option « Frais comptables » : règlement de la note de frais au passage du Départ (les lignes à 0 $ sont omises)
+    27: { nom: 'Règlement de la note de frais comptables', enonce: '{detail}',
+          lignes: [['D', 650, 'paye'], ['C', 420, 'gagne'], ['D', 100, 'netD'], ['C', 100, 'netC']] }
   },
 
   // Cartes Chance : opération, montants min et max, poids (fréquence relative).
@@ -483,26 +540,68 @@ function bloc(no) { return Math.floor(no / 100); }
 function acctName(no, playerName) { const c = PLAN.get(no); return c ? c.nom.replace('{nom}', playerName) : null; }
 function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] === undefined ? m : (typeof vars[k] === 'number' ? fmt(vars[k]) : vars[k])); }
 function rentOf(price) { return Math.round(price * CONFIG.regles.tauxLoyer / 50) * 50; }
-function acctsOfBloc(b) { return CONFIG.comptes.filter(c => bloc(c.no) === b && !c.role).map(c => c.no); }
+// Les comptes marqués option: 'frais' n'existent que si l'option « Frais comptables » est activée
+function acctOn(c, s) { return !c.option || !!(s && s.fee > 0); }
+function acctsOfBloc(b, s) { return CONFIG.comptes.filter(c => bloc(c.no) === b && !c.role && acctOn(c, s)).map(c => c.no); }
 // Solde « naturel » : positif du côté normal du compte
 function isDebitNature(no) { const b = bloc(no); return b === 1 || b === 6 || no === ROLE('prelevements'); }
 function natural(no, signed) { return isDebitNature(no) ? signed : -signed; }
 
 /* ------------------------------ Moteur ------------------------------- */
+// Hasard des dés : crypto.getRandomValues (tirage sans biais), sinon Math.random
+function cryptoRandom() {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+  return Math.random();
+}
+function rollDie() { return 1 + Math.floor(cryptoRandom() * 6); }
+// Hasard du moteur (audit, vérificateur, erreurs du commis) : générateur à graine conservé dans la partie,
+// pour qu'un rechargement ou une importation donne exactement le même déroulement.
+function srand(s) {
+  s.seed = (s.seed + 0x6D2B79F5) | 0;
+  let t = s.seed; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
 function newGame(opts) {
   const n = opts.players.length;
+  const exam = opts.mode === 'examen';
+  const audit = opts.auditRate != null ? +opts.auditRate : (opts.peerReview ? 1 : 0);
   const s = {
-    version: 1, mode: opts.mode, invest: opts.invest, tours: opts.tours, peerReview: !!opts.peerReview,
-    turn: 1, current: 0, rolled: false, pendingBuy: null, phase: 'play',
-    queue: [], nextId: 1, nextPair: 1, endIndex: 0, lastRoll: null, lastLanding: null,
+    version: 1, mode: opts.mode, invest: opts.invest, tours: opts.tours,
+    // Options pédagogiques (désactivées par défaut dans le moteur ; la mise en place propose leurs valeurs recommandées)
+    auditRate: audit, peerReview: audit > 0,
+    clerk: !!opts.clerk, mailbox: !!opts.mailbox,
+    fee: exam ? 0 : (+opts.fee || 0),
+    hints: exam ? 'off' : (opts.hints || 'auto'),
+    seed: opts.seed != null ? (opts.seed | 0) : (Math.floor(cryptoRandom() * 4294967296) | 0),
+    turn: 1, current: 0, rolled: false, pendingBuy: null, phase: 'play', closing: false,
+    queue: [], mail: {}, diceLog: [], nextId: 1, nextPair: 1, endIndex: 0, lastRoll: null, lastLanding: null,
     owner: CONFIG.plateau.map(() => null),
     owes: Array.from({ length: n }, () => Array(n).fill(0)), // owes[a][b] = montant que a doit à b
     log: [],
     recent: [],
-    players: opts.players.map(p => ({ name: p.name, emoji: p.emoji || '', company: 'Gestion ' + p.name, color: p.color, pos: 0, ledger: {}, totDr: 0, totCr: 0, journal: [], records: [], end: {} }))
+    players: opts.players.map(p => ({ name: p.name, emoji: p.emoji || '', company: 'Gestion ' + p.name, color: p.color, pos: 0, ledger: {}, totDr: 0, totCr: 0, journal: [], records: [], end: {},
+      fees: { paid: 0, earned: 0, log: [] }, feeTot: { paid: 0, earned: 0 }, hintsUsed: 0 }))
   };
   s.players.forEach((p, i) => addEntry(s, i, 0, { montant: opts.invest }));
-  addLog(s, 'La partie commence le ' + fmtDate(0) + '. Chaque joueur inscrit d’abord son investissement initial.');
+  s.started = true;
+  addLog(s, 'La partie commence le ' + fmtDate(0) + '. ' + (s.clerk ? 'Le commis a préparé l’écriture d’investissement initial de chaque joueur : à vérifier !' : 'Chaque joueur inscrit d’abord son investissement initial.'));
+  return s;
+}
+// Complète une partie sauvegardée par une version précédente (les nouvelles options y sont désactivées)
+function normalizeGame(s) {
+  if (s.auditRate == null) s.auditRate = s.peerReview ? 1 : 0;
+  s.peerReview = s.auditRate > 0;
+  if (s.clerk == null) s.clerk = false;
+  if (s.mailbox == null) s.mailbox = false;
+  if (s.fee == null) s.fee = 0;
+  if (!s.hints) s.hints = s.mode === 'examen' ? 'off' : 'auto';
+  if (s.seed == null) s.seed = Math.floor(cryptoRandom() * 4294967296) | 0;
+  if (!s.mail) s.mail = {};
+  if (!s.diceLog) s.diceLog = [];
+  if (s.closing == null) s.closing = false;
+  s.started = true;
+  s.players.forEach(pl => { if (!pl.fees) pl.fees = { paid: 0, earned: 0, log: [] }; if (!pl.feeTot) pl.feeTot = { paid: 0, earned: 0 }; if (pl.hintsUsed == null) pl.hintsUsed = 0; });
+  s.queue.forEach(it => { if (it.audit === undefined && s.auditRate >= 1 && (it.stage === 'verify' || it.returns)) it.audit = true; if (!it.kind) it.kind = 'write'; });
   return s;
 }
 function currentDay(s) { return (s.turn - 1) * CONFIG.regles.joursParTour; }
@@ -520,16 +619,122 @@ function post(s, p, lines) {
 }
 function buildLines(op, vars, side) {
   const def = CONFIG.operations[op]; const spec = side === 'autre' ? def.autre : def;
-  return spec.lignes.map(([c, acct, key]) => ({ acct, dr: c === 'D' ? vars[key] : 0, cr: c === 'C' ? vars[key] : 0 }));
+  return spec.lignes.filter(([c, acct, key]) => vars[key] > 0).map(([c, acct, key]) => ({ acct, dr: c === 'D' ? vars[key] : 0, cr: c === 'C' ? vars[key] : 0 }));
 }
 function addEntry(s, p, op, vars, side) {
   side = side || 'principal';
   const def = CONFIG.operations[op]; const spec = side === 'autre' ? def.autre : def;
   const lines = buildLines(op, vars, side);
   post(s, p, lines);
-  const item = { id: s.nextId++, player: p, op, side, day: currentDay(s), text: fill(spec.enonce, vars), lines, attempts: 0, pair: vars.pair || null };
-  s.queue.push(item);
+  const item = { id: s.nextId++, player: p, op, side, day: currentDay(s), text: fill(spec.enonce, vars), lines, attempts: 0, pair: vars.pair || null, kind: 'write' };
+  // Commis : l'écriture de départ et les opérations déjà maîtrisées sont préparées par le commis (à vérifier)
+  if (s.clerk && (op === 0 || mastered(s, p, op, side))) prepareClerk(s, item);
+  // Courrier : une écriture causée par le tour d'un autre joueur attend le début du tour de son destinataire
+  if (s.mailbox && s.started && !s.closing && s.phase === 'play' && p !== s.current) { item.mail = true; (s.mail[p] = s.mail[p] || []).push(item); }
+  else s.queue.push(item);
   return item;
+}
+function pendingItems(s, p) { return s.queue.filter(q => q.player === p).concat((s.mail && s.mail[p]) || []); }
+function mailCount(s, p) { return ((s.mail && s.mail[p]) || []).length; }
+function hasMail(s) { return Object.keys(s.mail || {}).some(k => s.mail[k].length); }
+function deliverMail(s, p) {
+  const m = (s.mail && s.mail[p]) || [];
+  if (!m.length) return 0;
+  m.forEach(it => { it.mail = false; it.delivered = true; s.queue.push(it); });
+  s.mail[p] = [];
+  addLog(s, '📬 Courrier de ' + company(s, p) + ' : ' + plural(m.length, 'écriture') + ' à inscrire.');
+  return m.length;
+}
+// Solde selon les écritures déjà validées par le joueur (le grand livre officiel moins les écritures en attente)
+function validatedBal(s, p, acct) {
+  let v = bal(s, p, acct);
+  pendingItems(s, p).forEach(it => it.lines.forEach(l => { if (l.acct === acct) v -= l.dr - l.cr; }));
+  return v;
+}
+
+/* ----------------------------- Commis -----------------------------
+   Une opération est « maîtrisée » si le joueur a déjà rédigé lui-même une écriture de ce type exacte au 1er essai
+   et que sa dernière écriture de ce type était exacte au 1er essai (une erreur le ramène à la rédaction).
+   En mode examen (aucune rétroaction), il suffit d'avoir rédigé une fois ce type d'écriture. */
+function mastered(s, p, op, side) {
+  const recs = s.players[p].records.filter(r => r.op === op && (r.side || 'principal') === side);
+  if (!recs.length) return false;
+  if (s.mode === 'examen') return recs.some(r => r.kind !== 'check');
+  const last = recs[recs.length - 1];
+  return recs.some(r => r.kind !== 'check' && r.correct && r.attempts === 1) && last.correct && last.attempts === 1;
+}
+const CLERK_ERRORS = { cote: 'côtés inversés', compte: 'mauvais compte', montant: 'mauvais montant', date: 'mauvaise date' };
+function prepareClerk(s, item) {
+  item.kind = 'check';
+  let lines = item.lines.map(l => Object.assign({}, l)), day = item.day, err = null;
+  if (srand(s) < CONFIG.options.tauxErreurCommis) { const r = plantError(s, item); lines = r.lines; day = r.day; err = r.type; }
+  item.clerk = { lines: sortLines(lines), day, err, expl: CONFIG.operations[item.op].nom + '.' };
+}
+// Glisse une erreur plausible et équilibrée dans l'écriture (le résultat est toujours refusé par checkEntry)
+function plantError(s, item) {
+  const base = item.lines.map(l => Object.assign({}, l));
+  const used = new Set(base.map(l => l.acct));
+  const types = ['cote', 'compte', 'montant', 'date'];
+  for (let tries = 0; tries < 12; tries++) {
+    const type = types[Math.floor(srand(s) * types.length)];
+    let lines = base.map(l => Object.assign({}, l)), day = item.day;
+    if (type === 'cote') lines.forEach(l => { const d = l.dr; l.dr = l.cr; l.cr = d; });
+    else if (type === 'compte') {
+      const k = Math.floor(srand(s) * lines.length);
+      const cand = (CONFIG.confusions[lines[k].acct] || []).filter(a => !used.has(a) && PLAN.has(a) && acctOn(PLAN.get(a), s));
+      if (!cand.length) continue;
+      lines[k].acct = cand[Math.floor(srand(s) * cand.length)];
+    } else if (type === 'montant') {
+      const sideOf = l => l.dr > 0 ? 'dr' : 'cr';
+      const pairIdx = [];
+      for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) if (i !== j && sideOf(lines[i]) === sideOf(lines[j]) && lines[i][sideOf(lines[i])] > 50) pairIdx.push([i, j]);
+      if (pairIdx.length) {
+        // Montant déplacé d'une ligne à l'autre du même côté : l'écriture reste équilibrée
+        const [i, j] = pairIdx[Math.floor(srand(s) * pairIdx.length)], sd = sideOf(lines[i]);
+        const x = Math.min(500, lines[i][sd] - 50); lines[i][sd] -= x; lines[j][sd] += x;
+      } else {
+        // Erreur de transposition (1 500 → 5 100) ou, à défaut, écart de 100 $, sur les deux lignes
+        const m = lines[0].dr || lines[0].cr, t = String(m);
+        let w = t.length >= 2 && t[0] !== t[1] && t[1] !== '0' ? +(t[1] + t[0] + t.slice(2)) : m + (srand(s) < 0.5 && m > 100 ? -100 : 100);
+        if (w % 50 !== 0 || w <= 0 || w === m) w = m + 100;
+        lines.forEach(l => { if (l.dr) l.dr = w; else l.cr = w; });
+      }
+    } else if (type === 'date') {
+      day = item.day + 1 < 365 ? item.day + 1 : item.day - 1;
+    }
+    if (!checkEntry(item, { day, lines }).ok) return { type, lines, day };
+  }
+  const lines = base.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr }));
+  return { type: 'cote', lines, day: item.day };
+}
+
+/* -------------------------- Frais comptables -------------------------- */
+function feeOn(s, item) { return s.fee > 0 && s.mode !== 'examen' && (!item || item.op !== 0); }
+function charge(s, p, amount, reason) {
+  if (!(amount > 0)) return 0;
+  const pl = s.players[p]; pl.fees.paid += amount; pl.feeTot.paid += amount; pl.fees.log.push({ m: -amount, r: reason });
+  return amount;
+}
+function creditFee(s, p, amount, reason) {
+  if (!(amount > 0)) return 0;
+  const pl = s.players[p]; pl.fees.earned += amount; pl.feeTot.earned += amount; pl.fees.log.push({ m: amount, r: reason });
+  return amount;
+}
+// Règlement de la note de frais : une seule écriture composée (frais payés, honoraires gagnés, solde net à l'encaisse)
+function settleFees(s, p) {
+  const pl = s.players[p], f = pl.fees;
+  if (!f.paid && !f.earned) return null;
+  const net = f.earned - f.paid;
+  let detail;
+  if (!f.earned) detail = 'Vous payez comptant votre note de frais de comptabilité accumulés : ' + fmt(f.paid) + '.';
+  else if (!f.paid) detail = 'Vous encaissez les honoraires de vérification que vous avez gagnés : ' + fmt(f.earned) + '.';
+  else detail = 'Vous réglez votre note de frais : frais de comptabilité de ' + fmt(f.paid) + ' et honoraires de vérification gagnés de ' + fmt(f.earned) + '. ' +
+    (net === 0 ? 'Les deux montants sont égaux : aucun mouvement d’encaisse.' : 'Le solde net de ' + fmt(Math.abs(net)) + ' est ' + (net > 0 ? 'encaissé' : 'payé') + ' comptant.');
+  if (net < 0) ensureCash(s, p, -net);
+  const it = addEntry(s, p, 27, { paye: f.paid, gagne: f.earned, netD: net > 0 ? net : 0, netC: net < 0 ? -net : 0, detail });
+  addLog(s, company(s, p) + ' règle sa note de frais comptables.');
+  pl.fees = { paid: 0, earned: 0, log: [] };
+  return it;
 }
 // Prêt automatique si un paiement comptant dépasse l'encaisse (écriture distincte, avant le paiement)
 function ensureCash(s, p, amount) {
@@ -561,10 +766,12 @@ function roll(s, d1, d2, rng) {
   const from = pl.pos, total = d1 + d2, to = (from + total) % n;
   s.recent = [];
   pl.pos = to; s.rolled = true; s.lastRoll = [d1, d2]; s.lastLanding = to;
+  if (s.diceLog) s.diceLog.push([p, d1, d2, to, s.turn]);
   addLog(s, pl.name + ' obtient ' + d1 + ' + ' + d2 + ' = ' + total + ' et arrive sur « ' + CONFIG.plateau[to].nom + ' ».');
   if (from + total >= n) {
     addEntry(s, p, 2, { montant: CONFIG.regles.honorairesDepart });
     addLog(s, company(s, p) + ' passe le Départ : honoraires de ' + fmt(CONFIG.regles.honorairesDepart) + '.');
+    settleFees(s, p);
   }
   resolveSquare(s, p, rng);
   return { from, to, total };
@@ -680,16 +887,32 @@ function drawChance(s, p, rng) {
 }
 function nextPlayer(s) {
   if (!canNext(s)) throw new Error('Passage interdit');
-  s.rolled = false; s.lastRoll = null;
-  s.current++;
-  if (s.current >= s.players.length) {
-    s.current = 0; s.turn++;
-    if (s.turn > s.tours) { s.turn = s.tours; endGame(s); return; }
+  if (s.closing) {
+    // Des frais ont pu s'ajouter pendant les dernières écritures : nouveau règlement avant de terminer
+    s.players.forEach((pl, p) => settleFees(s, p));
+    if (!s.queue.length) endGame(s);
+    return;
   }
+  const n = s.players.length;
+  if (s.current === n - 1 && s.turn >= s.tours) { beginClosing(s); return; }
+  s.rolled = false; s.lastRoll = null; s.recent = [];
+  s.current++;
+  if (s.current >= n) { s.current = 0; s.turn++; }
   addLog(s, 'Au tour de ' + s.players[s.current].name + '.');
+  deliverMail(s, s.current);
+}
+// Fin de partie : le courrier restant et les notes de frais sont inscrits avant les travaux de fin de partie
+function beginClosing(s) {
+  if (s.queue.length || s.pendingBuy !== null) throw new Error('Écritures en attente');
+  s.closing = true; s.rolled = true; s.recent = [];
+  s.players.forEach((pl, p) => deliverMail(s, p));
+  s.players.forEach((pl, p) => settleFees(s, p));
+  if (!s.queue.length) { endGame(s); return true; }
+  addLog(s, 'Dernières écritures avant la fin de la partie.');
+  return false;
 }
 function endGame(s) {
-  if (s.queue.length || s.pendingBuy !== null) throw new Error('Écritures en attente');
+  if (s.queue.length || s.pendingBuy !== null || hasMail(s)) throw new Error('Écritures en attente');
   s.phase = 'end'; s.endIndex = 0;
   addLog(s, 'Fin de la partie. Chaque joueur complète ses soldes, sa balance et ses états financiers.');
 }
@@ -745,7 +968,8 @@ function recordEntry(s, item, given, res) {
   const pl = s.players[item.player];
   const lines = sortLines(given.lines);
   pl.journal.push({ id: item.id, day: given.day, lines, expl: given.expl, op: item.op, text: item.text });
-  pl.records.push({ id: item.id, op: item.op, attempts: item.attempts, correct: !!res.ok, code: res.code || null, text: item.text, expected: item.lines, expectedDay: item.day, given: { day: given.day, lines } });
+  pl.records.push({ id: item.id, op: item.op, side: item.side, kind: item.kind || 'write', clerkErr: item.clerk ? item.clerk.err : null, hints: item.hintLevel || 0, audited: !!item.audit,
+    attempts: item.attempts, correct: !!res.ok, code: res.code || null, text: item.text, expected: item.lines, expectedDay: item.day, given: { day: given.day, lines } });
 }
 // given = { day, lines:[{acct,dr,cr}], expl }
 function submitEntry(s, given) {
@@ -759,27 +983,55 @@ function submitEntry(s, given) {
     return { status: 'ok' };
   }
   if (res.ok) { recordEntry(s, item, given, res); s.queue.shift(); return { status: 'ok', attempts: item.attempts }; }
-  let message;
-  if (item.attempts === 1) message = MESSAGES[res.code];
-  else if (item.attempts === 2) message = MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
-  else message = 'Recopie exactement le corrigé pour continuer. ' + MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
-  // detail : sert à surligner la ligne fautive à partir du 2e essai (mode guidé)
-  return { status: 'retry', message, showKey: item.attempts >= 3, detail: item.attempts >= 2 ? res : null };
+  item.lastRes = res;
+  // Frais comptables : une seule fois par écriture, la première fois qu'une erreur est relevée
+  let fine = 0;
+  if (feeOn(s, item) && !item.fined) { item.fined = true; fine = charge(s, item.player, s.fee, 'Erreur : ' + CONFIG.operations[item.op].nom); }
+  const h = s.hints || 'auto';
+  let message, showKey = false, detail = null;
+  if (h === 'auto') {
+    // Indices automatiques : message, puis indice et ligne surlignée, puis corrigé
+    if (item.attempts === 1) message = MESSAGES[res.code];
+    else if (item.attempts === 2) message = MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
+    else message = 'Recopie exactement le corrigé pour continuer. ' + MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
+    showKey = item.attempts >= 3; detail = item.attempts >= 2 ? res : null;
+  } else {
+    // Indices sur demande (bouton 💡) ou désactivés : seule la nature de l'erreur est donnée
+    message = MESSAGES[res.code];
+    if (h === 'off' && item.attempts >= CONFIG.options.essaisAvantCorrige) { message = 'Recopie exactement le corrigé pour continuer. ' + message; showKey = true; }
+  }
+  return { status: 'retry', message, showKey, detail, fine };
+}
+// Indice sur demande : 1 = explication précise, 2 = ligne fautive surlignée, 3 = corrigé
+function buyHint(s) {
+  const it = s.queue[0];
+  if (!it || s.hints !== 'demande' || !it.lastRes || it.lastRes.ok || (it.hintLevel || 0) >= 3) throw new Error('Aucun indice disponible');
+  it.hintLevel = (it.hintLevel || 0) + 1;
+  s.players[it.player].hintsUsed++;
+  const cost = feeOn(s, it) ? charge(s, it.player, CONFIG.options.fraisIndice, 'Indice ' + it.hintLevel) : 0;
+  return { level: it.hintLevel, cost };
 }
 
-/* ------------------- Vérification par un pair (option) -------------------
-   L'auteur soumet son écriture à un vérificateur (le joueur suivant dans l'ordre).
-   Le vérificateur confirme (le jeu corrige aussitôt) ou retourne l'écriture à l'auteur.
-   La vérification a lieu avant la 1re correction de chaque écriture seulement.
-   Après REVIEW_MAX_RETOURS retours, le vérificateur ne peut plus que confirmer. */
+/* --------------- Audit surprise : vérification par un pair (option) ---------------
+   À la 1re soumission d'une écriture, un tirage (probabilité s.auditRate, indépendant de l'exactitude)
+   décide si elle est auditée. Le vérificateur est tiré au hasard parmi les autres joueurs.
+   Il confirme (le jeu corrige aussitôt) ou retourne l'écriture à l'auteur.
+   L'audit a lieu avant la 1re correction seulement. Après REVIEW_MAX_RETOURS retours, il ne peut plus que confirmer. */
 const REVIEW_MAX_RETOURS = 2;
 const REVIEW_REASONS = { compte: 'Compte', cote: 'Côté (débit ou crédit)', montant: 'Montant', date: 'Date', equilibre: 'Débits ≠ crédits', explication: 'Explication' };
-function verifierOf(s, p) { return (p + 1) % s.players.length; }
-function needsReview(s) { const it = s.queue[0]; return !!(s.peerReview && it && !it.reviewed); }
+function needsReview(s) { const it = s.queue[0]; return !!(it && it.audit === true && !it.reviewed); }
 function emptyVerif() { return { confirmOk: 0, missed: 0, caught: 0, falseAlarm: 0 }; }
-function submitForReview(s, given) {
-  const it = s.queue[0]; if (!it || !needsReview(s)) throw new Error('Aucune vérification requise');
-  it.draft = given; it.stage = 'verify'; it.verifier = verifierOf(s, it.player); it.note = null; it.feedback = null;
+function auditLabel(r) { return r >= 1 ? 'toujours' : (r <= 0 ? 'jamais' : '1 sur ' + Math.round(1 / r)); }
+// Soumission par l'auteur : audit surprise éventuel, sinon correction par le jeu
+function authorSubmit(s, given) {
+  const it = s.queue[0]; if (!it) throw new Error('Aucune écriture en attente');
+  if (s.auditRate > 0 && it.audit === undefined && !it.reviewed && it.attempts === 0) {
+    it.audit = srand(s) < s.auditRate;
+    if (it.audit) { const others = s.players.map((x, i) => i).filter(i => i !== it.player); it.verifier = others[Math.floor(srand(s) * others.length)]; }
+  }
+  if (needsReview(s)) { it.draft = given; it.stage = 'verify'; it.note = null; it.feedback = null; return { status: 'audit', verifier: it.verifier }; }
+  it.note = null;
+  return submitEntry(s, given);
 }
 // decision : 'confirm' ou 'return' ; note : { reasons:[...], rows:[...] }
 function reviewEntry(s, decision, note) {
@@ -789,9 +1041,17 @@ function reviewEntry(s, decision, note) {
   it.reviews = (it.reviews || 0) + 1;
   if (decision === 'return') {
     if ((it.returns || 0) >= REVIEW_MAX_RETOURS) throw new Error('Nombre maximal de retours atteint');
-    if (correct) v.verif.falseAlarm++; else v.verif.caught++;
-    it.returns = (it.returns || 0) + 1; it.stage = 'write'; it.note = Object.assign({ by: it.verifier }, note || {});
-    return { status: 'returned' };
+    let fine = 0, gain = 0, alarm = 0;
+    if (correct) {
+      v.verif.falseAlarm++;
+      if (feeOn(s, it)) alarm = charge(s, it.verifier, CONFIG.options.fraisFausseAlerte, 'Fausse alerte');
+    } else {
+      v.verif.caught++;
+      // Erreur repérée par le vérificateur : les frais de l'auteur lui reviennent
+      if (feeOn(s, it) && !it.fined) { it.fined = true; fine = charge(s, it.player, s.fee, 'Erreur repérée par ' + v.name); gain = creditFee(s, it.verifier, s.fee, 'Erreur repérée chez ' + s.players[it.player].name); }
+    }
+    it.returns = (it.returns || 0) + 1; it.stage = 'write'; it.note = Object.assign({ by: it.verifier, fine, gain }, note || {});
+    return { status: 'returned', fine, gain, alarm };
   }
   if (correct) v.verif.confirmOk++; else v.verif.missed++;
   it.reviewed = true; it.stage = 'write'; it.confirmedBy = it.verifier;
@@ -807,11 +1067,11 @@ function expectedTB(pl) {
   const m = studentLedger(pl);
   return usedAccounts(pl).filter(a => m[a]).map(a => ({ acct: a, dr: m[a] > 0 ? m[a] : 0, cr: m[a] < 0 ? -m[a] : 0 }));
 }
-function stateValues(pl) {
+function stateValues(pl, s) {
   const m = studentLedger(pl);
   const g = a => natural(a, m[a] || 0);
   const v = {};
-  const prod = acctsOfBloc(4), chg = acctsOfBloc(6), act = acctsOfBloc(1), pas = acctsOfBloc(2);
+  const prod = acctsOfBloc(4, s), chg = acctsOfBloc(6, s), act = acctsOfBloc(1, s), pas = acctsOfBloc(2, s);
   prod.concat(chg, act, pas).forEach(a => { v['a' + a] = g(a); });
   v.totProd = prod.reduce((x, a) => x + g(a), 0);
   v.totChg = chg.reduce((x, a) => x + g(a), 0);
@@ -827,12 +1087,12 @@ function stateValues(pl) {
   v.totPCP = v.totP + v.capFin;
   return v;
 }
-function stateForms(pl) {
+function stateForms(pl, s) {
   const nm = a => a + ' ' + acctName(a, pl.name);
   return {
     is: { titre: 'État des résultats', rows: [
-      { h: 'Produits' }, ...acctsOfBloc(4).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totProd', l: 'Total des produits', t: 1 },
-      { h: 'Charges' }, ...acctsOfBloc(6).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totChg', l: 'Total des charges', t: 1 },
+      { h: 'Produits' }, ...acctsOfBloc(4, s).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totProd', l: 'Total des produits', t: 1 },
+      { h: 'Charges' }, ...acctsOfBloc(6, s).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totChg', l: 'Total des charges', t: 1 },
       { k: 'bn', l: 'Bénéfice net (perte nette : inscrire un montant négatif)', t: 1 }] },
     ce: { titre: 'État des capitaux propres', rows: [
       { k: 'capDebut', l: 'Capital au ' + fmtDate(0) },
@@ -841,8 +1101,8 @@ function stateForms(pl) {
       { k: 'prel', l: 'Moins : prélèvements' },
       { k: 'capFin', l: 'Capital à la fin', t: 1 }] },
     bs: { titre: 'Bilan', rows: [
-      { h: 'Actif' }, ...acctsOfBloc(1).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totA', l: 'Total de l’actif', t: 1 },
-      { h: 'Passif' }, ...acctsOfBloc(2).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totP', l: 'Total du passif', t: 1 },
+      { h: 'Actif' }, ...acctsOfBloc(1, s).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totA', l: 'Total de l’actif', t: 1 },
+      { h: 'Passif' }, ...acctsOfBloc(2, s).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totP', l: 'Total du passif', t: 1 },
       { h: 'Capitaux propres' }, { k: 'capFin2', l: pl.name + ' – Capital à la fin' },
       { k: 'totPCP', l: 'Total du passif et des capitaux propres', t: 1 }] }
   };
@@ -871,8 +1131,8 @@ function gradePart(s, p, key, answers) {
     const good = answers.totD === sum && answers.totC === sum;
     marks.tot = good; tot++; if (good) ok++;
   } else {
-    const v = stateValues(pl);
-    for (const row of stateForms(pl)[key].rows) {
+    const v = stateValues(pl, s);
+    for (const row of stateForms(pl, s)[key].rows) {
       if (!row.k) continue;
       const a = answers[row.k] == null ? 0 : answers[row.k];
       const good = a === v[row.k];
@@ -907,7 +1167,12 @@ function computeResults(s) {
     const endAcc = parts.reduce((a, b) => a + b, 0) / parts.length;
     return { i, name: pl.name, company: pl.company, color: pl.color, n, t1, t2, t3, wrong, rate, missedTop, end: pl.end, endAcc,
       compta: Math.round((0.5 * rate + 0.5 * endAcc) * 1000) / 10, equity: officialEquity(s, i),
-      verif: Object.assign(emptyVerif(), pl.verif || {}) };
+      verif: Object.assign(emptyVerif(), pl.verif || {}),
+      // Commis : vérifications faites, erreurs du commis repérées du 1er coup / laissées passer
+      checks: r.filter(x => x.kind === 'check').length,
+      clerkErrs: r.filter(x => x.clerkErr).length,
+      clerkCaught: r.filter(x => x.clerkErr && x.correct && x.attempts === 1).length,
+      fees: Object.assign({ paid: 0, earned: 0 }, pl.feeTot || {}), hints: pl.hintsUsed || 0 };
   });
 }
 
@@ -936,6 +1201,7 @@ function sampleVars(op, rng) {
   const m = randAmt(rng, 50, 10000);
   if (op === 4) { const prix = 100 * randInt(rng, 10, 60), c = cashPart(prix); return { montant: prix, comptant: c, emprunt: prix - c }; }
   if (op === 21) { const a = randAmt(rng, 50, 3000), b = randAmt(rng, 50, 3000); return { comptant: a, credit: b, montant: a + b }; }
+  if (op === 27) { const a = rng() < 0.2 ? 0 : randAmt(rng, 50, 1000), b = a && rng() < 0.3 ? 0 : randAmt(rng, 50, 1000), net = b - a; return { paye: a, gagne: b, netD: net > 0 ? net : 0, netC: net < 0 ? -net : 0, detail: 'Règlement.' }; }
   return { montant: m };
 }
 function autotest(nGames) {
@@ -970,49 +1236,67 @@ function autotest(nGames) {
     if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1000 }, { acct: 250, dr: 0, cr: 2000 }])).code !== 'amount') F('Correcteur : mauvais montant non détecté');
     if (checkEntry(item, { day: 2, lines: item.lines }).code !== 'date') F('Correcteur : mauvaise date non détectée');
   }
-  // 3. Simulation de parties complètes
-  let ops = 0, entries = 0, pairOps = 0, reviewTotal = 0, reviewCounted = 0;
+  // 3. Simulation de parties complètes, avec toutes les combinaisons d'options
+  let ops = 0, entries = 0, pairOps = 0, reviewTotal = 0, reviewCounted = 0, checks = 0, planted = 0, mailed = 0, settlements = 0, hintsBought = 0;
+  const auditStats = {}; // taux → [écritures auditées, écritures soumises]
   for (let g = 0; g < nGames; g++) {
     const n = randInt(rng, 2, 6);
     const players = []; for (let i = 0; i < n; i++) players.push({ name: 'J' + (i + 1), color: CONFIG.couleursJoueurs[i].code });
-    const s = newGame({ players, invest: randAmt(rng, 1000, 15000), tours: randInt(rng, 4, 20), mode: g % 5 === 0 ? 'examen' : 'guide', peerReview: g % 2 === 1 });
+    const exam = g % 5 === 0;
+    const opt = { auditRate: CONFIG.options.tauxAudit[g % 4], clerk: g % 3 !== 0, mailbox: g % 2 === 0, fee: CONFIG.options.frais[(g >> 1) % 4], hints: ['auto', 'demande', 'off'][g % 3], seed: g * 7919 + 1 };
+    const s = newGame(Object.assign({ players, invest: randAmt(rng, 1000, 15000), tours: randInt(rng, 4, 20), mode: exam ? 'examen' : 'guide' }, opt));
+    if (exam && (s.fee || s.hints !== 'off')) F('Partie ' + g + ' : frais ou indices actifs en mode examen');
     s._onPost = (st) => { const e = checkInvariants(st, 'Partie ' + g + ', après écriture'); e.forEach(F); };
-    let guard = 0;
+    const seenPairs = new Set();
+    let guard = 0, rolls = 0;
     while (s.phase === 'play' && guard++ < 5000) {
-      // Vider la file : chaque joueur inscrit le corrigé
+      // Chaque opération à deux joueurs crée une écriture pour chacun (dans la file ou au courrier)
+      const all = s.queue.concat(...Object.keys(s.mail).map(k => s.mail[k]));
       const pairs = {};
-      s.queue.forEach(it => { if (it.pair) (pairs[it.pair] = pairs[it.pair] || new Set()).add(it.player); });
-      for (const k in pairs) { pairOps++; if (pairs[k].size !== 2) F('Partie ' + g + ' : opération à deux joueurs sans écriture pour chacun'); }
+      all.forEach(it => { if (it.pair) (pairs[it.pair] = pairs[it.pair] || new Set()).add(it.player); });
+      for (const k in pairs) if (!seenPairs.has(k)) { seenPairs.add(k); pairOps++; if (pairs[k].size !== 2) F('Partie ' + g + ' : opération à deux joueurs sans écriture pour chacun'); }
+      // Courrier : hors fin de partie, la file ne contient que des écritures du joueur actif
+      if (s.mailbox && !s.closing && s.rolled) s.queue.forEach(it => { if (it.player !== s.current) F('Partie ' + g + ' : écriture d’un autre joueur non mise au courrier'); });
       while (s.queue.length) {
         const it = s.queue[0];
+        if (it.delivered) mailed++;
         const good = () => ({ day: it.day, lines: it.lines.map(l => Object.assign({}, l)), expl: 'test' });
-        if (s.peerReview) {
-          // L'auteur propose parfois une écriture fausse (côtés inversés) ; le vérificateur décide au hasard
-          let loops = 0;
-          while (s.queue[0] === it && loops++ < 20) {
-            if (needsReview(s)) {
-              const wrong = rng() < 0.3;
-              submitForReview(s, wrong ? { day: it.day, lines: it.lines.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr })), expl: 'test' } : good());
-              if (it.verifier === it.player) F('Partie ' + g + ' : le vérificateur est l’auteur');
-              reviewTotal++;
-              const canReturn = (it.returns || 0) < REVIEW_MAX_RETOURS;
-              const r = reviewEntry(s, canReturn && rng() < 0.4 ? 'return' : 'confirm', { reasons: ['compte'], rows: [] });
-              if (r.status === 'returned' && it.stage !== 'write') F('Partie ' + g + ' : retour sans renvoi à l’auteur');
-            } else {
-              const r = submitEntry(s, good());
-              if (r.status !== 'ok') F('Partie ' + g + ' : corrigé refusé après vérification (' + r.message + ')');
-            }
-          }
-          if (s.queue[0] === it) { F('Partie ' + g + ' : vérification bloquée'); s.queue.shift(); }
-        } else {
-          const r = submitEntry(s, good());
-          if (r.status !== 'ok') { F('Partie ' + g + ' : corrigé refusé (' + r.message + ')'); s.queue.shift(); }
+        const wrong = () => ({ day: it.day, lines: it.lines.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr })), expl: 'test' });
+        if (it.kind === 'check') {
+          checks++;
+          if (!it.clerk) F('Partie ' + g + ' : écriture du commis absente');
+          else if (it.clerk.err) { planted++; if (checkEntry(it, it.clerk).ok) F('Partie ' + g + ' : erreur du commis acceptée par le correcteur'); }
+          else if (!checkEntry(it, it.clerk).ok) F('Partie ' + g + ' : écriture exacte du commis refusée');
         }
+        if (it.op === 27) settlements++;
+        let loops = 0, first = true;
+        while (s.queue[0] === it && loops++ < 30) {
+          if (it.stage === 'verify') {
+            reviewTotal++;
+            if (it.verifier === it.player || it.verifier == null) F('Partie ' + g + ' : vérificateur invalide');
+            const canReturn = (it.returns || 0) < REVIEW_MAX_RETOURS;
+            const r = reviewEntry(s, canReturn && rng() < 0.4 ? 'return' : 'confirm', { reasons: ['compte'], rows: [] });
+            if (r.status === 'returned' && it.stage !== 'write') F('Partie ' + g + ' : retour sans renvoi à l’auteur');
+            continue;
+          }
+          // L'auteur : 1re soumission parfois fausse (ou approbation d'une erreur du commis), ensuite le corrigé
+          let given;
+          if (first && rng() < 0.3) given = it.kind === 'check' && it.clerk.err ? { day: it.clerk.day, lines: it.clerk.lines, expl: 'test' } : wrong();
+          else if (it.kind === 'check' && !it.clerk.err && rng() < 0.5) given = { day: it.clerk.day, lines: it.clerk.lines, expl: 'test' };
+          else given = good();
+          if (!first && s.hints === 'demande' && it.lastRes && (it.hintLevel || 0) < 3 && rng() < 0.5) { buyHint(s); hintsBought++; }
+          if (first) { const a = auditStats[s.auditRate] = auditStats[s.auditRate] || [0, 0]; a[1]++; }
+          const r = authorSubmit(s, given);
+          if (first && r.status === 'audit') auditStats[s.auditRate][0]++;
+          first = false;
+          if (r.status === 'audit' && (it.verifier === it.player)) F('Partie ' + g + ' : l’auteur est son propre vérificateur');
+        }
+        if (s.queue[0] === it) { F('Partie ' + g + ' : écriture bloquée (op ' + it.op + ')'); s.queue.shift(); }
         entries++;
       }
       if (canNext(s)) { nextPlayer(s); continue; }
       if (canRoll(s)) {
-        roll(s, randInt(rng, 1, 6), randInt(rng, 1, 6), rng); ops++;
+        roll(s, randInt(rng, 1, 6), randInt(rng, 1, 6), rng); ops++; rolls++;
         if (s.pendingBuy !== null) { const cash = bal(s, s.current, 100), pr = CONFIG.plateau[s.pendingBuy].prix; const ch = []; if (cash >= pr) ch.push('cash'); if (cash >= cashPart(pr)) ch.push('half'); ch.push('pass'); decide(s, pick(ch, rng)); ops++; }
         checkInvariants(s, 'Partie ' + g + ', tour ' + s.turn).forEach(F);
         continue;
@@ -1020,16 +1304,23 @@ function autotest(nGames) {
       F('Partie ' + g + ' : état bloqué'); break;
     }
     if (s.phase !== 'end') F('Partie ' + g + ' : la partie ne se termine pas');
+    if (hasMail(s)) F('Partie ' + g + ' : courrier non inscrit à la fin');
+    if (s.diceLog.length !== rolls) F('Partie ' + g + ' : journal des dés incomplet');
     s.players.forEach(pl => { if (pl.verif) reviewCounted += pl.verif.confirmOk + pl.verif.missed + pl.verif.caught + pl.verif.falseAlarm; });
-    // Le livre de l'élève (écritures validées) concorde avec le grand livre officiel
     s.players.forEach((pl, p) => {
+      // Frais : tout est réglé à la fin et le grand livre concorde avec les totaux
+      if (pl.fees.paid || pl.fees.earned) F('Partie ' + g + ' : note de frais non réglée (' + pl.name + ')');
+      if ((pl.ledger[650] || 0) !== pl.feeTot.paid || -(pl.ledger[420] || 0) !== pl.feeTot.earned) F('Partie ' + g + ' : frais ≠ grand livre (' + pl.name + ')');
+      if (!s.fee && (pl.ledger[650] || pl.ledger[420] || pl.hintsUsed > 0 && s.hints !== 'demande')) F('Partie ' + g + ' : comptes de frais utilisés sans l’option');
+      // Le livre de l'élève (écritures validées) concorde avec le grand livre officiel
       const m = studentLedger(pl);
       const keys = new Set(Object.keys(m).concat(Object.keys(pl.ledger)));
       // (en mode examen, une écriture équilibrée mais fausse est acceptée : le livre de l'élève peut alors différer)
       if (pl.records.every(r => r.correct)) keys.forEach(k => { if ((m[k] || 0) !== (pl.ledger[k] || 0)) F('Partie ' + g + ' : livre de ' + pl.name + ' ≠ grand livre officiel (compte ' + k + ')'); });
       // États financiers cohérents : actif = passif + capitaux propres
-      const v = stateValues(pl);
+      const v = stateValues(pl, s);
       if (v.totA !== v.totPCP) F('Partie ' + g + ' : bilan de ' + pl.name + ' non équilibré');
+      if (pl.records.every(r => r.correct) && v.bn !== officialEquity(s, p) - (-(pl.ledger[300] || 0)) + (pl.ledger[310] || 0)) F('Partie ' + g + ' : bénéfice net ≠ grand livre (' + pl.name + ')');
       const tb = expectedTB(pl); const d = tb.reduce((x, e) => x + e.dr, 0), c = tb.reduce((x, e) => x + e.cr, 0);
       if (d !== c) F('Partie ' + g + ' : balance de ' + pl.name + ' non équilibrée');
       // Le corrigé des états obtient 100 %
@@ -1041,8 +1332,11 @@ function autotest(nGames) {
     });
   }
   if (reviewTotal !== reviewCounted) F('Vérification : ' + reviewTotal + ' verdicts rendus, ' + reviewCounted + ' comptés');
-  info.push('Vérifications par un pair simulées : ' + reviewTotal);
-  info.push('Parties simulées : ' + nGames + ' (2 à 6 joueurs), opérations : ' + ops + ', écritures : ' + entries + ', opérations à deux joueurs : ' + pairOps);
+  // Le taux d'audit observé correspond au taux choisi
+  Object.keys(auditStats).forEach(r => { const [a, t] = auditStats[r], obs = a / t; if (Math.abs(obs - r) > 0.03) F('Audit : taux observé ' + obs.toFixed(3) + ' pour un taux de ' + r); });
+  info.push('Parties simulées : ' + nGames + ' (2 à 6 joueurs, toutes les combinaisons d’options), opérations : ' + ops + ', écritures : ' + entries + ', opérations à deux joueurs : ' + pairOps);
+  info.push('Audits : ' + Object.keys(auditStats).map(r => auditLabel(+r) + ' → ' + Math.round(100 * auditStats[r][0] / auditStats[r][1]) + ' %').join(', ') + ' ; verdicts de vérificateurs : ' + reviewTotal);
+  info.push('Écritures du commis vérifiées : ' + checks + ' (dont ' + planted + ' avec une erreur glissée) ; écritures reçues par courrier : ' + mailed + ' ; règlements de frais : ' + settlements + ' ; indices achetés : ' + hintsBought);
   // 4. Chaque opération à deux joueurs crée une écriture dans la file de chacun
   {
     const mk = () => newGame({ players: [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }, { name: 'C', color: '#000' }], invest: 1000, tours: 5, mode: 'guide' });
@@ -1065,22 +1359,129 @@ function autotest(nGames) {
     const ids = chanceCandidates(s, 0, rng).map(c => c.card.op);
     [13, 14, 18, 20, 25, 26].forEach(op => { if (ids.indexOf(op) >= 0) F('Carte ' + op + ' offerte alors qu’elle est impossible'); });
   }
-  // 5. Vérification par un pair : statistiques exactes et blocage après 2 retours
+  const P2 = () => [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }];
+  const P3 = () => P2().concat([{ name: 'C', color: '#000' }]);
+  // 5. Audit surprise : statistiques exactes, blocage après 2 retours, vérificateur au hasard
   {
-    const s = newGame({ players: [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }], invest: 1000, tours: 3, mode: 'guide', peerReview: true });
+    const s = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'guide', auditRate: 1, seed: 5 });
     const it = s.queue[0]; const good = { day: 0, lines: it.lines, expl: 'x' }, bad = { day: 0, lines: [{ acct: 100, dr: 0, cr: 1000 }, { acct: 300, dr: 1000, cr: 0 }], expl: 'x' };
-    submitForReview(s, good); if (it.verifier !== 1) F('Vérification : mauvais vérificateur');
-    reviewEntry(s, 'return', { reasons: ['compte'] }); if (s.players[1].verif.falseAlarm !== 1) F('Vérification : faux signalement non compté');
-    if (it.attempts !== 0) F('Vérification : un retour ne doit pas compter comme essai');
-    submitForReview(s, bad); reviewEntry(s, 'return', { reasons: ['cote'] }); if (s.players[1].verif.caught !== 1) F('Vérification : erreur détectée non comptée');
-    submitForReview(s, bad); let blocked = false; try { reviewEntry(s, 'return', {}); } catch (e) { blocked = true; }
-    if (!blocked) F('Vérification : 3e retour accepté');
-    reviewEntry(s, 'confirm'); if (s.players[1].verif.missed !== 1) F('Vérification : erreur manquée non comptée');
-    if (it.attempts !== 1 || !it.feedback) F('Vérification : la confirmation doit lancer la correction');
-    if (needsReview(s)) F('Vérification : demandée de nouveau après la 1re correction');
-    submitEntry(s, good); if (s.queue[0] === it) F('Vérification : écriture corrigée non retirée');
-    const it2 = s.queue[0]; submitForReview(s, { day: 0, lines: it2.lines, expl: 'x' }); reviewEntry(s, 'confirm');
-    if (s.players[0].verif.confirmOk !== 1 || s.queue.length) F('Vérification : bonne confirmation non comptée');
+    if (authorSubmit(s, good).status !== 'audit' || it.verifier !== 1) F('Audit : écriture non auditée ou mauvais vérificateur');
+    reviewEntry(s, 'return', { reasons: ['compte'] }); if (s.players[1].verif.falseAlarm !== 1) F('Audit : faux signalement non compté');
+    if (it.attempts !== 0) F('Audit : un retour ne doit pas compter comme essai');
+    authorSubmit(s, bad); reviewEntry(s, 'return', { reasons: ['cote'] }); if (s.players[1].verif.caught !== 1) F('Audit : erreur détectée non comptée');
+    authorSubmit(s, bad); let blocked = false; try { reviewEntry(s, 'return', {}); } catch (e) { blocked = true; }
+    if (!blocked) F('Audit : 3e retour accepté');
+    reviewEntry(s, 'confirm'); if (s.players[1].verif.missed !== 1) F('Audit : erreur manquée non comptée');
+    if (it.attempts !== 1 || !it.feedback) F('Audit : la confirmation doit lancer la correction');
+    if (needsReview(s)) F('Audit : demandé de nouveau après la 1re correction');
+    if (authorSubmit(s, good).status !== 'ok' || s.queue[0] === it) F('Audit : écriture corrigée non retirée');
+    const it2 = s.queue[0]; authorSubmit(s, { day: 0, lines: it2.lines, expl: 'x' }); reviewEntry(s, 'confirm');
+    if (s.players[0].verif.confirmOk !== 1 || s.queue.length) F('Audit : bonne confirmation non comptée');
+    // Taux nul : jamais d'audit ; 3 joueurs : vérificateur tiré parmi les deux autres
+    const z = newGame({ players: P3(), invest: 1000, tours: 3, mode: 'guide', auditRate: 0 });
+    while (z.queue.length) { if (authorSubmit(z, { day: 0, lines: z.queue[0].lines, expl: 'x' }).status === 'audit') { F('Audit : écriture auditée avec un taux nul'); break; } }
+    const seen = [new Set(), new Set(), new Set()];
+    for (let k = 0; k < 60; k++) {
+      const t = newGame({ players: P3(), invest: 1000, tours: 3, mode: 'guide', auditRate: 1, seed: k + 100 });
+      const q = t.queue[0]; authorSubmit(t, { day: 0, lines: q.lines, expl: 'x' });
+      if (q.verifier === q.player) F('Audit : l’auteur se vérifie lui-même'); seen[q.player].add(q.verifier);
+    }
+    if (seen[0].size !== 2) F('Audit : le vérificateur n’est pas tiré au hasard parmi les autres joueurs');
+  }
+  // 6. Commis : écriture de départ préparée, erreurs glissées toujours détectables, maîtrise et retour à la rédaction
+  {
+    const s = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'guide', clerk: true, fee: 100, seed: 9 });
+    if (s.queue[0].kind !== 'check' || !s.queue[0].clerk) F('Commis : l’écriture de départ doit être préparée par le commis');
+    let nErr = 0, nTot = 0; const types = {};
+    for (const op of Object.keys(CONFIG.operations).map(Number)) {
+      const def = CONFIG.operations[op];
+      for (let k = 0; k < 40; k++) {
+        const v = sampleVars(op, rng);
+        for (const side of def.autre ? ['principal', 'autre'] : ['principal']) {
+          const item = { op, side, day: 2 * randInt(rng, 0, 40), lines: buildLines(op, v, side) };
+          const r = plantError(s, item); types[r.type] = (types[r.type] || 0) + 1; nTot++;
+          let d = 0, c = 0; r.lines.forEach(l => { d += l.dr; c += l.cr; if (!PLAN.has(l.acct)) F('Commis : compte inexistant (op ' + op + ')'); if (l.dr < 0 || l.cr < 0 || (l.dr + l.cr) % 50) F('Commis : montant invalide (op ' + op + ')'); });
+          if (d !== c) F('Commis : erreur déséquilibrée (op ' + op + ')');
+          if (checkEntry(item, { day: r.day, lines: r.lines }).ok) { nErr++; F('Commis : erreur non détectable (op ' + op + ', ' + r.type + ')'); }
+          if (r.day < 0 || r.day > 364) F('Commis : date impossible');
+        }
+      }
+    }
+    Object.keys(CLERK_ERRORS).forEach(t => { if (!types[t]) F('Commis : type d’erreur jamais tiré : ' + t); });
+    info.push('Erreurs du commis testées : ' + nTot + ' (' + Object.keys(types).map(t => CLERK_ERRORS[t] + ' ' + types[t]).join(', ') + ')');
+    // Maîtrise : après une rédaction exacte du 1er coup, le commis prépare ce type ; une erreur ramène à la rédaction
+    const m = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'guide', clerk: true, seed: 3 });
+    m.queue = [];
+    addEntry(m, 0, 8, { montant: 300 }); if (m.queue[0].kind !== 'write') F('Commis : une nouvelle opération doit être rédigée');
+    authorSubmit(m, { day: 0, lines: m.queue[0].lines, expl: 'x' });
+    addEntry(m, 0, 8, { montant: 400 }); const c1 = m.queue[0]; if (c1.kind !== 'check') F('Commis : une opération maîtrisée doit être préparée par le commis');
+    authorSubmit(m, { day: 0, lines: c1.lines.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr })), expl: 'x' }); authorSubmit(m, { day: 0, lines: c1.lines, expl: 'x' });
+    addEntry(m, 0, 8, { montant: 500 }); if (m.queue[0].kind !== 'write') F('Commis : après une erreur, l’opération doit de nouveau être rédigée');
+  }
+  // 7. Courrier : écriture reçue différée au tour de son destinataire, puis inscrite avant la fin de partie
+  {
+    const s = newGame({ players: P3(), invest: 1000, tours: 2, mode: 'guide', mailbox: true });
+    s.queue = []; s.owner[1] = 1;
+    resolveSquareAt(s, 0, 1);
+    if (s.queue.some(q => q.player !== 0) || mailCount(s, 1) !== 1) F('Courrier : le loyer reçu doit attendre le tour du propriétaire');
+    s.queue = []; s.rolled = true; nextPlayer(s);
+    if (s.current !== 1 || !s.queue.length || s.queue[0].op !== 6 || mailCount(s, 1)) F('Courrier : non remis au début du tour du destinataire');
+    if (canRoll(s)) F('Courrier : les dés doivent rester bloqués tant que le courrier n’est pas inscrit');
+    // Fin de partie : courrier restant inscrit avant les travaux de fin de partie
+    const e = newGame({ players: P2(), invest: 1000, tours: 1, mode: 'guide', mailbox: true });
+    e.queue = []; e.current = 1; e.owner[1] = 0; resolveSquareAt(e, 1, 1); e.queue = []; e.rolled = true;
+    nextPlayer(e);
+    if (e.phase !== 'play' || !e.closing || !e.queue.length || e.queue[0].player !== 0) F('Courrier : non inscrit avant la fin de partie');
+    e.queue = []; nextPlayer(e); if (e.phase !== 'end') F('Courrier : la partie ne se termine pas après les dernières écritures');
+  }
+  // 8. Frais comptables et indices
+  {
+    const s = newGame({ players: P2(), invest: 5000, tours: 3, mode: 'guide', auditRate: 1, fee: 100, hints: 'demande', seed: 11 });
+    const bad0 = it => ({ day: it.day, lines: it.lines.map(l => ({ acct: l.acct, dr: l.cr, cr: l.dr })), expl: 'x' });
+    s.queue = [];
+    // Erreur repérée par le vérificateur : l'auteur paie, le vérificateur gagne (une seule fois par écriture)
+    let it = addEntry(s, 0, 8, { montant: 300 });
+    authorSubmit(s, bad0(it)); const r1 = reviewEntry(s, 'return', { reasons: ['cote'] });
+    if (r1.fine !== 100 || r1.gain !== 100 || s.players[0].fees.paid !== 100 || s.players[1].fees.earned !== 100) F('Frais : erreur repérée mal facturée');
+    authorSubmit(s, bad0(it)); reviewEntry(s, 'return', { reasons: ['cote'] });
+    if (s.players[0].fees.paid !== 100 || s.players[1].fees.earned !== 100) F('Frais : une écriture ne doit être facturée qu’une fois');
+    authorSubmit(s, { day: 0, lines: it.lines, expl: 'x' }); reviewEntry(s, 'confirm'); if (s.queue.length) F('Frais : écriture exacte non retirée');
+    // Fausse alerte : le vérificateur paie
+    it = addEntry(s, 0, 8, { montant: 200 });
+    authorSubmit(s, { day: 0, lines: it.lines, expl: 'x' }); reviewEntry(s, 'return', { reasons: ['montant'] });
+    if (s.players[1].fees.paid !== CONFIG.options.fraisFausseAlerte) F('Frais : fausse alerte non facturée');
+    authorSubmit(s, { day: 0, lines: it.lines, expl: 'x' }); reviewEntry(s, 'confirm');
+    // Règlement : une écriture composée, équilibrée, avec le solde net à l'encaisse
+    const st0 = settleFees(s, 0), st1 = settleFees(s, 1);
+    const L = it2 => { const o = {}; it2.lines.forEach(l => { o[l.acct] = (o[l.acct] || 0) + l.dr - l.cr; }); return o; };
+    const a0 = L(st0), a1 = L(st1);
+    if (a0[650] !== 100 || a0[100] !== -100 || a0[420]) F('Frais : règlement de l’auteur incorrect');
+    if (a1[650] !== 50 || a1[420] !== -100 || a1[100] !== 50) F('Frais : règlement du vérificateur incorrect');
+    if (s.players[0].fees.paid || s.players[1].fees.earned) F('Frais : note non remise à zéro après le règlement');
+    // Pas de frais sur l'écriture de départ
+    const z = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'guide', fee: 100 });
+    submitEntry(z, bad0(z.queue[0])); if (z.players[0].fees.paid) F('Frais : l’écriture de départ ne doit pas être facturée');
+    // Indices sur demande : 3 niveaux, coût de chaque indice
+    const h = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'guide', fee: 100, hints: 'demande' });
+    h.queue = []; it = addEntry(h, 0, 8, { montant: 300 });
+    const rr = submitEntry(h, bad0(it)); if (rr.fine !== 100 || rr.showKey || rr.detail) F('Indices sur demande : aucun indice ne doit être donné d’office');
+    for (let k = 1; k <= 3; k++) { const b = buyHint(h); if (b.level !== k || b.cost !== CONFIG.options.fraisIndice) F('Indices : niveau ou coût incorrect'); }
+    let more = true; try { buyHint(h); } catch (e) { more = false; } if (more) F('Indices : un 4e indice ne doit pas exister');
+    if (h.players[0].hintsUsed !== 3 || h.players[0].fees.paid !== 100 + 3 * CONFIG.options.fraisIndice) F('Indices : décompte incorrect');
+    // Indices désactivés : le corrigé n'apparaît qu'au dernier recours ; mode examen : ni frais ni indices
+    const o = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'guide', hints: 'off' });
+    let last; for (let k = 0; k < CONFIG.options.essaisAvantCorrige; k++) last = submitEntry(o, bad0(o.queue[0]));
+    if (!last.showKey) F('Indices désactivés : le corrigé doit apparaître au dernier recours');
+    const x = newGame({ players: P2(), invest: 1000, tours: 3, mode: 'examen', fee: 100, hints: 'demande' });
+    if (x.fee || x.hints !== 'off') F('Mode examen : frais et indices doivent être désactivés');
+  }
+  // 9. Dés : six faces équiprobables (test du khi carré, 60 000 lancers)
+  {
+    const c = [0, 0, 0, 0, 0, 0, 0]; const N = 60000; for (let k = 0; k < N; k++) c[rollDie()]++;
+    if (c[0]) F('Dés : valeur 0 obtenue');
+    let chi = 0; for (let f = 1; f <= 6; f++) chi += (c[f] - N / 6) ** 2 / (N / 6);
+    if (chi > 25) F('Dés : distribution non uniforme (khi carré = ' + chi.toFixed(1) + ')');
+    info.push('Dés : 60 000 lancers, khi carré = ' + chi.toFixed(1) + ' (seuil à 5 % : 11,1)');
   }
   const ok = fails.length === 0;
   return { ok, fails, info, text: ok ? 'OK' : fails.join('\n') };
@@ -1091,7 +1492,7 @@ function forceCard(s, p, op) { const c = chanceCandidates(s, p, Math.random).fin
 
 /* =============================== INTERFACE =============================== */
 let S = null;
-const ui = { view: 'board', holder: null, bookPlayer: 0, bookTab: 'journal', animating: false, animPos: null, dice: [1, 1], focus: true, storageOk: true, setup: null, activeRow: 0, activeField: 'acct', endStep: 0, pickModal: null, pickRow: null };
+const ui = { view: 'board', holder: null, bookPlayer: 0, bookTab: 'journal', animating: false, animPos: null, dice: null, cashSeen: {}, cashDelta: null, hl: null, checkEdit: null, focus: true, storageOk: true, setup: null, activeRow: 0, activeField: 'acct', endStep: 0, pickModal: null, pickRow: null };
 const $ = sel => document.querySelector(sel);
 const STEPS_END = [{ k: 't', l: 'Comptes en T' }, { k: 'tb', l: 'Balance' }, { k: 'is', l: 'Résultats' }, { k: 'ce', l: 'Capitaux propres' }, { k: 'bs', l: 'Bilan' }];
 
@@ -1102,13 +1503,14 @@ function avatar(pl, size) { return '<span class="avatar ' + (size || '') + '" st
 function richText(t) { return esc(t).replace(/(−?\d{1,3}(?:\u00A0\d{3})*\u00A0\$)/g, '<strong class="hl">$1</strong>'); }
 function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
 function dieHTML(v, id) {
+  if (!v) return '<div class="die q" id="' + id + '" role="img" aria-label="Dé pas encore lancé">?</div>';
   const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
   let h = '<div class="die" id="' + id + '" role="img" aria-label="Dé : ' + v + '">'; for (let k = 0; k < 9; k++) h += '<span class="pip' + (on.indexOf(k) >= 0 ? ' on' : '') + '"></span>'; return h + '</div>';
 }
 
 /* ----- Sauvegarde ----- */
 function save() { if (!S) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); ui.storageOk = true; } catch (e) { ui.storageOk = false; } }
-function load() { try { const t = localStorage.getItem(STORAGE_KEY); if (!t) return null; const d = JSON.parse(t); return validGame(d) ? d : null; } catch (e) { ui.storageOk = false; return null; } }
+function load() { try { const t = localStorage.getItem(STORAGE_KEY); if (!t) return null; const d = JSON.parse(t); return validGame(d) ? normalizeGame(d) : null; } catch (e) { ui.storageOk = false; return null; } }
 function validGame(d) { return d && d.version === 1 && Array.isArray(d.players) && d.players.length >= 2 && Array.isArray(d.queue) && typeof d.phase === 'string'; }
 function announce(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); }
 function toast(t, kind) {
@@ -1150,7 +1552,7 @@ function renderTopbar() {
   let mid = '';
   if (S && S.phase === 'play') {
     const n = S.players.length, pct = Math.round(((S.turn - 1) * n + S.current) / (S.tours * n) * 100);
-    mid = '<div class="turninfo"><strong>Tour ' + S.turn + ' / ' + S.tours + '</strong><span class="bar" role="progressbar" aria-label="Progression de la partie" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></span><span class="pill">📅 ' + esc(fmtDate(currentDay(S))) + '</span><span class="pill">' + (S.mode === 'examen' ? '📝 Mode examen' : '🧭 Mode guidé') + '</span>' + (S.peerReview ? '<span class="pill">🔍 Vérification</span>' : '') + '</div>';
+    mid = '<div class="turninfo"><strong>Tour ' + S.turn + ' / ' + S.tours + '</strong><span class="bar" role="progressbar" aria-label="Progression de la partie" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></span><span class="pill">📅 ' + esc(fmtDate(currentDay(S))) + '</span><span class="pill">' + (S.mode === 'examen' ? '📝 Mode examen' : '🧭 Mode guidé') + '</span>' + (S.auditRate > 0 ? '<span class="pill">🎲 Audit ' + esc(auditLabel(S.auditRate)) + '</span>' : '') + '</div>';
   } else if (S && S.phase === 'end') mid = '<div class="turninfo"><span class="pill">🏁 Fin de partie : travaux de ' + esc(S.players[S.endIndex].name) + '</span></div>';
   else if (S) mid = '<div class="turninfo"><span class="pill">🏆 Résultats</span></div>';
   const items = [];
@@ -1177,7 +1579,7 @@ function render() {
   else if (S.phase === 'results') renderResults(app);
   else if (S.phase === 'end') renderEndWork(app);
   else if (S.queue.length && ui.view === 'entry') renderEntry(app);
-  else { ui.view = 'board'; renderBoard(app); }
+  else { ui.view = 'board'; trackCash(); renderBoard(app); }
   if (!ui.storageOk) app.insertAdjacentHTML('afterbegin', '<div class="msg warn" role="alert">La sauvegarde automatique n’est pas disponible dans ce navigateur. Utilisez « Exporter la partie » régulièrement.</div>');
   if (ui.focus) {
     ui.focus = false;
@@ -1190,8 +1592,20 @@ function render() {
 function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function newOffer(u) { const used = u ? u.slots.map(s => s.name) : []; return shuffled(CONFIG.nomsJoueurs.filter(x => used.indexOf(x.nom) < 0)).slice(0, CONFIG.nomsParPage); }
 function newSetup() {
-  const u = { step: 1, n: 3, active: 0, slots: Array.from({ length: 6 }, (_, i) => ({ name: null, emoji: null, color: i })), invest: CONFIG.regles.investissementDefaut, dur: 'tours', tours: CONFIG.regles.toursDefaut, endDay: 17, endMonth: 0, mode: 'guide', peer: true };
+  const u = { step: 1, n: 3, active: 0, slots: Array.from({ length: 6 }, (_, i) => ({ name: null, emoji: null, color: i })), invest: CONFIG.regles.investissementDefaut, dur: 'tours', tours: CONFIG.regles.toursDefaut, endDay: 17, endMonth: 0, mode: 'guide' };
+  setupDefaults(u);
   u.offer = newOffer(u); return u;
+}
+// Valeurs recommandées des options pédagogiques
+function setupDefaults(u) { u.audit = CONFIG.options.tauxAuditDefaut; u.clerk = true; u.mailbox = true; u.fee = CONFIG.options.fraisDefaut; u.hints = 'demande'; }
+function segHTML(act, label, choices, cur, disabled) {
+  return '<div class="seg" role="group" aria-label="' + esc(label) + '">' + choices.map(([v, l]) => '<button class="btn small" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '"' + (disabled ? ' disabled' : '') + '>' + l + '</button>').join('') + '</div>';
+}
+function hintsLabel(h) { return { auto: 'automatiques', demande: 'sur demande', off: 'désactivés' }[h] || h; }
+function optionsSummary(o) {
+  const exam = o.mode === 'examen';
+  return 'audit ' + auditLabel(o.audit != null ? o.audit : o.auditRate) + ' · commis ' + (o.clerk ? 'activé' : 'désactivé') + ' · courrier ' + (o.mailbox ? 'activé' : 'désactivé') +
+    (exam ? '' : ' · frais ' + (o.fee ? fmt(o.fee) : 'aucun') + ' · indices ' + hintsLabel(o.hints));
 }
 function setupToursFromDate(u) { const d = dmToDay(u.endDay, u.endMonth); return d === null ? null : Math.min(CONFIG.regles.toursMax, Math.floor(d / CONFIG.regles.joursParTour) + 1); }
 function slotPl(s) { return { name: s.name || '?', emoji: s.emoji || '?', color: CONFIG.couleursJoueurs[s.color].code }; }
@@ -1230,10 +1644,15 @@ function renderSetup(app) {
       '<div class="card flat"><h3>✅ Correction</h3>' +
       '<button class="mode-card" data-act="su-mode" data-v="guide" aria-pressed="' + (u.mode === 'guide') + '"><span class="emo" aria-hidden="true">🧭</span><span><strong>Guidé</strong><br><span class="muted">Correction immédiate : message, puis indice, puis corrigé.</span></span></button>' +
       '<button class="mode-card" data-act="su-mode" data-v="examen" aria-pressed="' + (u.mode === 'examen') + '"><span class="emo" aria-hidden="true">📝</span><span><strong>Examen</strong><br><span class="muted">Aucun indice. Le corrigé est montré à la fin.</span></span></button></div>' +
-      '<div class="card flat"><h3>🔍 Vérification par un pair</h3>' +
-      '<button class="mode-card" data-act="su-peer" data-v="on" aria-pressed="' + u.peer + '"><span class="emo" aria-hidden="true">🤝</span><span><strong>Activée</strong><br><span class="muted">Le joueur suivant vérifie chaque écriture avant la correction du jeu.</span></span></button>' +
-      '<button class="mode-card" data-act="su-peer" data-v="off" aria-pressed="' + !u.peer + '"><span class="emo" aria-hidden="true">👤</span><span><strong>Désactivée</strong><br><span class="muted">Chaque joueur fait corriger son écriture directement.</span></span></button></div></div>' +
-      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><p class="muted">' + fmt(u.invest) + ' · ' + (u.dur === 'tours' ? plural(u.tours, 'tour') : 'fin le ' + (dt ? fmtDate(dmToDay(u.endDay, u.endMonth)) : '?')) + ' · ' + (u.mode === 'guide' ? 'mode guidé' : 'mode examen') + ' · vérification ' + (u.peer ? 'activée' : 'désactivée') + '</p><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
+      '</div>' +
+      '<div class="card flat"><div class="row space"><h3 style="margin:0">🎛️ Options pédagogiques</h3><button class="btn small" data-act="su-reco">↺ Valeurs recommandées</button></div><div class="opt-grid" style="margin-top:12px">' +
+      '<div class="optrow"><strong>🎲 Audit surprise</strong>' + segHTML('su-audit', 'Fréquence de l’audit', CONFIG.options.tauxAudit.map(r => [r, auditLabel(r).replace(/^./, c => c.toUpperCase()).replace(/ /g, '\u00A0')]), u.audit) + '<span class="muted">Après l’envoi, une écriture peut être tirée au hasard pour être vérifiée par un autre joueur, lui aussi tiré au hasard.</span></div>' +
+      '<div class="optrow"><strong>🧑‍💼 Commis comptable</strong>' + segHTML('su-clerk', 'Commis comptable', [['on', 'Activé'], ['off', 'Désactivé']], u.clerk ? 'on' : 'off') + '<span class="muted">Il prépare l’écriture de départ et les opérations déjà réussies du premier coup, et glisse parfois une erreur (≈\u00A0' + Math.round(CONFIG.options.tauxErreurCommis * 100) + ' %) : approuver ou corriger.</span></div>' +
+      '<div class="optrow"><strong>📬 Courrier</strong>' + segHTML('su-mail', 'Courrier', [['on', 'Activé'], ['off', 'Désactivé']], u.mailbox ? 'on' : 'off') + '<span class="muted">Une écriture causée par le tour d’un autre joueur (ex. : loyer reçu) attend le début de ton tour : l’appareil change moins souvent de main.</span></div>' +
+      '<div class="optrow"><strong>🧾 Frais comptables</strong>' + segHTML('su-fee', 'Frais par écriture erronée', CONFIG.options.frais.map(f => [f, f ? fmt(f) : 'Aucun']), u.fee, u.mode === 'examen') + '<span class="muted">' + (u.mode === 'examen' ? 'Non offerts en mode examen : ils révéleraient les erreurs.' : 'Écriture erronée : l’auteur paie. Erreur repérée à l’audit : le vérificateur touche les frais. Fausse alerte : ' + fmt(CONFIG.options.fraisFausseAlerte) + '. Réglés au passage du Départ.') + '</span></div>' +
+      '<div class="optrow"><strong>💡 Indices après une erreur</strong>' + segHTML('su-hints', 'Indices', [['auto', 'Automatiques'], ['demande', 'Sur demande'], ['off', 'Désactivés']], u.hints, u.mode === 'examen') + '<span class="muted">' + (u.mode === 'examen' ? 'Aucun indice en mode examen.' : 'Sur demande : bouton 💡 (3 niveaux' + (u.fee ? ', ' + fmt(CONFIG.options.fraisIndice) + ' chacun' : '') + '). Désactivés : seule la nature de l’erreur est donnée.') + '</span></div>' +
+      '</div></div>' +
+      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><p class="muted">' + fmt(u.invest) + ' · ' + (u.dur === 'tours' ? plural(u.tours, 'tour') : 'fin le ' + (dt ? fmtDate(dmToDay(u.endDay, u.endMonth)) : '?')) + ' · ' + (u.mode === 'guide' ? 'mode guidé' : 'mode examen') + ' · ' + esc(optionsSummary(u)) + '</p><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
       '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="2">← Précédent</button><button class="btn primary big" data-act="su-start" data-primary' + (u.dur === 'date' && dt === null ? ' disabled' : '') + '>🎲 Commencer la partie</button></div>';
   }
   h += '</div></div>';
@@ -1270,13 +1689,18 @@ function setupAction(act, v) {
     case 'su-dur': u.dur = v; keepFocus('[data-act=su-dur][data-v="' + v + '"]'); break;
     case 'su-tours': u.tours = Math.max(1, Math.min(CONFIG.regles.toursMax, u.tours + +v)); keepFocus('[data-act=su-tours][data-v="' + v + '"]'); break;
     case 'su-toursset': u.tours = +v; keepFocus('[data-act=su-toursset][data-v="' + v + '"]'); break;
-    case 'su-peer': u.peer = v === 'on'; keepFocus('[data-act=su-peer][data-v="' + v + '"]'); break;
+    case 'su-audit': u.audit = +v; keepFocus('[data-act=su-audit][data-v="' + v + '"]'); break;
+    case 'su-clerk': u.clerk = v === 'on'; keepFocus('[data-act=su-clerk][data-v="' + v + '"]'); break;
+    case 'su-mail': u.mailbox = v === 'on'; keepFocus('[data-act=su-mail][data-v="' + v + '"]'); break;
+    case 'su-fee': u.fee = +v; keepFocus('[data-act=su-fee][data-v="' + v + '"]'); break;
+    case 'su-hints': u.hints = v; keepFocus('[data-act=su-hints][data-v="' + v + '"]'); break;
+    case 'su-reco': setupDefaults(u); keepFocus('[data-act=su-reco]'); break;
     case 'su-mode': u.mode = v; keepFocus('[data-act=su-mode][data-v="' + v + '"]'); break;
     case 'su-start': {
       const tours = u.dur === 'tours' ? u.tours : setupToursFromDate(u);
       if (!tours) return;
       const players = u.slots.slice(0, u.n).map(s => ({ name: s.name, emoji: s.emoji, color: CONFIG.couleursJoueurs[s.color].code }));
-      S = newGame({ players, invest: u.invest, tours, mode: u.mode, peerReview: u.peer });
+      S = newGame({ players, invest: u.invest, tours, mode: u.mode, auditRate: u.audit, clerk: u.clerk, mailbox: u.mailbox, fee: u.fee, hints: u.hints });
       ui.setup = null; save(); ui.holder = null; ui.view = 'board'; ui.focus = true; render();
       toast('Partie créée : ' + plural(tours, 'tour') + '. Bonne partie !');
       break;
@@ -1301,6 +1725,7 @@ function boardHTML() {
     const corner = i % (n / 4) === 0;
     let cls = 'cell' + (corner ? ' corner' : '') + (sq.type === 'chance' ? ' chance' : (sq.type !== 'immeuble' && sq.type !== 'depart' ? ' special' : ''));
     if (!ui.animating && S.rolled && S.lastLanding === i) cls += ' landed';
+    if (ui.hl === i) cls += ' hl';
     const o = S.owner[i];
     if (o !== null) cls += ' owned';
     let inner = '', aria = sq.nom, style = 'grid-row:' + (r + 1) + ';grid-column:' + (c + 1);
@@ -1317,7 +1742,7 @@ function boardHTML() {
     if (here.length) { aria += '. Pions : ' + here.map(x => x.p.name).join(', '); inner += '<div class="pawns">' + here.map(x => '<span class="' + (ui.animPos && ui.animPos.k === x.k ? 'pawn-moving' : '') + '">' + avatar(x.p) + '</span>').join('') + '</div>'; }
     h += '<div class="' + cls + '" style="' + style + '" role="img" aria-label="' + esc(aria) + '">' + inner + '</div>';
   });
-  const d = S.lastRoll || ui.dice;
+  const d = S.lastRoll || ui.dice || [null, null];
   const cur = S.players[S.current];
   h += '<div class="center"><div class="logo">Quartiers <span>&amp;</span> Comptes</div><div class="date">📅 ' + esc(fmtDate(currentDay(S))) + '</div><div class="dice" aria-live="polite">' + dieHTML(d[0], 'd1') + dieHTML(d[1], 'd2') + '</div>' +
     (S.lastRoll && !ui.animating ? '<div class="result">' + avatar(cur, 'sm') + ' <strong>' + esc(cur.name) + '</strong> : ' + (d[0] + d[1]) + ' → ' + esc(CONFIG.plateau[cur.pos].nom) + '</div>' : '') + '</div>';
@@ -1325,47 +1750,95 @@ function boardHTML() {
 }
 function turnHead(pl, sub) { return '<div class="turn-head">' + avatar(pl, 'lg') + '<div><small>' + esc(sub) + '</small><h2>' + esc(pl.name) + '</h2></div></div>'; }
 function eventsHTML() { const r = S.recent || []; return r.length ? '<ul class="events">' + r.map(t => '<li>' + richText(t) + '</li>').join('') + '</ul>' : ''; }
+/* ----- Bandeau « Mon entreprise » : encaisse, emprunt et immeubles du joueur actif ----- */
+function trackCash() {
+  if (!S || S.phase !== 'play') return;
+  S.players.forEach((pl, p) => {
+    const v = validatedBal(S, p, 100), seen = ui.cashSeen[p];
+    if (seen != null && v !== seen && p === S.current) ui.cashDelta = { p, d: v - seen, until: Date.now() + 2600 };
+    ui.cashSeen[p] = v;
+  });
+}
+function myBizHTML(p) {
+  const pl = S.players[p];
+  const cash = validatedBal(S, p, 100), loan = -validatedBal(S, p, 250), bldg = validatedBal(S, p, 170);
+  const props = []; S.owner.forEach((o, k) => { if (o === p) props.push(k); });
+  const dl = ui.cashDelta && ui.cashDelta.p === p && Date.now() < ui.cashDelta.until ? ui.cashDelta.d : 0;
+  const chips = props.map(i => {
+    const sq = CONFIG.plateau[i], g = sq.groupe, gcol = CONFIG.groupes[g].couleur;
+    const inGroup = CONFIG.plateau.filter(x => x.type === 'immeuble' && x.groupe === g).length;
+    const have = CONFIG.plateau.filter((x, k) => x.type === 'immeuble' && x.groupe === g && S.owner[k] === p).length;
+    const full = have === inGroup;
+    return '<button class="bchip' + (full ? ' full' : '') + '" data-act="hl" data-v="' + i + '" style="border-left-color:' + gcol + '" aria-label="' + esc(sq.nom + ', groupe ' + have + ' sur ' + inGroup + ', loyer ' + fmt(rentFor(S, i)) + '. Montrer sur le plateau') + '"><strong>' + esc(sq.nom) + '</strong><small>Groupe ' + have + '/' + inGroup + (full ? ' · loyer ×' + CONFIG.regles.multiplicateurGroupe : '') + ' · loyer ' + fmt(rentFor(S, i)) + '</small></button>';
+  }).join('');
+  const f = pl.fees || { paid: 0, earned: 0 };
+  const fee = S.fee > 0 ? '<div class="feenote">🧾 Note de frais : ' + (f.paid || f.earned ? (f.paid ? '<span class="neg">−' + fmt(f.paid) + '</span>' : '') + (f.earned ? '<span class="pos">+' + fmt(f.earned) + '</span>' : '') + '<span class="muted">(réglée au passage du Départ)</span>' : '<span class="muted">aucuns frais</span>') + '</div>' : '';
+  return '<section class="mybiz" aria-label="Mon entreprise"><div class="mb-head">' + avatar(pl, 'sm') + esc(pl.company) + '</div>' +
+    '<div class="mb-cash"><span class="lbl">💵 Encaisse</span><span class="v">' + fmt(cash) + '</span>' + (dl ? '<span class="delta ' + (dl > 0 ? 'up' : 'down') + '" role="status">' + (dl > 0 ? '+' : '') + fmt(dl) + '</span>' : '') + '</div>' +
+    '<dl><dt>🏦 Emprunt bancaire</dt><dd>' + fmt(loan) + '</dd><dt>🏢 Immeubles (' + props.length + ')</dt><dd>' + fmt(bldg) + '</dd></dl>' +
+    (props.length ? '<div class="bchips">' + chips + '</div>' : '<p class="note">Aucun immeuble pour l’instant.</p>') + fee +
+    '<p class="note">Soldes selon tes écritures déjà validées.</p></section>';
+}
 function actionHTML() {
   const pl = S.players[S.current];
   if (ui.animating) return turnHead(pl, 'C’est le tour de') + '<p style="font-size:1.2rem">🎲 Les dés roulent…</p>';
+  const biz = S.closing ? '' : myBizHTML(S.current);
   if (S.queue.length) {
     const counts = new Map(); S.queue.forEach(q => counts.set(q.player, (counts.get(q.player) || 0) + 1));
-    return turnHead(pl, 'Ce qui vient d’arriver') + eventsHTML() +
+    const mail = S.queue.some(q => q.delivered && q.player === S.current) && !S.rolled;
+    return (S.closing ? turnHead(pl, '🏁 Avant la fin de partie') + '<p>Dernières écritures : courrier non inscrit et notes de frais.</p>' : turnHead(pl, mail ? '📬 Ton courrier' : 'Ce qui vient d’arriver') + biz + eventsHTML()) +
       '<h3>✍️ À inscrire au journal</h3><ul class="who">' + [...counts].map(([p, c]) => '<li>' + avatar(S.players[p], 'sm') + '<span style="flex:1">' + esc(S.players[p].company) + '</span><strong>' + plural(c, 'écriture') + '</strong></li>').join('') + '</ul>' +
-      '<button class="btn primary huge" data-act="entry" data-primary>Inscrire les écritures</button><p class="muted" style="margin-top:8px">' + (S.peerReview ? '🔍 Chaque écriture est vérifiée par le joueur suivant avant la correction. ' : '') + 'Les dés restent bloqués tant que toutes les écritures ne sont pas inscrites.</p>';
+      '<button class="btn primary huge" data-act="entry" data-primary>Inscrire les écritures</button><p class="muted" style="margin-top:8px">' + (S.auditRate > 0 ? '🎲 Audit surprise possible (' + esc(auditLabel(S.auditRate)) + ') : un autre joueur pourrait vérifier une écriture. ' : '') + 'Les dés restent bloqués tant que toutes les écritures ne sont pas inscrites.</p>';
   }
   if (S.pendingBuy !== null) {
     const sq = CONFIG.plateau[S.pendingBuy], c = cashPart(sq.prix), gcol = CONFIG.groupes[sq.groupe].couleur;
     const cashOk = bal(S, S.current, 100) >= sq.prix;
-    return turnHead(pl, 'Immeuble libre !') + eventsHTML() +
+    return turnHead(pl, 'Immeuble libre !') + biz + eventsHTML() +
       '<div class="prop-card"><div class="head" style="background:' + gcol + '">🏢 ' + esc(sq.nom) + '</div><div class="body"><dl><dt>Prix</dt><dd>' + fmt(sq.prix) + '</dd><dt>Loyer</dt><dd>' + fmt(rentOf(sq.prix)) + '</dd><dt>Groupe complet</dt><dd>' + fmt(rentOf(sq.prix) * CONFIG.regles.multiplicateurGroupe) + '</dd></dl></div></div>' +
       '<div class="stack">' + (cashOk ? '<button class="btn primary big choice" data-act="buy" data-v="cash" data-primary><span>💵 Acheter comptant</span><small>' + fmt(sq.prix) + ' payés comptant</small></button>' : '') +
       '<button class="btn primary big choice" data-act="buy" data-v="half"' + (cashOk ? '' : ' data-primary') + '><span>🏦 Acheter avec un emprunt</span><small>' + fmt(c) + ' comptant + ' + fmt(sq.prix - c) + ' empruntés à la banque</small></button>' +
       '<button class="btn big" data-act="buy" data-v="pass">Ne pas acheter</button></div>' + (cashOk ? '' : '<p class="muted" style="margin-top:8px">L’encaisse ne permet pas l’achat entièrement comptant.</p>');
   }
   if (S.rolled) {
-    const lastTurn = S.current === S.players.length - 1 && S.turn >= S.tours;
+    const lastTurn = S.closing || (S.current === S.players.length - 1 && S.turn >= S.tours);
     const nx = S.players[(S.current + 1) % S.players.length];
-    return turnHead(pl, 'Tour terminé') + eventsHTML() + '<div class="msg ok">✓ Toutes les écritures sont inscrites.</div>' +
+    const nxMail = !lastTurn ? mailCount(S, (S.current + 1) % S.players.length) : 0;
+    return turnHead(pl, 'Tour terminé') + biz + eventsHTML() + '<div class="msg ok">✓ Toutes les écritures sont inscrites.</div>' + (nxMail ? '<p class="muted">📬 ' + esc(nx.name) + ' a ' + plural(nxMail, 'écriture') + ' au courrier.</p>' : '') +
       '<button class="btn primary huge" data-act="next" data-primary>' + (lastTurn ? '🏁 Terminer : passer à la fin de partie' : 'Joueur suivant : ' + esc(nx.emoji || '') + ' ' + esc(nx.name) + ' →') + '</button>';
   }
-  return turnHead(pl, 'À toi de jouer') + '<p>' + esc(pl.company) + ' lance les dés.</p><button class="btn primary huge" data-act="roll" data-primary>🎲 Lancer les dés</button>';
+  return turnHead(pl, 'À toi de jouer') + biz + '<button class="btn primary huge" data-act="roll" data-primary>🎲 Lancer les dés</button>';
+}
+/* ----- Statistiques des dés (journal de tous les lancers) ----- */
+function diceStatsHTML() {
+  const L = S.diceLog || [];
+  if (!L.length) return '<p class="muted">Aucun lancer pour l’instant.</p>';
+  const c = Array(13).fill(0); L.forEach(x => { c[x[1] + x[2]]++; });
+  const th = k => (6 - Math.abs(7 - k)) / 36;
+  let max = th(7); for (let k = 2; k <= 12; k++) max = Math.max(max, c[k] / L.length);
+  const p1 = x => (Math.round(x * 1000) / 10).toFixed(1).replace('.', ',') + ' %';
+  let h = '<p class="muted">' + plural(L.length, 'lancer') + '. Barre bleue : fréquence observée ; trait orange : fréquence théorique. Chaque lancer est indépendant des précédents ; avec peu de lancers, les écarts sont normaux.</p><table class="dstats"><thead><tr><th scope="col">Somme</th><th scope="col">Nombre</th><th scope="col">Fréquence</th><th scope="col">Observée / théorique</th></tr></thead><tbody>';
+  for (let k = 2; k <= 12; k++) h += '<tr><th scope="row">' + k + '</th><td>' + c[k] + '</td><td class="barcell"><div class="bar2" aria-hidden="true"><i style="width:' + (c[k] / L.length / max * 100).toFixed(1) + '%"></i><b style="left:' + (th(k) / max * 100).toFixed(1) + '%"></b></div></td><td>' + p1(c[k] / L.length) + ' / ' + p1(th(k)) + '</td></tr>';
+  h += '</tbody></table><h4 style="margin:10px 0 4px">Derniers lancers</h4><ul class="log">' + L.slice(-10).reverse().map(x => '<li>Tour ' + x[4] + ' · ' + esc(S.players[x[0]].name) + ' : ' + x[1] + ' + ' + x[2] + ' = ' + (x[1] + x[2]) + ' → ' + esc(CONFIG.plateau[x[3]].nom) + '</li>').join('') + '</ul>';
+  return h;
 }
 function renderBoard(app) {
   const companies = S.players.map((p, i) => {
     const props = []; S.owner.forEach((o, k) => { if (o === i) props.push(CONFIG.plateau[k]); });
     return '<li class="company' + (i === S.current ? ' active' : '') + '">' + avatar(p) + '<div style="flex:1"><strong>' + esc(p.company) + '</strong>' + (i === S.current ? ' <span class="muted">· joue</span>' : '') +
-      '<div class="props" aria-label="' + plural(props.length, 'immeuble') + '">' + (props.length ? props.map(sq => '<i title="' + esc(sq.nom) + '" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></i>').join('') : '<span class="muted" style="font-size:.85rem">Aucun immeuble</span>') + '</div></div></li>';
+      '<div class="props" aria-label="' + plural(props.length, 'immeuble') + '">' + (props.length ? props.map(sq => '<i title="' + esc(sq.nom) + '" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></i>').join('') : '<span class="muted" style="font-size:.85rem">Aucun immeuble</span>') + '</div></div>' +
+      '<div style="text-align:right"><strong style="font-variant-numeric:tabular-nums">' + fmt(validatedBal(S, i, 100)) + '</strong><br><span class="muted" style="font-size:.8rem">encaisse</span>' + (mailCount(S, i) ? '<br><span class="pill" style="background:#fff4e0;color:#5a3600" title="Écritures au courrier">📬 ' + mailCount(S, i) + '</span>' : '') + '</div></li>';
   }).join('');
   app.innerHTML = '<div class="game"><div>' + boardHTML() + '</div><aside><div class="card" id="action">' + actionHTML() + '</div>' +
     '<div class="card"><h3>Entreprises</h3><ul style="list-style:none;padding:0;margin:0">' + companies + '</ul></div>' +
-    '<div class="card"><details><summary>📜 Historique de la partie</summary><ul class="log">' + S.log.slice(-30).reverse().map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details></div></aside></div>';
+    '<div class="card"><details><summary>📜 Historique de la partie</summary><ul class="log">' + S.log.slice(-30).reverse().map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' +
+    '<details' + (ui.diceOpen ? ' open' : '') + ' id="dice-details"><summary>🎲 Statistiques des dés</summary>' + diceStatsHTML() + '</details></div></aside></div>';
+  const dd = $('#dice-details'); if (dd) dd.addEventListener('toggle', () => { ui.diceOpen = dd.open; });
 }
 function doRoll() {
   if (ui.animating || !canRoll(S)) return;
-  const d1 = randInt(Math.random, 1, 6), d2 = randInt(Math.random, 1, 6);
+  const d1 = rollDie(), d2 = rollDie();
   const p = S.current, from = S.players[p].pos;
-  roll(S, d1, d2, Math.random);
+  roll(S, d1, d2, cryptoRandom);
   save();
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saved = S.lastRoll;
@@ -1391,7 +1864,7 @@ function doRoll() {
 function planPickHTML(name, clickable) {
   let h = '';
   Object.keys(CONFIG.blocs).forEach(b => {
-    const list = CONFIG.comptes.filter(c => bloc(c.no) === +b);
+    const list = CONFIG.comptes.filter(c => bloc(c.no) === +b && acctOn(c, S));
     if (!list.length) return;
     h += '<div class="plan-group g' + b + '"><h4><span class="bdot b' + b + '"></span>' + b + ' – ' + esc(CONFIG.blocs[b].charAt(0).toUpperCase() + CONFIG.blocs[b].slice(1)) + '</h4>' +
       list.map(c => clickable
@@ -1415,47 +1888,57 @@ function renderEntry(app) {
   }
   if (needsReview(S) && item.stage === 'verify') {
     const v = S.players[item.verifier];
-    if (ui.holder !== 'v' + item.id) { app.innerHTML = passScreen(v, '🔍 Vérification · passe l’appareil à', esc(v.name) + ' vérifie l’écriture de ' + esc(pl.company) + ' avant la correction.', 'iamv'); return; }
+    if (ui.holder !== 'v' + item.id) { app.innerHTML = passScreen(v, item.returns ? '🔍 Vérification · passe l’appareil à' : '🎲 Audit surprise ! · passe l’appareil à', esc(v.name) + (item.returns ? ' vérifie de nouveau l’écriture de ' : ' vérifie, par tirage au sort, l’écriture de ') + esc(pl.company) + ' avant la correction.', 'iamv'); return; }
     renderVerify(app, item, pl, v); return;
   }
   if (ui.holder !== item.player) {
     const back = item.note || item.feedback;
-    app.innerHTML = passScreen(pl, back ? '↩️ Retour à l’auteur · passe l’appareil à' : 'Passe l’appareil à', back ? 'Ton écriture te revient' + (item.note ? ' : ' + esc(S.players[item.note.by].name) + ' pense qu’il y a une erreur.' : ' : le jeu a trouvé une erreur.') : esc(pl.company) + ' a ' + (S.queue.filter(q => q.player === item.player).length > 1 ? 'des écritures' : 'une écriture') + ' à inscrire dans son journal général.', 'iam');
+    const nMine = S.queue.filter(q => q.player === item.player).length;
+    app.innerHTML = passScreen(pl, back ? '↩️ Retour à l’auteur · passe l’appareil à' : (item.delivered ? '📬 Courrier · passe l’appareil à' : 'Passe l’appareil à'), back ? 'Ton écriture te revient' + (item.note ? ' : ' + esc(S.players[item.note.by].name) + ' pense qu’il y a une erreur.' : ' : le jeu a trouvé une erreur.') : esc(pl.company) + ' a ' + (nMine > 1 ? plural(nMine, 'écriture') : 'une écriture') + (item.delivered ? ' reçue' + (nMine > 1 ? 's' : '') + ' au courrier' : '') + ' à inscrire dans son journal général.', 'iam');
     return;
   }
+  if (item.kind === 'check' && item.clerk && item.attempts === 0 && !item.draft && !item.note && ui.checkEdit !== item.id) { renderCheck(app, item, pl); return; }
   const guided = S.mode !== 'examen';
-  const peer = needsReview(S);
   ui.activeRow = 0; ui.activeField = 'acct';
   const dayOpts = '<option value="">Jour</option>' + Array.from({ length: 31 }, (_, k) => '<option value="' + (k + 1) + '">' + (k + 1) + '</option>').join('');
   const monthOpts = '<option value="">Mois</option>' + MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
   const chips = S.queue.map((q, k) => '<span class="qchip' + (k === 0 ? ' now' : '') + '">' + avatar(S.players[q.player], 'sm') + (k === 0 ? 'En cours' : esc(S.players[q.player].name)) + '</span>').join('');
-  const dots = guided ? '<span class="dots" id="dots" aria-label="Essai ' + (item.attempts + 1) + '">' + attemptDots(item.attempts) + '</span>' : '<span class="muted">📝 Mode examen</span>';
-  const vName = S.players[verifierOf(S, item.player)].name;
+  const dots = guided ? (S.hints === 'auto' ? '<span class="dots" id="dots" aria-label="Essai ' + (item.attempts + 1) + '">' + attemptDots(item.attempts) + '</span>' : '<span class="muted">Essai ' + (item.attempts + 1) + '</span>') : '<span class="muted">📝 Mode examen</span>';
+  const tag = item.kind === 'check' ? '<span class="tasktag check">🔎 Corriger l’écriture du commis</span>' : '<span class="tasktag">✍️ Rédiger</span>';
+  const resend = item.audit === true && !item.reviewed;
+  const vName = resend ? S.players[item.verifier].name : '';
   app.innerHTML = '<div class="entry-layout"><div>' +
     '<div class="queue-chips" aria-label="File des écritures"><span class="muted">File :</span>' + chips + '</div>' +
-    '<div class="card"><div class="row space" style="margin-bottom:10px"><div class="row">' + avatar(pl) + '<h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div>' + dots + '</div>' +
+    '<div class="card"><div class="row space" style="margin-bottom:10px"><div class="row">' + avatar(pl) + '<h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div><div class="row">' + tag + dots + '</div></div>' +
     '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
-    '<div id="keybox"></div><div id="feedback" aria-live="assertive"></div>' +
+    '<div id="keybox"></div><div id="feedback" aria-live="assertive"></div><div id="hintbox"></div>' +
     '<form id="jform" novalidate><div class="row" id="daterow" style="margin-bottom:12px"><span style="font-weight:700">Date :</span><label for="jday" class="sr-only">Jour</label><select id="jday">' + dayOpts + '</select><label for="jmonth" class="sr-only">Mois</label><select id="jmonth">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div>' +
     '<div class="tablewrap"><table class="journal"><thead><tr><th scope="col">No</th><th scope="col">Intitulé du compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col"><span class="sr-only">Retirer</span></th></tr></thead><tbody id="jrows"></tbody>' +
     '<tfoot><tr class="totals" id="totrow"><td colspan="2">Totaux <span id="balmark"></span></td><td class="num" id="totD">0 $</td><td class="num" id="totC">0 $</td><td></td></tr></tfoot></table></div>' +
     '<div class="row" style="margin:8px 0 14px"><button type="button" class="btn small" data-act="addline">+ Ajouter une ligne</button><button type="button" class="btn small narrow-only" data-act="showplan">📋 Plan comptable</button><span class="muted">Débits d’abord, puis crédits (en retrait).</span></div>' +
     '<label for="jexpl">Explication <span class="muted">(obligatoire)</span></label><textarea id="jexpl" maxlength="200" placeholder="Ex. : Achat d’un immeuble payé comptant."></textarea>' +
-    '<div class="row" style="margin-top:14px">' + (peer
-      ? '<button type="submit" class="btn primary big">🔍 Envoyer au vérificateur (' + esc(vName) + ')</button><span class="muted">' + esc(vName) + ' vérifiera ton écriture avant la correction.</span>'
-      : '<button type="submit" class="btn primary big">✓ Valider l’écriture</button>' + (guided ? '' : '<span class="muted">L’écriture est acceptée si elle est équilibrée.</span>')) + '</div></form></div></div>' +
+    '<div class="row" style="margin-top:14px">' + (resend
+      ? '<button type="submit" class="btn primary big">🔍 Renvoyer à ' + esc(vName) + '</button><span class="muted">' + esc(vName) + ' vérifiera de nouveau ton écriture avant la correction.</span>'
+      : '<button type="submit" class="btn primary big">✓ Valider l’écriture</button>' + (S.auditRate > 0 && item.audit === undefined ? '<span class="muted">🎲 Audit surprise possible (' + esc(auditLabel(S.auditRate)) + ').</span>' : '') + (guided ? '' : '<span class="muted">L’écriture est acceptée si elle est équilibrée.</span>')) + '</div></form></div></div>' +
     '<aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3><p class="muted" style="font-size:.92rem">Touche un compte pour l’inscrire sur la ligne choisie.</p>' + planPickHTML(pl.name, true) + '</aside></div>';
   addJRow(); addJRow();
   if (item.draft) prefillForm(item.draft);
+  else if (item.kind === 'check' && item.clerk) prefillForm(item.clerk);
   if (item.note) {
     const by = S.players[item.note.by];
-    feedback('🔍 <strong>' + esc(by.name) + '</strong> a retourné ton écriture. Doute : ' + esc((item.note.reasons || []).map(r => REVIEW_REASONS[r] || r).join(', ')) + (item.note.rows && item.note.rows.length ? ' (ligne' + (item.note.rows.length > 1 ? 's ' : ' ') + item.note.rows.map(i => i + 1).join(', ') + ')' : '') + '. Vérifie, corrige au besoin, puis renvoie-la.', 'warn');
+    feedback('🔍 <strong>' + esc(by.name) + '</strong> a retourné ton écriture. Doute : ' + esc((item.note.reasons || []).map(r => REVIEW_REASONS[r] || r).join(', ')) + (item.note.rows && item.note.rows.length ? ' (ligne' + (item.note.rows.length > 1 ? 's ' : ' ') + item.note.rows.map(i => i + 1).join(', ') + ')' : '') + '. Vérifie, corrige au besoin, puis renvoie-la.' +
+      (item.note.fine ? '<br>🧾 Frais comptables : ' + fmt(item.note.fine) + ' ajoutés à ta note (versés à ' + esc(by.name) + ', qui a repéré l’erreur).' : ''), 'warn');
     (item.note.rows || []).forEach(i => { const tr = $('#jrows').children[i]; if (tr) tr.classList.add('flag'); });
   } else if (item.feedback) {
-    feedback('✗ ' + (item.confirmedBy != null && item.attempts === 1 ? 'Écriture confirmée par ' + esc(S.players[item.confirmedBy].name) + ', mais le jeu a trouvé une erreur. ' : '') + esc(item.feedback.message), 'err');
+    feedback('✗ ' + (item.confirmedBy != null && item.attempts === 1 ? 'Écriture confirmée par ' + esc(S.players[item.confirmedBy].name) + ', mais le jeu a trouvé une erreur. ' : '') + esc(item.feedback.message) +
+      (item.feedback.fine ? '<br>🧾 Frais comptables : ' + fmt(item.feedback.fine) + ' ajoutés à ta note.' : ''), 'err');
     flagRows(item.feedback.detail);
+    if (item.feedback.showKey) showKey(item, pl);
+  } else if (item.kind === 'check') {
+    feedback('🔎 L’écriture du commis est recopiée ci-dessous. Corrige ce qui est faux, puis valide.', 'info');
   }
-  if (guided && item.attempts >= 3) showKey(item, pl);
+  if (guided && S.hints === 'auto' && item.attempts >= 3) showKey(item, pl);
+  applyHints(item, pl);
   $('#jform').addEventListener('submit', e => { e.preventDefault(); submitJForm(); });
   const rows = $('#jrows');
   rows.addEventListener('input', e => {
@@ -1493,7 +1976,8 @@ function renderVerify(app, item, pl, v) {
   const d = item.draft; const canReturn = (item.returns || 0) < REVIEW_MAX_RETOURS;
   let td = 0, tc = 0; d.lines.forEach(l => { td += l.dr; tc += l.cr; });
   app.innerHTML = '<div class="entry-layout"><div><div class="card">' +
-    '<div class="turn-head">' + avatar(v, 'lg') + '<div><small>🔍 Vérification de l’écriture de ' + esc(pl.company) + '</small><h2>' + esc(v.name) + ', es-tu d’accord ?</h2></div></div>' +
+    '<div class="turn-head">' + avatar(v, 'lg') + '<div><small>🎲 Audit surprise · écriture de ' + esc(pl.company) + '</small><h2>' + esc(v.name) + ', es-tu d’accord ?</h2></div></div>' +
+    (feeOn(S, item) ? '<div class="msg info">🧾 Erreur réelle repérée : tu touches ' + fmt(S.fee) + '. Fausse alerte : tu paies ' + fmt(CONFIG.options.fraisFausseAlerte) + '.</div>' : '') +
     '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
     (item.returns ? '<div class="msg info">Cette écriture a déjà été retournée ' + (item.returns > 1 ? item.returns + ' fois' : 'une fois') + ', puis renvoyée par ' + esc(pl.name) + '.</div>' : '') +
     '<h3>Écriture proposée par ' + avatar(pl, 'sm') + ' ' + esc(pl.name) + '</h3>' +
@@ -1515,8 +1999,9 @@ function doVerify(decision) {
     const reasons = [...document.querySelectorAll('[data-act=vreason][aria-pressed=true]')].map(b => b.dataset.v);
     if (!reasons.length) { $('#vmsg').innerHTML = '<div class="msg warn" role="alert">Choisis au moins un type d’erreur pour aider ' + esc(pl.name) + '.</div>'; return; }
     const rows = [...document.querySelectorAll('.vrow:checked')].map(c => +c.value);
-    reviewEntry(S, 'return', { reasons, rows }); save();
-    ui.holder = null; ui.focus = true; render(); toast('↩️ Écriture retournée à ' + pl.name + '.');
+    const r = reviewEntry(S, 'return', { reasons, rows }); save();
+    ui.holder = null; ui.focus = true; render();
+    toast(r.gain ? '🎯 Erreur réelle repérée : ' + v.name + ' touche ' + fmt(r.gain) + '. Écriture retournée à ' + pl.name + '.' : (r.alarm ? '↩️ Écriture retournée à ' + pl.name + '. Fausse alerte : ' + v.name + ' paie ' + fmt(r.alarm) + '.' : '↩️ Écriture retournée à ' + pl.name + '.'));
     return;
   }
   const res = reviewEntry(S, 'confirm'); save();
@@ -1622,26 +2107,67 @@ function submitJForm() {
   document.querySelectorAll('#jrows tr.flag').forEach(e => e.classList.remove('flag'));
   const { errs, bad, given } = readJForm();
   if (errs.length) { bad.forEach(e => e.classList.add('field-err')); feedback('⚠️ ' + errs.map(esc).join('<br>'), 'warn'); if (bad[0]) bad[0].focus(); return; }
-  if (needsReview(S)) {
-    submitForReview(S, given); save();
-    ui.holder = null; ui.focus = true; render(); toast('🔍 Écriture envoyée à ' + S.players[item.verifier].name + '.');
+  afterAuthorSubmit(item, given);
+}
+// Soumission par l'auteur (formulaire ou approbation du commis) : audit surprise ou correction du jeu
+function afterAuthorSubmit(item, given) {
+  const first = item.attempts === 0 && item.audit === undefined;
+  const res = authorSubmit(S, given);
+  if (res.status === 'audit') {
+    save(); ui.holder = null; ui.focus = true; render();
     return;
   }
-  item.note = null;
-  const res = submitEntry(S, given);
   if (res.status !== 'ok') { item.draft = given; item.feedback = res; }
   save();
+  ui.focus = true;
   if (res.status === 'ok') {
-    toast(S.mode === 'examen' ? '✓ Écriture inscrite.' : (res.attempts === 1 ? '🎉 Exact du premier coup !' : '✓ Écriture exacte.'));
-    ui.focus = true;
+    const noAudit = first && S.auditRate > 0 && S.auditRate < 1 ? ' · 🎲 pas d’audit cette fois' : '';
+    toast((S.mode === 'examen' ? '✓ Écriture inscrite.' : (res.attempts === 1 ? (item.kind === 'check' ? (item.clerk.err ? '🎯 Bien vu : erreur du commis corrigée !' : '🎉 Exact : l’écriture du commis était bonne !') : '🎉 Exact du premier coup !') : '✓ Écriture exacte.')) + noAudit);
+    ui.checkEdit = null;
     if (!S.queue.length) { ui.view = 'board'; ui.holder = null; }
-    render();
-  } else {
-    feedback('✗ ' + esc(res.message), 'err');
-    flagRows(res.detail);
-    if (res.showKey) showKey(item, pl);
-    const d = $('#dots'); if (d) { d.textContent = attemptDots(item.attempts); d.setAttribute('aria-label', 'Essai ' + (item.attempts + 1)); }
   }
+  render();
+}
+function clerkApprove() {
+  const item = S.queue[0]; if (!item || !item.clerk) return;
+  afterAuthorSubmit(item, { day: item.clerk.day, lines: item.clerk.lines.map(l => Object.assign({}, l)), expl: item.clerk.expl });
+}
+function renderCheck(app, item, pl) {
+  const c = item.clerk; let td = 0, tc = 0; c.lines.forEach(l => { td += l.dr; tc += l.cr; });
+  const chips = S.queue.map((q, k) => '<span class="qchip' + (k === 0 ? ' now' : '') + '">' + avatar(S.players[q.player], 'sm') + (k === 0 ? 'En cours' : esc(S.players[q.player].name)) + '</span>').join('');
+  app.innerHTML = '<div class="entry-layout"><div>' +
+    '<div class="queue-chips" aria-label="File des écritures"><span class="muted">File :</span>' + chips + '</div>' +
+    '<div class="card"><div class="row space" style="margin-bottom:10px"><div class="row">' + avatar(pl) + '<h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div><span class="tasktag check">🔎 Vérifier le commis</span></div>' +
+    '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
+    '<div class="clerk"><h3>🧑‍💼 Le commis a préparé cette écriture. Est-elle exacte ?</h3>' +
+    '<div class="tablewrap"><table class="jrn"><thead><tr><th scope="col">Date</th><th scope="col">Intitulé du compte</th><th scope="col">No</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th></tr></thead><tbody>' +
+    c.lines.map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(c.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '><span class="bdot b' + bloc(l.acct) + '"></span>' + esc(acctName(l.acct, pl.name) || '?') + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') +
+    '<tr class="expl"><td></td><td colspan="4">' + esc(c.expl) + '</td></tr></tbody><tfoot><tr class="totals"><td colspan="3">Totaux</td><td class="num">' + fmt(td) + '</td><td class="num">' + fmt(tc) + '</td></tr></tfoot></table></div>' +
+    '<p class="muted" style="margin:8px 0 0">Le commis se trompe parfois : compte, côté, montant ou date. Compare avec l’opération.</p></div>' +
+    '<div class="grid2"><div class="card flat" style="border-color:var(--ok)"><p><strong>Elle est exacte.</strong></p><button class="btn primary big block" data-act="capprove" data-primary>✓ Approuver l’écriture</button></div>' +
+    '<div class="card flat" style="border-color:var(--err)"><p><strong>J’y vois une erreur.</strong></p><button class="btn danger big block" data-act="cedit">✏️ Corriger l’écriture</button></div></div>' +
+    (S.auditRate > 0 ? '<p class="muted">🎲 Audit surprise possible (' + esc(auditLabel(S.auditRate)) + ').</p>' : '') +
+    (feeOn(S, item) ? '<p class="muted">🧾 Approuver une écriture fausse coûte ' + fmt(S.fee) + ' de frais comptables.</p>' : '') +
+    '</div></div><aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3>' + planPickHTML(pl.name, false) + '</aside></div>';
+}
+/* ----- Indices sur demande ----- */
+const HINT_LABELS = ['Explique-moi l’erreur', 'Montre-moi la ligne fautive', 'Montre-moi le corrigé'];
+function applyHints(item, pl) {
+  const box = $('#hintbox'); if (!box) return;
+  if (S.mode === 'examen' || S.hints !== 'demande' || !item.lastRes || item.lastRes.ok || item.note) { box.innerHTML = ''; return; }
+  const lvl = item.hintLevel || 0, cost = feeOn(S, item) ? CONFIG.options.fraisIndice : 0;
+  let h = '';
+  if (lvl >= 1) h += '<div class="msg info">💡 ' + esc(hintFor(item.lastRes, item, pl.name)) + '</div>';
+  if (lvl < 3) h += '<div class="hintbar"><button type="button" class="btn" data-act="hint">💡 Indice ' + (lvl + 1) + '/3 : ' + esc(HINT_LABELS[lvl]) + (cost ? ' (' + fmt(cost) + ')' : '') + '</button></div>';
+  box.innerHTML = h;
+  if (lvl >= 2) flagRows(item.lastRes);
+  if (lvl >= 3) showKey(item, pl);
+}
+function doHint() {
+  const item = S.queue[0], pl = S.players[item.player];
+  try { const r = buyHint(S); save(); if (r.cost) toast('💡 Indice ' + r.level + ' : ' + fmt(r.cost) + ' ajoutés à ta note.'); } catch (e) { toast(e.message, 'warn'); return; }
+  applyHints(item, pl);
+  const b = $('[data-act=hint]'); if (b) b.focus(); else { const k = $('#hintbox .msg'); if (k) { k.setAttribute('tabindex', '-1'); k.focus(); } }
 }
 
 /* ============================ PLAN, LIVRES ============================ */
@@ -1681,7 +2207,7 @@ function tbHTML(pl, editable, part) {
   const locked = part && S.mode === 'examen';
   const rows = part ? part.answers.rows : [];
   const n = Math.max(usedAccounts(pl).length, rows.length, 2);
-  const opts = v => '<option value="">—</option>' + CONFIG.comptes.map(c => '<option value="' + c.no + '"' + (v === c.no ? ' selected' : '') + '>' + c.no + ' ' + esc(acctName(c.no, pl.name)) + '</option>').join('');
+  const opts = v => '<option value="">—</option>' + CONFIG.comptes.filter(c => acctOn(c, S)).map(c => '<option value="' + c.no + '"' + (v === c.no ? ' selected' : '') + '>' + c.no + ' ' + esc(acctName(c.no, pl.name)) + '</option>').join('');
   const dis = (!editable || locked) ? ' disabled' : '';
   const exp = locked ? expectedTB(pl) : null;
   let h = '<div class="tablewrap"><table><caption class="sr-only">Balance de vérification</caption><thead><tr><th scope="col">Compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Vérification</th></tr></thead><tbody id="tbrows">';
@@ -1696,10 +2222,10 @@ function tbHTML(pl, editable, part) {
   return h;
 }
 function stateHTML(pl, key, editable, part) {
-  const f = stateForms(pl)[key];
+  const f = stateForms(pl, S)[key];
   const locked = part && S.mode === 'examen';
   const dis = (!editable || locked) ? ' disabled' : '';
-  const v = locked ? stateValues(pl) : null;
+  const v = locked ? stateValues(pl, S) : null;
   let h = '<h3>' + esc(f.titre) + ' — ' + esc(pl.company) + '</h3><p class="muted">' + (key === 'bs' ? 'Au ' : 'Pour la période terminée le ') + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table class="state-table"><tbody>';
   f.rows.forEach(r => {
     if (r.h) { h += '<tr><th colspan="3">' + esc(r.h) + '</th></tr>'; return; }
@@ -1783,7 +2309,7 @@ function gatherPart(key) {
     return bad ? null : { rows, totD, totC };
   }
   const a = {}; let bad = false;
-  stateForms(pl)[key].rows.forEach(r => { if (!r.k) return; const v = num('st-' + key + '-' + r.k); if (Number.isNaN(v)) bad = true; a[r.k] = v; });
+  stateForms(pl, S)[key].rows.forEach(r => { if (!r.k) return; const v = num('st-' + key + '-' + r.k); if (Number.isNaN(v)) bad = true; a[r.k] = v; });
   return bad ? null : a;
 }
 function doGrade(key) {
@@ -1808,10 +2334,12 @@ function renderResults(app) {
   let h = '<div class="grid2"><div class="card"><h2>🧮 Meilleure comptabilité</h2>' + podium(R.slice().sort((a, b) => b.compta - a.compta), r => r.compta + ' / 100') +
     '<p class="muted" style="margin-top:10px">50 % × écritures ' + (S.mode === 'examen' ? 'exactes' : 'réussies au 1er essai') + ' + 50 % × exactitude (1er essai) des soldes, de la balance et des états.</p></div>' +
     '<div class="card"><h2>🏢 Meilleure entreprise</h2>' + podium(R.slice().sort((a, b) => b.equity - a.equity), r => fmt(r.equity)) + '<p class="muted" style="margin-top:10px">Capitaux propres de la fin, selon le grand livre officiel tenu par le jeu.</p></div>' +
-    (S.peerReview ? '<div class="card"><h2>🔍 Meilleur vérificateur</h2>' + podium(R.slice().sort((a, b) => verifRate(b.verif) - verifRate(a.verif) || b.verif.caught - a.verif.caught), r => (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + ' verdicts justes') + '<p class="muted" style="margin-top:10px">Verdict juste : confirmer une écriture exacte ou retourner une écriture fausse.</p></div>' : '') + '</div>';
-  h += '<div class="card"><h2>👩‍🏫 Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + plural(S.tours, 'tour') + ' · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + (S.peerReview ? '<th>Vérification : justes / total</th><th class="num">Erreurs détectées</th><th class="num">Erreurs manquées</th><th class="num">Faux signalements</th>' : '') + '</tr></thead><tbody>' +
+    (S.auditRate > 0 ? '<div class="card"><h2>🔍 Meilleur vérificateur</h2>' + podium(R.slice().sort((a, b) => verifRate(b.verif) - verifRate(a.verif) || b.verif.caught - a.verif.caught), r => (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + ' verdicts justes') + '<p class="muted" style="margin-top:10px">Verdict juste : confirmer une écriture exacte ou retourner une écriture fausse.</p></div>' : '') + '</div>';
+  h += '<div class="card"><h2>👩‍🏫 Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + plural(S.tours, 'tour') + ' · fin le ' + esc(fmtDate(currentDay(S))) + ' · ' + esc(optionsSummary(S)) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + (S.auditRate > 0 ? '<th>Vérification : justes / total</th><th class="num">Erreurs détectées</th><th class="num">Erreurs manquées</th><th class="num">Faux signalements</th>' : '') +
+    (S.clerk ? '<th>Commis : erreurs repérées du 1er coup</th>' : '') + (S.fee > 0 ? '<th class="num">Frais payés</th><th class="num">Honoraires de vérification</th>' : '') + (S.hints === 'demande' ? '<th class="num">Indices</th>' : '') + '</tr></thead><tbody>' +
     R.map(r => '<tr><td>' + esc((S.players[r.i].emoji || '') + ' ' + r.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.t1 + '</td><td class="num">' + r.t2 + '</td><td class="num">' + r.t3 + '</td>' + (S.mode === 'examen' ? '<td class="num">' + r.wrong + '</td>' : '') + '<td>' + (r.missedTop.length ? esc(r.missedTop.join(' ; ')) : '—') + '</td>' +
-      END_PARTS.map(k => { const e = r.end[k]; return '<td style="white-space:nowrap">' + (e ? (e.ok ? '✓ ' : '✗ ') + pct(e.firstScore) : '—') + '</td>'; }).join('') + (S.peerReview ? '<td>' + (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + '</td><td class="num">' + r.verif.caught + '</td><td class="num">' + r.verif.missed + '</td><td class="num">' + r.verif.falseAlarm + '</td>' : '') + '</tr>').join('') + '</tbody></table></div><p class="muted" style="margin-top:6px">États : ✓ réussi, ✗ non réussi ; le pourcentage est l’exactitude au 1er essai.</p>' +
+      END_PARTS.map(k => { const e = r.end[k]; return '<td style="white-space:nowrap">' + (e ? (e.ok ? '✓ ' : '✗ ') + pct(e.firstScore) : '—') + '</td>'; }).join('') + (S.auditRate > 0 ? '<td>' + (r.verif.confirmOk + r.verif.caught) + ' / ' + verifTotal(r.verif) + '</td><td class="num">' + r.verif.caught + '</td><td class="num">' + r.verif.missed + '</td><td class="num">' + r.verif.falseAlarm + '</td>' : '') +
+      (S.clerk ? '<td>' + r.clerkCaught + ' / ' + r.clerkErrs + ' <span class="muted">(' + plural(r.checks, 'vérification') + ')</span></td>' : '') + (S.fee > 0 ? '<td class="num">' + fmt(r.fees.paid) + '</td><td class="num">' + fmt(r.fees.earned) + '</td>' : '') + (S.hints === 'demande' ? '<td class="num">' + r.hints + '</td>' : '') + '</tr>').join('') + '</tbody></table></div><p class="muted" style="margin-top:6px">États : ✓ réussi, ✗ non réussi ; le pourcentage est l’exactitude au 1er essai.</p>' +
     '<div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="csv">⬇️ Exporter CSV</button><button class="btn" data-act="export">💾 Exporter la partie</button><button class="btn danger" data-act="new">Nouvelle partie</button></div></div>';
   if (S.mode === 'examen') {
     h += '<div class="card"><h2>Corrigé des écritures erronées (mode examen)</h2>';
@@ -1829,8 +2357,8 @@ function renderResults(app) {
 function csvExport() {
   const R = computeResults(S);
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin', 'Vérif. confirmations exactes', 'Vérif. erreurs détectées', 'Vérif. erreurs manquées', 'Vérif. faux signalements']);
-  const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity, r.verif.confirmOk, r.verif.caught, r.verif.missed, r.verif.falseAlarm]));
+  const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin', 'Vérif. confirmations exactes', 'Vérif. erreurs détectées', 'Vérif. erreurs manquées', 'Vérif. faux signalements', 'Écritures du commis vérifiées', 'Erreurs du commis glissées', 'Erreurs du commis repérées au 1er essai', 'Frais comptables payés', 'Honoraires de vérification gagnés', 'Indices utilisés']);
+  const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity, r.verif.confirmOk, r.verif.caught, r.verif.missed, r.verif.falseAlarm, r.checks, r.clerkErrs, r.clerkCaught, r.fees.paid, r.fees.earned, r.hints]));
   download('quartiers-comptes-resultats.csv', '\uFEFF' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 function download(name, text, type) {
@@ -1846,7 +2374,7 @@ $('#import-file').addEventListener('change', e => {
   r.onload = () => {
     let d; try { d = JSON.parse(r.result); } catch (err) { modal('Importation impossible', '<p>Ce fichier n’est pas un fichier JSON valide.</p>'); return; }
     if (!validGame(d)) { modal('Importation impossible', '<p>Ce fichier ne contient pas une partie de ' + esc(CONFIG.titre) + '.</p>'); return; }
-    const doIt = () => { S = d; save(); ui.holder = null; ui.view = 'board'; ui.bookPlayer = 0; ui.endStep = 0; ui.focus = true; render(); toast('📂 Partie importée.'); };
+    const doIt = () => { S = normalizeGame(d); save(); ui.holder = null; ui.view = 'board'; ui.bookPlayer = 0; ui.endStep = 0; ui.focus = true; render(); toast('📂 Partie importée.'); };
     if (S) confirmBox('Importer une partie', 'La partie en cours sera remplacée par la partie importée. Continuer ?', 'Importer', doIt); else doIt();
   };
   r.readAsText(file);
@@ -1871,14 +2399,18 @@ function openMenu() {
     if (k === 'export') exportGame();
     else if (k === 'import') importGame();
     else if (k === 'new') confirmBox('Nouvelle partie', 'La partie en cours sera effacée de cet appareil (exporte-la d’abord si tu veux la garder). Commencer une nouvelle partie ?', 'Effacer et recommencer', resetGame, true);
-    else if (k === 'end') confirmBox('Terminer la partie', 'Terminer la partie maintenant ? Chaque joueur passera ensuite à ses soldes, sa balance de vérification et ses états financiers.', 'Terminer', () => { endGame(S); save(); ui.view = 'board'; ui.holder = null; ui.endStep = 0; ui.focus = true; render(); });
+    else if (k === 'end') confirmBox('Terminer la partie', 'Terminer la partie maintenant ? Chaque joueur passera ensuite à ses soldes, sa balance de vérification et ses états financiers.', 'Terminer', () => { beginClosing(S); save(); ui.view = 'board'; ui.holder = null; ui.endStep = 0; ui.focus = true; render(); });
     else if (k === 'rules') showRules();
     else if (k === 'test') runAutotestUI();
   });
 }
 function showRules() {
   const r = CONFIG.regles;
-  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>➜ Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>🏢 Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou ne pas acheter.</li><li>🏠 Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>⚡ Électricité : facture à payer plus tard. 📣 Publicité et 🔧 réparations urgentes : payées comptant. 🛡️ Assurance : payée d’avance pour 6 mois. ❓ Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li>' + (S && S.peerReview ? '<li>🔍 Vérification par un pair : avant la correction, le joueur suivant vérifie l’écriture. Il la confirme (le jeu corrige aussitôt) ou la retourne à l’auteur en indiquant son doute. Après ' + REVIEW_MAX_RETOURS + ' retours, la correction du jeu tranche.</li>' : '') + '<li>✍️ Après chaque opération, chaque joueur concerné inscrit son écriture. Les dés restent bloqués tant qu’une écriture est en attente.</li><li>📅 La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>🏁 En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
+  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>➜ Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>🏢 Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou ne pas acheter.</li><li>🏠 Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>⚡ Électricité : facture à payer plus tard. 📣 Publicité et 🔧 réparations urgentes : payées comptant. 🛡️ Assurance : payée d’avance pour 6 mois. ❓ Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li>' + (S && S.auditRate > 0 ? '<li>🎲 Audit surprise (' + esc(auditLabel(S.auditRate)) + ') : après l’envoi d’une écriture, un tirage au hasard décide si un autre joueur, lui aussi tiré au hasard, la vérifie avant la correction. Il la confirme (le jeu corrige aussitôt) ou la retourne à l’auteur en indiquant son doute. Après ' + REVIEW_MAX_RETOURS + ' retours, la correction du jeu tranche.</li>' : '') +
+    (S && S.clerk ? '<li>🧑‍💼 Commis comptable : il prépare l’écriture de départ et les opérations que tu as déjà réussies du premier coup. Il se trompe parfois : approuve son écriture ou corrige-la. Une erreur de ta part te ramène à la rédaction de ce type d’opération.</li>' : '') +
+    (S && S.mailbox ? '<li>📬 Courrier : une écriture causée par le tour d’un autre joueur (loyer reçu, par exemple) t’attend au début de ton tour. Le courrier restant est inscrit avant la fin de la partie.</li>' : '') +
+    (S && S.fee > 0 ? '<li>🧾 Frais comptables : écriture erronée = ' + fmt(S.fee) + ' de frais pour l’auteur (une fois par écriture ; l’écriture de départ est exemptée). Erreur repérée à l’audit : le vérificateur touche ces frais. Fausse alerte : ' + fmt(CONFIG.options.fraisFausseAlerte) + '. La note de frais est réglée au passage du Départ par une écriture composée (650 Frais de comptabilité, 420 Honoraires de vérification, 100 Encaisse).</li>' : '') +
+    (S && S.mode !== 'examen' ? '<li>💡 Indices : ' + hintsLabel(S.hints) + (S.hints === 'demande' ? ' (3 niveaux' + (S.fee > 0 ? ', ' + fmt(CONFIG.options.fraisIndice) + ' chacun' : '') + ')' : '') + '.</li>' : '') + '<li>✍️ Après chaque opération, chaque joueur concerné inscrit son écriture. Les dés restent bloqués tant qu’une écriture est en attente.</li><li>📅 La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>🏁 En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
 }
 function runAutotestUI() {
   const m = modal('Autotest', '<p>Exécution en cours… (500 parties simulées)</p>', [{ label: 'Fermer' }]);
@@ -1909,7 +2441,15 @@ document.addEventListener('click', e => {
     case 'rrdone': ui.reviewResult = null; ui.holder = null; ui.focus = true; render(); break;
     case 'iamend': ui.holder = 'end' + S.endIndex; ui.endStep = 0; ui.focus = true; render(); break;
     case 'buy': try { decide(S, v); save(); ui.focus = true; render(); } catch (err) { toast(err.message, 'warn'); } break;
-    case 'next': nextPlayer(S); save(); ui.focus = true; render(); break;
+    case 'next': nextPlayer(S); ui.dice = null; save(); ui.focus = true; render(); break;
+    case 'hl': {
+      ui.hl = +v; render(); { const t = document.querySelector('[data-act=hl][data-v="' + v + '"]'); if (t) t.focus(); }
+      clearTimeout(ui.hlTimer); ui.hlTimer = setTimeout(() => { ui.hl = null; const c = document.querySelector('.cell.hl'); if (c) c.classList.remove('hl'); }, 3200);
+      break;
+    }
+    case 'hint': doHint(); break;
+    case 'capprove': clerkApprove(); break;
+    case 'cedit': ui.checkEdit = S.queue[0].id; ui.focus = true; render(); break;
     case 'addline': { const tr = addJRow(); tr.querySelector('.acct').focus(); break; }
     case 'pick': {
       const row = ui.pickModal ? ui.pickRow : null;
