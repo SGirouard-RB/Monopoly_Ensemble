@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quartiers &amp; Comptes</title>
+<style>
+:root{
+  --bg:#f4f5f7; --surface:#fff; --text:#1a1d23; --muted:#4a5160; --line:#c9ced8;
+  --primary:#1d4ed8; --primary-dark:#163ea8; --ok:#166534; --ok-bg:#e8f5ec;
+  --err:#b91c1c; --err-bg:#fdecec; --warn:#8a5300; --warn-bg:#fff4e0; --focus:#f59e0b;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 12px;z-index:100}
+.skip:focus{left:8px}
+.btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--primary);background:#fff;color:var(--primary);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:#eef2ff}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.danger{border-color:var(--err);color:var(--err)}
+.btn.danger:hover{background:var(--err-bg)}
+.btn.big{font-size:1.15rem;padding:12px 24px;min-height:56px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.small{min-height:44px;padding:4px 10px;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+h1,h2,h3{line-height:1.2;margin:0 0 12px}
+h2{font-size:1.35rem}
+h3{font-size:1.1rem}
+label{font-weight:600}
+input[type=text],input[type=number],select,textarea{min-height:44px;border:2px solid #8a93a3;border-radius:8px;padding:6px 10px;background:#fff}
+textarea{width:100%;min-height:64px}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+.muted{color:var(--muted)}
+.msg{padding:10px 14px;border-radius:8px;margin:10px 0;border-left:6px solid}
+.msg.ok{background:var(--ok-bg);border-color:var(--ok);color:#0f3d21}
+.msg.err{background:var(--err-bg);border-color:var(--err);color:#7a1010}
+.msg.warn{background:var(--warn-bg);border-color:var(--warn);color:#5a3600}
+.msg.info{background:#eaf0ff;border-color:var(--primary);color:#13306f}
+/* Barre du haut */
+#topbar{background:#14213d;color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+#topbar h1{font-size:1.2rem;margin:0}
+#topbar .status{font-size:.95rem;color:#e6ebf5}
+#topbar nav{display:flex;flex-wrap:wrap;gap:6px}
+#topbar .btn{background:transparent;color:#fff;border-color:#9fb3e0}
+#topbar .btn:hover{background:#22345c}
+#topbar .btn[aria-current=page]{background:#fff;color:#14213d}
+main{padding:14px;max-width:1400px;margin:0 auto}
+/* Plateau */
+.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media (max-width:1050px){.game{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:3px;width:min(100%,82vh);min-width:300px;aspect-ratio:1/1;margin:0 auto;background:#14213d;padding:3px;border-radius:12px}
+.cell{background:#fff;position:relative;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;font-size:clamp(10px,1.6vw,13px);line-height:1.15;padding:0 3px 2px;border:3px solid transparent}
+.cell .band{height:14%;min-height:6px;margin:0 -3px 2px}
+.cell .cname{font-weight:700}
+.cell .cprice{color:#333}
+.cell.corner{background:#fdf7e3}
+.cell.special{background:#eef3fb}
+.cell.chance{background:#f3ecfb}
+.cell .owner{position:absolute;right:2px;top:16%;font-size:.85em;font-weight:700;color:#fff;border-radius:4px;padding:0 3px}
+.cell .pawns{margin-top:auto;display:flex;flex-wrap:wrap;gap:2px}
+.pawn{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.9em;border-radius:50%;color:#fff;font-weight:800;font-size:.85em;border:2px solid #fff;box-shadow:0 0 0 1px #000}
+.pawn.moving{transform:scale(1.25);transition:transform .1s}
+.center{grid-row:2/var(--n);grid-column:2/var(--n);background:#fbfcfe;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;gap:10px}
+.center .logo{font-size:clamp(18px,3vw,34px);font-weight:800;color:#14213d;letter-spacing:.5px}
+.center .date{font-size:clamp(13px,1.6vw,18px);font-weight:600}
+.dice{display:flex;gap:14px}
+.die{width:clamp(44px,6vw,64px);height:clamp(44px,6vw,64px);background:#fff;border:3px solid #222;border-radius:12px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px}
+.pip{width:70%;height:70%;border-radius:50%;align-self:center;justify-self:center}
+.pip.on{background:#111}
+.rolling{animation:shake .5s infinite}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-14deg) translateY(-4px)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg) translateY(2px)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.rolling{animation:none}.pawn.moving{transition:none}}
+.players-list{list-style:none;margin:0;padding:0}
+.players-list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e3e6ec}
+.players-list li.active{font-weight:700}
+.swatch{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;flex:none}
+.log{list-style:none;padding:0;margin:0;font-size:.92rem;max-height:240px;overflow:auto}
+.log li{padding:4px 0;border-bottom:1px dashed #dde1e8}
+/* Écran de passage */
+.pass{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;border-radius:16px;padding:30px;gap:18px}
+.pass h2{font-size:clamp(26px,4vw,44px)}
+.pass p{font-size:1.15rem;max-width:640px}
+.pass .btn{background:#fff;color:#111;border-color:#fff;font-size:1.25rem;min-height:60px;padding:12px 30px}
+/* Journal */
+.statement{background:#fffbea;border:2px solid #e3c55b;border-radius:10px;padding:14px;font-size:1.1rem;margin-bottom:12px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:#eef1f6}
+td.num,th.num{text-align:right;white-space:nowrap}
+table.journal input.acct{width:5.2em;text-align:center}
+table.journal input.amt{width:8em;text-align:right}
+table.journal .aname{display:inline-block;min-width:12em}
+table.journal tr.credit .aname{padding-left:2.5em}
+table.journal tr.credit td.nm{padding-left:1.5em}
+.aname.unknown{color:var(--err);font-weight:600}
+.totals td{font-weight:700;background:#f6f7fa}
+.totals .bad{color:var(--err)}
+.key{border:2px dashed var(--ok);background:var(--ok-bg);border-radius:10px;padding:10px;margin:10px 0}
+.jrn td.indent{padding-left:2.6em}
+.jrn .expl td{font-style:italic;color:var(--muted);border-top:none}
+/* Comptes en T */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.taccount{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.taccount h4{text-align:center;margin:0 0 6px;border-bottom:3px solid #222;padding-bottom:4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr}
+.tcols>div{padding:2px 6px;font-size:.92rem}
+.tcols>div:first-child{border-right:3px solid #222}
+.tline{display:flex;justify-content:space-between;gap:6px}
+.ttot{border-top:1px solid #555;margin-top:4px;padding-top:2px;font-weight:700}
+.solde{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.solde input{width:8em;text-align:right}
+.mark{font-weight:700;margin-left:4px}
+.mark.ok{color:var(--ok)} .mark.err{color:var(--err)}
+.field-ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
+.field-err{border-color:var(--err)!important;background:var(--err-bg)!important}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs .btn[aria-selected=true]{background:var(--primary);color:#fff}
+.state-table input{width:9em;text-align:right}
+.state-table td.lbl{width:60%}
+.state-table tr.total td{font-weight:700;border-top:2px solid #333}
+/* Modale */
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--ok);color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 14px}
+legend{font-weight:700;padding:0 6px}
+.player-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.player-row input[type=text]{flex:1 1 180px}
+.radio{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
+.radio input{width:22px;height:22px}
+.progress{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.progress span{padding:4px 10px;border-radius:999px;background:#e6e9f0;font-size:.9rem}
+.progress span.done{background:var(--ok-bg);color:var(--ok);font-weight:700}
+@media print{
+  #topbar,.noprint,.btn{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .card{border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Aller au contenu</a>
+<header id="topbar"></header>
+<main id="app" tabindex="-1"></main>
+<div id="modal-root"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<input type="file" id="import-file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true">
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURATION DU JEU — L'ENSEIGNANT PEUT MODIFIER CETTE SECTION
+   ---------------------------------------------------------------------
+   - Montants : entiers, multiples de 50 $.
+   - Les textes {montant}, {comptant}, {emprunt}, {credit}, {immeuble},
+     {joueur} et {prix} sont remplacés automatiquement par le moteur.
+   - Lignes d'écriture : ['D' ou 'C', numéro du compte, montant utilisé].
+   ===================================================================== */
+const CONFIG = {
+  titre: 'Quartiers & Comptes',
+  annee: '20X3',               // année fictive affichée dans les dates
+  regles: {
+    investissementDefaut: 10000, // investissement de départ proposé
+    toursDefaut: 8,              // nombre de tours proposé
+    toursMax: 100,
+    honorairesDepart: 1000,      // honoraires encaissés en passant le Départ
+    tauxLoyer: 0.20,             // loyer = 20 % du prix, arrondi à 50 $
+    multiplicateurGroupe: 2,     // loyer doublé si le groupe est complet
+    joursParTour: 2,             // chaque tour complet avance de 2 jours
+    trancheEmprunt: 1000         // prêt automatique arrondi à la tranche de 1 000 $ supérieure
+  },
+
+  // Couleurs offertes aux joueurs (contraste suffisant avec du texte blanc)
+  couleursJoueurs: [
+    { nom: 'Bleu', code: '#1f4fbf' }, { nom: 'Rouge', code: '#b3261e' },
+    { nom: 'Vert', code: '#1b6e36' }, { nom: 'Violet', code: '#6b3fa0' },
+    { nom: 'Orange brûlé', code: '#a14a00' }, { nom: 'Sarcelle', code: '#00687a' },
+    { nom: 'Anthracite', code: '#3d4451' }, { nom: 'Framboise', code: '#a3175f' }
+  ],
+
+  // Plan comptable. {nom} = nom du joueur. role : sert aux états financiers.
+  comptes: [
+    { no: 100, nom: 'Encaisse' },
+    { no: 110, nom: 'Clients' },
+    { no: 120, nom: 'Fournitures de bureau' },
+    { no: 130, nom: 'Assurance payée d’avance' },
+    { no: 170, nom: 'Immeubles' },
+    { no: 200, nom: 'Fournisseurs' },
+    { no: 220, nom: 'Produits reçus d’avance' },
+    { no: 250, nom: 'Emprunt bancaire' },
+    { no: 300, nom: '{nom} – Capital', role: 'capital' },
+    { no: 310, nom: '{nom} – Prélèvements', role: 'prelevements' },
+    { no: 400, nom: 'Honoraires de gestion' },
+    { no: 410, nom: 'Produits de location' },
+    { no: 600, nom: 'Loyer' },
+    { no: 610, nom: 'Électricité' },
+    { no: 620, nom: 'Publicité' },
+    { no: 630, nom: 'Réparations' },
+    { no: 640, nom: 'Salaires' }
+  ],
+  blocs: { 1: 'actifs', 2: 'passifs', 3: 'capitaux propres', 4: 'produits', 6: 'charges' },
+
+  // 8 groupes de 2 immeubles (la couleur ne sert qu'au bandeau)
+  groupes: [
+    { nom: 'Brun', couleur: '#7a4a1f' }, { nom: 'Ciel', couleur: '#5aa9e6' },
+    { nom: 'Rose', couleur: '#c2185b' }, { nom: 'Orange', couleur: '#ef6c00' },
+    { nom: 'Rouge', couleur: '#d32f2f' }, { nom: 'Jaune', couleur: '#f2b705' },
+    { nom: 'Vert', couleur: '#2e7d32' }, { nom: 'Marine', couleur: '#1a237e' }
+  ],
+
+  // Plateau : 24 cases parcourues dans le sens horaire (le nombre doit être un multiple de 4).
+  // types : depart, immeuble, chance, electricite, publicite, assurance, reparations, neutre
+  plateau: [
+    { type: 'depart', nom: 'Départ' },
+    { type: 'immeuble', nom: 'Rue des Érables', groupe: 0, prix: 1500 },
+    { type: 'immeuble', nom: 'Rue des Pins', groupe: 0, prix: 1600 },
+    { type: 'chance', nom: 'Chance' },
+    { type: 'immeuble', nom: 'Quartier du Moulin', groupe: 1, prix: 2000 },
+    { type: 'immeuble', nom: 'Côte des Saules', groupe: 1, prix: 2200 },
+    { type: 'electricite', nom: 'Électricité' },
+    { type: 'immeuble', nom: 'Place du Marché', groupe: 2, prix: 2600 },
+    { type: 'immeuble', nom: 'Rue de la Gare', groupe: 2, prix: 2800 },
+    { type: 'publicite', nom: 'Publicité' },
+    { type: 'immeuble', nom: 'Parc des Bouleaux', groupe: 3, prix: 3200 },
+    { type: 'immeuble', nom: 'Rue Belvédère', groupe: 3, prix: 3400 },
+    { type: 'chance', nom: 'Chance' },
+    { type: 'immeuble', nom: 'Boulevard du Lac', groupe: 4, prix: 3800 },
+    { type: 'immeuble', nom: 'Rue des Cèdres', groupe: 4, prix: 4000 },
+    { type: 'assurance', nom: 'Assurance' },
+    { type: 'immeuble', nom: 'Vieux-Quai', groupe: 5, prix: 4400 },
+    { type: 'immeuble', nom: 'Rue du Fleuve', groupe: 5, prix: 4600 },
+    { type: 'reparations', nom: 'Réparations urgentes' },
+    { type: 'immeuble', nom: 'Domaine des Ormes', groupe: 6, prix: 5000 },
+    { type: 'immeuble', nom: 'Promenade du Port', groupe: 6, prix: 5200 },
+    { type: 'chance', nom: 'Chance' },
+    { type: 'immeuble', nom: 'Colline des Chênes', groupe: 7, prix: 5400 },
+    { type: 'immeuble', nom: 'Avenue du Belvédère', groupe: 7, prix: 5600 }
+  ],
+
+  // Cases spéciales : opération générée et montants (min et max, par tranches de 50 $)
+  speciales: {
+    electricite: { op: 7, min: 150, max: 400, comptant: false },
+    publicite:   { op: 8, min: 200, max: 600, comptant: true },
+    assurance:   { op: 9, mensuelMin: 100, mensuelMax: 200, mois: 6, comptant: true },
+    reparations: { op: 10, min: 200, max: 800, comptant: true }
+  },
+
+  // Modèles d'opérations : énoncé vu par le joueur et écriture attendue.
+  // « autre » = écriture du second joueur pour les opérations à deux joueurs.
+  operations: {
+    0:  { nom: 'Investissement initial', enonce: 'Vous investissez {montant} comptant pour démarrer votre entreprise.', lignes: [['D', 100, 'montant'], ['C', 300, 'montant']] },
+    1:  { nom: 'Investissement additionnel', enonce: 'Vous investissez {montant} de plus, comptant, dans votre entreprise.', lignes: [['D', 100, 'montant'], ['C', 300, 'montant']] },
+    2:  { nom: 'Honoraires du Départ', enonce: 'Votre entreprise passe le Départ et encaisse ses honoraires de gestion du mois : {montant}.', lignes: [['D', 100, 'montant'], ['C', 400, 'montant']] },
+    3:  { nom: 'Achat d’un immeuble comptant', enonce: 'Vous achetez l’immeuble « {immeuble} » au prix de {montant} et payez comptant.', lignes: [['D', 170, 'montant'], ['C', 100, 'montant']] },
+    4:  { nom: 'Achat d’un immeuble moitié emprunté', enonce: 'Vous achetez l’immeuble « {immeuble} » au prix de {montant} : vous payez {comptant} comptant et la banque vous prête {emprunt}.', lignes: [['D', 170, 'montant'], ['C', 100, 'comptant'], ['C', 250, 'emprunt']] },
+    5:  { nom: 'Loyer payé', enonce: 'Vous payez comptant un loyer de {montant} à {joueur} pour son immeuble « {immeuble} ».', lignes: [['D', 600, 'montant'], ['C', 100, 'montant']] },
+    6:  { nom: 'Loyer reçu', enonce: '{joueur} vous paie comptant un loyer de {montant} pour votre immeuble « {immeuble} ».', lignes: [['D', 100, 'montant'], ['C', 410, 'montant']] },
+    7:  { nom: 'Facture d’électricité à payer', enonce: 'Vous recevez une facture d’électricité de {montant}, payable le mois prochain.', lignes: [['D', 610, 'montant'], ['C', 200, 'montant']] },
+    8:  { nom: 'Publicité payée comptant', enonce: 'Vous payez comptant une annonce publicitaire de {montant}.', lignes: [['D', 620, 'montant'], ['C', 100, 'montant']] },
+    9:  { nom: 'Assurance payée d’avance', enonce: 'Vous payez comptant {montant} pour une police d’assurance de 6 mois.', lignes: [['D', 130, 'montant'], ['C', 100, 'montant']] },
+    10: { nom: 'Réparations urgentes comptant', enonce: 'Vous payez comptant {montant} pour des réparations urgentes.', lignes: [['D', 630, 'montant'], ['C', 100, 'montant']] },
+    11: { nom: 'Avance d’un client', enonce: 'Un client vous verse {montant} comptant pour des services de gestion qui seront rendus plus tard.', lignes: [['D', 100, 'montant'], ['C', 220, 'montant']] },
+    12: { nom: 'Honoraires facturés à crédit', enonce: 'Vous facturez {montant} d’honoraires de gestion à un client, payables dans 30 jours.', lignes: [['D', 110, 'montant'], ['C', 400, 'montant']] },
+    13: { nom: 'Encaissement d’un client', enonce: 'Un client vous paie {montant} sur son compte.', lignes: [['D', 100, 'montant'], ['C', 110, 'montant']] },
+    14: { nom: 'Paiement à un fournisseur', enonce: 'Vous payez {montant} à un fournisseur sur votre compte.', lignes: [['D', 200, 'montant'], ['C', 100, 'montant']] },
+    15: { nom: 'Retrait du propriétaire', enonce: 'Vous retirez {montant} de l’encaisse de l’entreprise pour votre usage personnel.', lignes: [['D', 310, 'montant'], ['C', 100, 'montant']] },
+    16: { nom: 'Salaire payé', enonce: 'Vous payez comptant le salaire de votre employé : {montant}.', lignes: [['D', 640, 'montant'], ['C', 100, 'montant']] },
+    17: { nom: 'Fournitures achetées à crédit', enonce: 'Vous achetez à crédit des fournitures de bureau : {montant}.', lignes: [['D', 120, 'montant'], ['C', 200, 'montant']] },
+    18: { nom: 'Service payé d’avance rendu', enonce: 'Vous rendez à un client des services de gestion de {montant} qu’il avait payés d’avance.', lignes: [['D', 220, 'montant'], ['C', 400, 'montant']] },
+    19: { nom: 'Emprunt bancaire', enonce: 'Vous empruntez {montant} à la banque.', lignes: [['D', 100, 'montant'], ['C', 250, 'montant']] },
+    20: { nom: 'Remboursement d’emprunt', enonce: 'Vous remboursez {montant} sur votre emprunt bancaire.', lignes: [['D', 250, 'montant'], ['C', 100, 'montant']] },
+    21: { nom: 'Honoraires en partie comptant', enonce: 'Vous rendez des services de gestion de {montant} : le client paie {comptant} comptant et paiera {credit} plus tard.', lignes: [['D', 100, 'comptant'], ['D', 110, 'credit'], ['C', 400, 'montant']] },
+    22: { nom: 'Facture de réparations à payer', enonce: 'Vous recevez une facture de réparations de {montant}, payable plus tard.', lignes: [['D', 630, 'montant'], ['C', 200, 'montant']] },
+    23: { nom: 'Prêt automatique de la banque', enonce: 'Votre encaisse est insuffisante : la banque vous prête automatiquement {montant}.', lignes: [['D', 100, 'montant'], ['C', 250, 'montant']] },
+    // Opérations à deux joueurs
+    24: { nom: 'Gestion d’immeuble entre joueurs (à crédit)',
+          enonce: 'Vous gérez un immeuble pour {joueur} et lui facturez {montant} d’honoraires, payables plus tard.',
+          lignes: [['D', 110, 'montant'], ['C', 400, 'montant']],
+          autre: { enonce: '{joueur} gère un de vos immeubles et vous facture {montant}, payables plus tard.', lignes: [['D', 600, 'montant'], ['C', 200, 'montant']] } },
+    25: { nom: 'Règlement d’une dette entre joueurs',
+          enonce: '{joueur} vous paie comptant les {montant} qu’elle ou il vous doit.',
+          lignes: [['D', 100, 'montant'], ['C', 110, 'montant']],
+          autre: { enonce: 'Vous payez comptant à {joueur} les {montant} que vous lui devez.', lignes: [['D', 200, 'montant'], ['C', 100, 'montant']] } },
+    26: { nom: 'Location d’un bureau entre joueurs',
+          enonce: 'Vous louez pour un mois un bureau dans l’immeuble « {immeuble} » de {joueur} et payez {montant} comptant.',
+          lignes: [['D', 600, 'montant'], ['C', 100, 'montant']],
+          autre: { enonce: '{joueur} loue pour un mois un bureau dans votre immeuble « {immeuble} » et vous paie {montant} comptant.', lignes: [['D', 100, 'montant'], ['C', 410, 'montant']] } }
+  },
+
+  // Cartes Chance : opération, montants min et max, poids (fréquence relative).
+  // Une carte n'est tirée que si elle est possible (soldes suffisants, dette existante, etc.).
+  chance: [
+    { op: 1,  min: 1000, max: 3000, poids: 1 },
+    { op: 11, min: 300,  max: 1500, poids: 1 },
+    { op: 12, min: 500,  max: 2000, poids: 1 },
+    { op: 13, min: 300,  max: 1500, poids: 1 },
+    { op: 14, min: 150,  max: 1000, poids: 1 },
+    { op: 15, min: 200,  max: 1000, poids: 1 },
+    { op: 16, min: 500,  max: 1500, poids: 1 },
+    { op: 17, min: 100,  max: 600,  poids: 1 },
+    { op: 18, min: 200,  max: 1500, poids: 1 },
+    { op: 19, min: 1000, max: 5000, poids: 1 },
+    { op: 20, min: 500,  max: 2000, poids: 1 },
+    { op: 21, min: 300,  max: 1000, poids: 1 },
+    { op: 22, min: 200,  max: 1000, poids: 1 },
+    { op: 24, min: 500,  max: 1500, poids: 1 },   // deux joueurs
+    { op: 25, min: 0,    max: 0,    poids: 1.5 }, // deux joueurs (montant = dette existante)
+    { op: 26, min: 300,  max: 1000, poids: 1 }    // deux joueurs
+  ]
+};
+/* ======================= FIN DE LA CONFIGURATION ======================= */
+
+const STORAGE_KEY = 'quartiersEtComptes.partie.v1';
+const NBSP = '\u00A0';
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const JOURS_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const PLAN = new Map(CONFIG.comptes.map(c => [c.no, c]));
+const ROLE = r => (CONFIG.comptes.find(c => c.role === r) || {}).no;
+
+/* ---------------------------- Utilitaires ---------------------------- */
+function fmt(n) {
+  const neg = n < 0;
+  const s = String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+  return (neg ? '−' : '') + s + NBSP + '$';
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function dayToDM(d) { let m = 0; while (m < 11 && d >= JOURS_MOIS[m]) { d -= JOURS_MOIS[m]; m++; } return { jour: d + 1, mois: m }; }
+function dmToDay(j, m) { if (!(m >= 0 && m <= 11) || !(j >= 1 && j <= JOURS_MOIS[m])) return null; let d = 0; for (let i = 0; i < m; i++) d += JOURS_MOIS[i]; return d + j - 1; }
+function fmtDate(d) { const x = dayToDM(d); return (x.jour === 1 ? '1er' : x.jour) + ' ' + MOIS[x.mois] + ' ' + CONFIG.annee; }
+function parseMontant(s) {
+  s = String(s == null ? '' : s).replace(/[\s\u00A0\u202F$]/g, '').replace('−', '-');
+  if (s === '') return null;
+  if (!/^-?\d+$/.test(s)) return NaN;
+  return parseInt(s, 10);
+}
+function randInt(rng, a, b) { return a + Math.floor(rng() * (b - a + 1)); }
+function randAmt(rng, min, max) { return min + 50 * randInt(rng, 0, Math.floor((max - min) / 50)); }
+function floor50(x) { return Math.floor(x / 50) * 50; }
+function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
+function bloc(no) { return Math.floor(no / 100); }
+function acctName(no, playerName) { const c = PLAN.get(no); return c ? c.nom.replace('{nom}', playerName) : null; }
+function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] === undefined ? m : (typeof vars[k] === 'number' ? fmt(vars[k]) : vars[k])); }
+function rentOf(price) { return Math.round(price * CONFIG.regles.tauxLoyer / 50) * 50; }
+function initials(name) { return (name || '?').trim().slice(0, 2); }
+// Étiquette de pion unique : 2 premières lettres, ou 1re lettre + numéro si deux joueurs se ressemblent
+function pawnLabel(i) { const a = initials(S.players[i].name).toLowerCase(); const dup = S.players.some((q, k) => k !== i && initials(q.name).toLowerCase() === a); return dup ? S.players[i].name.trim().charAt(0) + (i + 1) : initials(S.players[i].name); }
+function acctsOfBloc(b) { return CONFIG.comptes.filter(c => bloc(c.no) === b && !c.role).map(c => c.no); }
+// Solde « naturel » : positif du côté normal du compte
+function isDebitNature(no) { const b = bloc(no); return b === 1 || b === 6 || no === ROLE('prelevements'); }
+function natural(no, signed) { return isDebitNature(no) ? signed : -signed; }
+
+/* ------------------------------ Moteur ------------------------------- */
+function newGame(opts) {
+  const n = opts.players.length;
+  const s = {
+    version: 1, mode: opts.mode, invest: opts.invest, tours: opts.tours,
+    turn: 1, current: 0, rolled: false, pendingBuy: null, phase: 'play',
+    queue: [], nextId: 1, nextPair: 1, endIndex: 0, lastRoll: null, lastLanding: null,
+    owner: CONFIG.plateau.map(() => null),
+    owes: Array.from({ length: n }, () => Array(n).fill(0)), // owes[a][b] = montant que a doit à b
+    log: [],
+    players: opts.players.map(p => ({ name: p.name, company: 'Gestion ' + p.name, color: p.color, pos: 0, ledger: {}, totDr: 0, totCr: 0, journal: [], records: [], end: {} }))
+  };
+  s.players.forEach((p, i) => addEntry(s, i, 0, { montant: opts.invest }));
+  addLog(s, 'La partie commence le ' + fmtDate(0) + '. Chaque joueur inscrit d’abord son investissement initial.');
+  return s;
+}
+function currentDay(s) { return (s.turn - 1) * CONFIG.regles.joursParTour; }
+function addLog(s, t) { s.log.push(t); if (s.log.length > 150) s.log.shift(); }
+function bal(s, p, acct) { return s.players[p].ledger[acct] || 0; }
+function company(s, i) { return s.players[i].company; }
+function post(s, p, lines) {
+  const pl = s.players[p];
+  let d = 0, c = 0;
+  for (const l of lines) { d += l.dr; c += l.cr; }
+  if (d !== c || d <= 0) throw new Error('Écriture déséquilibrée');
+  for (const l of lines) { pl.ledger[l.acct] = (pl.ledger[l.acct] || 0) + l.dr - l.cr; }
+  pl.totDr += d; pl.totCr += c;
+  if (s._onPost) s._onPost(s, p);
+}
+function buildLines(op, vars, side) {
+  const def = CONFIG.operations[op]; const spec = side === 'autre' ? def.autre : def;
+  return spec.lignes.map(([c, acct, key]) => ({ acct, dr: c === 'D' ? vars[key] : 0, cr: c === 'C' ? vars[key] : 0 }));
+}
+function addEntry(s, p, op, vars, side) {
+  side = side || 'principal';
+  const def = CONFIG.operations[op]; const spec = side === 'autre' ? def.autre : def;
+  const lines = buildLines(op, vars, side);
+  post(s, p, lines);
+  const item = { id: s.nextId++, player: p, op, side, day: currentDay(s), text: fill(spec.enonce, vars), lines, attempts: 0, pair: vars.pair || null };
+  s.queue.push(item);
+  return item;
+}
+// Prêt automatique si un paiement comptant dépasse l'encaisse (écriture distincte, avant le paiement)
+function ensureCash(s, p, amount) {
+  const cash = bal(s, p, 100);
+  if (cash < amount) {
+    const T = CONFIG.regles.trancheEmprunt;
+    const loan = Math.ceil((amount - cash) / T) * T;
+    addEntry(s, p, 23, { montant: loan });
+    addLog(s, company(s, p) + ' manque d’encaisse : la banque lui prête ' + fmt(loan) + '.');
+  }
+}
+function extAR(s, p) { let x = bal(s, p, 110); s.owes.forEach((row, j) => { x -= row[p]; }); return x; }
+function extAP(s, p) { let x = -bal(s, p, 200); s.owes[p].forEach(v => { x -= v; }); return x; }
+function groupComplete(s, o, g) { return CONFIG.plateau.every((sq, i) => sq.type !== 'immeuble' || sq.groupe !== g || s.owner[i] === o); }
+function rentFor(s, pos) {
+  const sq = CONFIG.plateau[pos]; const o = s.owner[pos];
+  let r = rentOf(sq.prix);
+  if (o !== null && groupComplete(s, o, sq.groupe)) r *= CONFIG.regles.multiplicateurGroupe;
+  return r;
+}
+function cashPart(price) { return Math.ceil(price / 2 / 50) * 50; }
+function canRoll(s) { return s.phase === 'play' && !s.queue.length && !s.rolled && s.pendingBuy === null; }
+function canNext(s) { return s.phase === 'play' && !s.queue.length && s.rolled && s.pendingBuy === null; }
+function canEnd(s) { return s.phase === 'play' && !s.queue.length && s.pendingBuy === null; }
+
+function roll(s, d1, d2, rng) {
+  if (!canRoll(s)) throw new Error('Lancer interdit');
+  const p = s.current, pl = s.players[p], n = CONFIG.plateau.length;
+  const from = pl.pos, total = d1 + d2, to = (from + total) % n;
+  pl.pos = to; s.rolled = true; s.lastRoll = [d1, d2]; s.lastLanding = to;
+  addLog(s, pl.name + ' obtient ' + d1 + ' + ' + d2 + ' = ' + total + ' et arrive sur « ' + CONFIG.plateau[to].nom + ' ».');
+  if (from + total >= n) {
+    addEntry(s, p, 2, { montant: CONFIG.regles.honorairesDepart });
+    addLog(s, company(s, p) + ' passe le Départ : honoraires de ' + fmt(CONFIG.regles.honorairesDepart) + '.');
+  }
+  resolveSquare(s, p, rng);
+  return { from, to, total };
+}
+function resolveSquare(s, p, rng) {
+  const pl = s.players[p], pos = pl.pos, sq = CONFIG.plateau[pos];
+  if (sq.type === 'immeuble') {
+    const o = s.owner[pos];
+    if (o === null) {
+      const cash = bal(s, p, 100);
+      if (cash >= cashPart(sq.prix)) s.pendingBuy = pos;
+      else addLog(s, 'Encaisse insuffisante pour acheter « ' + sq.nom + ' ».');
+    } else if (o === p) {
+      addLog(s, pl.name + ' est dans son propre immeuble : rien à payer.');
+    } else {
+      const m = rentFor(s, pos), pair = s.nextPair++;
+      ensureCash(s, p, m);
+      addEntry(s, p, 5, { montant: m, joueur: company(s, o), immeuble: sq.nom, pair });
+      addEntry(s, o, 6, { montant: m, joueur: company(s, p), immeuble: sq.nom, pair });
+      addLog(s, company(s, p) + ' paie un loyer de ' + fmt(m) + ' à ' + company(s, o) + '.');
+    }
+  } else if (sq.type === 'chance') {
+    drawChance(s, p, rng);
+  } else if (CONFIG.speciales[sq.type]) {
+    const sp = CONFIG.speciales[sq.type];
+    const m = sp.mois ? randAmt(rng, sp.mensuelMin, sp.mensuelMax) * sp.mois : randAmt(rng, sp.min, sp.max);
+    if (sp.comptant) ensureCash(s, p, m);
+    addEntry(s, p, sp.op, { montant: m });
+    addLog(s, company(s, p) + ' : ' + CONFIG.operations[sp.op].nom.toLowerCase() + ' (' + fmt(m) + ').');
+  } else if (sq.type === 'neutre') {
+    addLog(s, 'Rien ne se passe.');
+  }
+}
+function decide(s, choice) {
+  const pos = s.pendingBuy; if (pos === null) throw new Error('Aucun achat en attente');
+  const p = s.current, sq = CONFIG.plateau[pos], cash = bal(s, p, 100);
+  if (choice === 'cash') {
+    if (cash < sq.prix) throw new Error('Encaisse insuffisante');
+    addEntry(s, p, 3, { montant: sq.prix, immeuble: sq.nom });
+    s.owner[pos] = p;
+    addLog(s, company(s, p) + ' achète « ' + sq.nom + ' » comptant (' + fmt(sq.prix) + ').');
+  } else if (choice === 'half') {
+    const c = cashPart(sq.prix);
+    if (cash < c) throw new Error('Encaisse insuffisante');
+    addEntry(s, p, 4, { montant: sq.prix, comptant: c, emprunt: sq.prix - c, immeuble: sq.nom });
+    s.owner[pos] = p;
+    addLog(s, company(s, p) + ' achète « ' + sq.nom + ' » : moitié comptant, moitié emprunt.');
+  } else {
+    addLog(s, company(s, p) + ' passe son tour d’achat.');
+  }
+  s.pendingBuy = null;
+}
+function chanceCandidates(s, p, rng) {
+  const n = s.players.length, cash = bal(s, p, 100);
+  const others = []; for (let i = 0; i < n; i++) if (i !== p) others.push(i);
+  const out = [];
+  for (const card of CONFIG.chance) {
+    const R = () => randAmt(rng, card.min, card.max);
+    let fn = null;
+    switch (card.op) {
+      case 1: case 11: case 12: case 17: case 19: case 22:
+        fn = () => addEntry(s, p, card.op, { montant: R() }); break;
+      case 16:
+        fn = () => { const m = R(); ensureCash(s, p, m); addEntry(s, p, 16, { montant: m }); }; break;
+      case 13: { const cap = floor50(extAR(s, p)); if (cap >= 50) fn = () => addEntry(s, p, 13, { montant: Math.min(R(), cap) }); break; }
+      case 14: { const cap = floor50(Math.min(extAP(s, p), cash)); if (cap >= 50) fn = () => addEntry(s, p, 14, { montant: Math.min(R(), cap) }); break; }
+      case 15: { const cap = floor50(cash); if (cap >= 50) fn = () => addEntry(s, p, 15, { montant: Math.min(R(), cap) }); break; }
+      case 18: { const cap = floor50(-bal(s, p, 220)); if (cap >= 50) fn = () => addEntry(s, p, 18, { montant: Math.min(R(), cap) }); break; }
+      case 20: { const cap = floor50(Math.min(-bal(s, p, 250), cash)); if (cap >= 50) fn = () => addEntry(s, p, 20, { montant: Math.min(R(), cap) }); break; }
+      case 21:
+        fn = () => { const a = R(), b = R(); addEntry(s, p, 21, { comptant: a, credit: b, montant: a + b }); }; break;
+      case 24:
+        if (others.length) fn = () => {
+          const y = pick(others, rng), m = R(), pair = s.nextPair++;
+          addEntry(s, p, 24, { montant: m, joueur: company(s, y), pair });
+          addEntry(s, y, 24, { montant: m, joueur: company(s, p), pair }, 'autre');
+          s.owes[y][p] += m;
+        }; break;
+      case 25: {
+        const ys = others.filter(y => s.owes[y][p] > 0);
+        if (ys.length) fn = () => {
+          const y = pick(ys, rng), m = s.owes[y][p], pair = s.nextPair++;
+          s.owes[y][p] = 0; // la dette réciproque est soldée par ces deux écritures
+          addEntry(s, p, 25, { montant: m, joueur: company(s, y), pair });
+          ensureCash(s, y, m);
+          addEntry(s, y, 25, { montant: m, joueur: company(s, p), pair }, 'autre');
+        }; break;
+      }
+      case 26: {
+        const ys = others.filter(y => s.owner.indexOf(y) >= 0);
+        if (ys.length) fn = () => {
+          const y = pick(ys, rng);
+          const props = []; s.owner.forEach((o, i) => { if (o === y) props.push(i); });
+          const sq = CONFIG.plateau[pick(props, rng)], m = R(), pair = s.nextPair++;
+          ensureCash(s, p, m);
+          addEntry(s, p, 26, { montant: m, joueur: company(s, y), immeuble: sq.nom, pair });
+          addEntry(s, y, 26, { montant: m, joueur: company(s, p), immeuble: sq.nom, pair }, 'autre');
+        }; break;
+      }
+    }
+    if (fn) out.push({ card, fn });
+  }
+  return out;
+}
+function drawChance(s, p, rng) {
+  const cands = chanceCandidates(s, p, rng);
+  const total = cands.reduce((a, c) => a + (c.card.poids || 1), 0);
+  let r = rng() * total, chosen = cands[cands.length - 1];
+  for (const c of cands) { r -= (c.card.poids || 1); if (r < 0) { chosen = c; break; } }
+  addLog(s, s.players[p].name + ' tire une carte Chance : ' + CONFIG.operations[chosen.card.op].nom.toLowerCase() + '.');
+  chosen.fn();
+  return chosen.card.op;
+}
+function nextPlayer(s) {
+  if (!canNext(s)) throw new Error('Passage interdit');
+  s.rolled = false; s.lastRoll = null;
+  s.current++;
+  if (s.current >= s.players.length) {
+    s.current = 0; s.turn++;
+    if (s.turn > s.tours) { s.turn = s.tours; endGame(s); return; }
+  }
+  addLog(s, 'Au tour de ' + s.players[s.current].name + '.');
+}
+function endGame(s) {
+  if (s.queue.length || s.pendingBuy !== null) throw new Error('Écritures en attente');
+  s.phase = 'end'; s.endIndex = 0;
+  addLog(s, 'Fin de la partie. Chaque joueur complète ses soldes, sa balance et ses états financiers.');
+}
+
+/* ---------------------- Vérification des écritures ---------------------- */
+const MESSAGES = {
+  balance: 'Les débits n’égalent pas les crédits.',
+  accounts: 'Un compte ne convient pas.',
+  side: 'Un compte n’est pas du bon côté.',
+  amount: 'Un montant n’est pas exact.',
+  date: 'La date n’est pas la bonne.'
+};
+function aggregate(lines) { const m = new Map(); for (const l of lines) m.set(l.acct, (m.get(l.acct) || 0) + (l.dr || 0) - (l.cr || 0)); return m; }
+function checkEntry(item, given) {
+  let sumD = 0, sumC = 0;
+  for (const l of given.lines) { sumD += l.dr || 0; sumC += l.cr || 0; }
+  if (sumD !== sumC || sumD === 0) return { ok: false, code: 'balance', sumD, sumC };
+  const exp = aggregate(item.lines), got = aggregate(given.lines);
+  const missing = [...exp.keys()].filter(a => !got.has(a)), extra = [...got.keys()].filter(a => !exp.has(a));
+  if (missing.length || extra.length) return { ok: false, code: 'accounts', missing, extra };
+  for (const [a, v] of exp) { if (Math.sign(got.get(a)) !== Math.sign(v)) return { ok: false, code: 'side', acct: a, debit: v > 0 }; }
+  for (const [a, v] of exp) { const g = got.get(a); if (g !== v) return { ok: false, code: 'amount', acct: a, high: Math.abs(g) > Math.abs(v) }; }
+  if (given.day !== item.day) return { ok: false, code: 'date' };
+  return { ok: true };
+}
+function sideReason(no, debit) {
+  const b = bloc(no);
+  if (no === ROLE('prelevements')) return 'Les prélèvements augmentent au débit.';
+  if (b === 1) return debit ? 'Un actif augmente au débit.' : 'Un actif diminue au crédit.';
+  if (b === 2) return debit ? 'Un passif diminue au débit.' : 'Un passif augmente au crédit.';
+  if (b === 3) return debit ? 'Le capital diminue au débit.' : 'Le capital augmente au crédit.';
+  if (b === 4) return 'Les produits s’inscrivent au crédit.';
+  if (b === 6) return 'Les charges s’inscrivent au débit.';
+  return '';
+}
+function hintFor(res, item, playerName) {
+  switch (res.code) {
+    case 'balance': return 'Total des débits : ' + fmt(res.sumD) + ' ; total des crédits : ' + fmt(res.sumC) + '. L’écart est de ' + fmt(Math.abs(res.sumD - res.sumC)) + '.';
+    case 'accounts': {
+      const parts = [];
+      if (res.missing.length) { const b = bloc(res.missing[0]); parts.push('Il manque un compte qui commence par ' + b + ', bloc des ' + (CONFIG.blocs[b] || '?') + '.'); }
+      if (res.extra.length) { const a = res.extra[0]; parts.push('Le compte ' + a + (PLAN.has(a) ? ' ' + acctName(a, playerName) : '') + ' ne fait pas partie de cette écriture.'); }
+      return parts.join(' ');
+    }
+    case 'side': return 'Le compte ' + res.acct + ' ' + acctName(res.acct, playerName) + ' doit être inscrit au ' + (res.debit ? 'débit' : 'crédit') + '. ' + sideReason(res.acct, res.debit);
+    case 'amount': return 'Le montant du compte ' + res.acct + ' ' + acctName(res.acct, playerName) + ' est trop ' + (res.high ? 'élevé' : 'bas') + '. Relis l’énoncé.';
+    case 'date': return 'L’écriture doit porter la date du tour : ' + fmtDate(item.day) + '.';
+  }
+  return '';
+}
+function sortLines(lines) { return lines.filter(l => l.dr > 0).concat(lines.filter(l => !(l.dr > 0))).map(l => ({ acct: l.acct, dr: l.dr || 0, cr: l.cr || 0 })); }
+function recordEntry(s, item, given, res) {
+  const pl = s.players[item.player];
+  const lines = sortLines(given.lines);
+  pl.journal.push({ id: item.id, day: given.day, lines, expl: given.expl, op: item.op, text: item.text });
+  pl.records.push({ id: item.id, op: item.op, attempts: item.attempts, correct: !!res.ok, code: res.code || null, text: item.text, expected: item.lines, expectedDay: item.day, given: { day: given.day, lines } });
+}
+// given = { day, lines:[{acct,dr,cr}], expl }
+function submitEntry(s, given) {
+  const item = s.queue[0]; if (!item) throw new Error('Aucune écriture en attente');
+  const pl = s.players[item.player];
+  item.attempts++;
+  const res = checkEntry(item, given);
+  if (s.mode === 'examen') {
+    if (res.code === 'balance') return { status: 'retry', message: MESSAGES.balance };
+    recordEntry(s, item, given, res); s.queue.shift();
+    return { status: 'ok' };
+  }
+  if (res.ok) { recordEntry(s, item, given, res); s.queue.shift(); return { status: 'ok', attempts: item.attempts }; }
+  let message;
+  if (item.attempts === 1) message = MESSAGES[res.code];
+  else if (item.attempts === 2) message = MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
+  else message = 'Recopie exactement le corrigé pour continuer. ' + MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
+  return { status: 'retry', message, showKey: item.attempts >= 3 };
+}
+
+/* -------------------- Livres de l'élève et fin de partie -------------------- */
+function studentLedger(pl) { const m = {}; for (const e of pl.journal) for (const l of e.lines) m[l.acct] = (m[l.acct] || 0) + l.dr - l.cr; return m; }
+function usedAccounts(pl) { const set = new Set(); for (const e of pl.journal) for (const l of e.lines) set.add(l.acct); return [...set].sort((a, b) => a - b); }
+function expectedTB(pl) {
+  const m = studentLedger(pl);
+  return usedAccounts(pl).filter(a => m[a]).map(a => ({ acct: a, dr: m[a] > 0 ? m[a] : 0, cr: m[a] < 0 ? -m[a] : 0 }));
+}
+function stateValues(pl) {
+  const m = studentLedger(pl);
+  const g = a => natural(a, m[a] || 0);
+  const v = {};
+  const prod = acctsOfBloc(4), chg = acctsOfBloc(6), act = acctsOfBloc(1), pas = acctsOfBloc(2);
+  prod.concat(chg, act, pas).forEach(a => { v['a' + a] = g(a); });
+  v.totProd = prod.reduce((x, a) => x + g(a), 0);
+  v.totChg = chg.reduce((x, a) => x + g(a), 0);
+  v.bn = v.totProd - v.totChg;
+  v.capDebut = 0;
+  v.invest = g(ROLE('capital'));
+  v.bn2 = v.bn;
+  v.prel = g(ROLE('prelevements'));
+  v.capFin = v.capDebut + v.invest + v.bn - v.prel;
+  v.totA = act.reduce((x, a) => x + g(a), 0);
+  v.totP = pas.reduce((x, a) => x + g(a), 0);
+  v.capFin2 = v.capFin;
+  v.totPCP = v.totP + v.capFin;
+  return v;
+}
+function stateForms(pl) {
+  const nm = a => a + ' ' + acctName(a, pl.name);
+  return {
+    is: { titre: 'État des résultats', rows: [
+      { h: 'Produits' }, ...acctsOfBloc(4).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totProd', l: 'Total des produits', t: 1 },
+      { h: 'Charges' }, ...acctsOfBloc(6).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totChg', l: 'Total des charges', t: 1 },
+      { k: 'bn', l: 'Bénéfice net (perte nette : inscrire un montant négatif)', t: 1 }] },
+    ce: { titre: 'État des capitaux propres', rows: [
+      { k: 'capDebut', l: 'Capital au ' + fmtDate(0) },
+      { k: 'invest', l: 'Plus : investissements du propriétaire' },
+      { k: 'bn2', l: 'Plus : bénéfice net (perte nette : montant négatif)' },
+      { k: 'prel', l: 'Moins : prélèvements' },
+      { k: 'capFin', l: 'Capital à la fin', t: 1 }] },
+    bs: { titre: 'Bilan', rows: [
+      { h: 'Actif' }, ...acctsOfBloc(1).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totA', l: 'Total de l’actif', t: 1 },
+      { h: 'Passif' }, ...acctsOfBloc(2).map(a => ({ k: 'a' + a, l: nm(a) })), { k: 'totP', l: 'Total du passif', t: 1 },
+      { h: 'Capitaux propres' }, { k: 'capFin2', l: pl.name + ' – Capital à la fin' },
+      { k: 'totPCP', l: 'Total du passif et des capitaux propres', t: 1 }] }
+  };
+}
+// Vérifie une partie de la fin de partie et mémorise le score du 1er essai
+function gradePart(s, p, key, answers) {
+  const pl = s.players[p];
+  const marks = {}; let ok = 0, tot = 0;
+  if (key === 't') {
+    const m = studentLedger(pl);
+    for (const a of usedAccounts(pl)) {
+      const ans = answers[a] || {}; const exp = m[a] || 0;
+      const amt = ans.amt == null ? 0 : ans.amt;
+      const good = amt === Math.abs(exp) && (exp === 0 || ans.side === (exp > 0 ? 'D' : 'C'));
+      marks[a] = good; tot++; if (good) ok++;
+    }
+  } else if (key === 'tb') {
+    const exp = expectedTB(pl), rows = answers.rows || [];
+    const nRows = Math.max(exp.length, rows.length);
+    for (let i = 0; i < nRows; i++) {
+      const e = exp[i], r = rows[i];
+      const good = !!(e && r && r.acct === e.acct && (r.dr || 0) === e.dr && (r.cr || 0) === e.cr);
+      marks['r' + i] = good; tot++; if (good) ok++;
+    }
+    const sum = exp.reduce((x, e) => x + e.dr, 0);
+    const good = answers.totD === sum && answers.totC === sum;
+    marks.tot = good; tot++; if (good) ok++;
+  } else {
+    const v = stateValues(pl);
+    for (const row of stateForms(pl)[key].rows) {
+      if (!row.k) continue;
+      const a = answers[row.k] == null ? 0 : answers[row.k];
+      const good = a === v[row.k];
+      marks[row.k] = good; tot++; if (good) ok++;
+    }
+  }
+  const score = tot ? ok / tot : 1;
+  const prev = pl.end[key];
+  pl.end[key] = { attempts: (prev ? prev.attempts : 0) + 1, firstScore: prev ? prev.firstScore : score, score, ok: score === 1, answers, marks };
+  return pl.end[key];
+}
+const END_PARTS = ['t', 'tb', 'is', 'ce', 'bs'];
+const END_LABELS = { t: 'Soldes des comptes en T', tb: 'Balance de vérification', is: 'État des résultats', ce: 'État des capitaux propres', bs: 'Bilan' };
+function finishEndWork(s) { s.endIndex++; if (s.endIndex >= s.players.length) s.phase = 'results'; }
+function officialEquity(s, p) {
+  const L = s.players[p].ledger; let eq = 0;
+  for (const k in L) { const b = bloc(+k); if (b === 3 || b === 4 || b === 6) eq -= L[k]; }
+  return eq;
+}
+function computeResults(s) {
+  return s.players.map((pl, i) => {
+    const r = pl.records, n = r.length;
+    const t1 = r.filter(x => x.correct && x.attempts === 1).length;
+    const t2 = r.filter(x => x.correct && x.attempts === 2).length;
+    const t3 = r.filter(x => x.correct && x.attempts >= 3).length;
+    const wrong = r.filter(x => !x.correct).length;
+    const rate = n ? (s.mode === 'examen' ? r.filter(x => x.correct).length / n : t1 / n) : 0;
+    const missed = {};
+    r.forEach(x => { if (!(x.correct && x.attempts === 1)) missed[x.op] = (missed[x.op] || 0) + 1; });
+    const missedTop = Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([op, c]) => CONFIG.operations[op].nom + ' (' + c + ')');
+    const parts = END_PARTS.map(k => pl.end[k] ? pl.end[k].firstScore : 0);
+    const endAcc = parts.reduce((a, b) => a + b, 0) / parts.length;
+    return { i, name: pl.name, company: pl.company, color: pl.color, n, t1, t2, t3, wrong, rate, missedTop, end: pl.end, endAcc,
+      compta: Math.round((0.5 * rate + 0.5 * endAcc) * 1000) / 10, equity: officialEquity(s, i) };
+  });
+}
+
+/* ------------------------------ Autotest ------------------------------ */
+function makeRng(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function checkInvariants(s, where) {
+  const errs = [];
+  s.players.forEach((pl, p) => {
+    if (pl.totDr !== pl.totCr) errs.push(where + ' – ' + pl.name + ' : débits ≠ crédits');
+    if ((pl.ledger[100] || 0) < 0) errs.push(where + ' – ' + pl.name + ' : encaisse négative (' + pl.ledger[100] + ')');
+    let A = 0, L = 0, C = 0, P = 0, Ch = 0, Pr = 0;
+    for (const k in pl.ledger) {
+      const v = pl.ledger[k], no = +k, b = bloc(no);
+      if (b === 1) A += v; else if (b === 2) L -= v; else if (no === ROLE('capital')) C -= v; else if (no === ROLE('prelevements')) Pr += v; else if (b === 4) P -= v; else if (b === 6) Ch += v;
+    }
+    if (A !== L + C + P - Ch - Pr) errs.push(where + ' – ' + pl.name + ' : actif ≠ passif + capital + produits − charges − prélèvements');
+    let owedTo = 0, owedBy = 0;
+    s.owes.forEach((row, j) => { owedTo += row[p]; if (row[p] < 0) errs.push(where + ' : dette négative'); });
+    s.owes[p].forEach(v => { owedBy += v; });
+    if (owedTo > (pl.ledger[110] || 0)) errs.push(where + ' – ' + pl.name + ' : créances entre joueurs > Clients');
+    if (owedBy > -(pl.ledger[200] || 0)) errs.push(where + ' – ' + pl.name + ' : dettes entre joueurs > Fournisseurs');
+  });
+  return errs;
+}
+function sampleVars(op, rng) {
+  const m = randAmt(rng, 50, 10000);
+  if (op === 4) { const prix = 100 * randInt(rng, 10, 60), c = cashPart(prix); return { montant: prix, comptant: c, emprunt: prix - c }; }
+  if (op === 21) { const a = randAmt(rng, 50, 3000), b = randAmt(rng, 50, 3000); return { comptant: a, credit: b, montant: a + b }; }
+  return { montant: m };
+}
+function autotest(nGames) {
+  nGames = nGames || 500;
+  const fails = [], info = [];
+  const F = m => { if (fails.length < 60) fails.push(m); };
+  const rng = makeRng(20230101);
+  // 1. Chaque modèle produit une écriture équilibrée, avec des comptes existants et des montants valides
+  for (const op of Object.keys(CONFIG.operations).map(Number)) {
+    const def = CONFIG.operations[op];
+    for (let k = 0; k < 50; k++) {
+      const v = sampleVars(op, rng);
+      for (const side of def.autre ? ['principal', 'autre'] : ['principal']) {
+        const lines = buildLines(op, v, side);
+        let d = 0, c = 0;
+        lines.forEach(l => { d += l.dr; c += l.cr; if (!PLAN.has(l.acct)) F('Modèle ' + op + ' : compte ' + l.acct + ' inexistant'); if ((l.dr + l.cr) % 50 || l.dr + l.cr <= 0) F('Modèle ' + op + ' : montant invalide'); });
+        if (d !== c) F('Modèle ' + op + ' (' + side + ') déséquilibré');
+        const txt = fill((side === 'autre' ? def.autre : def).enonce, Object.assign({ joueur: 'X', immeuble: 'Y' }, v));
+        if (/\{\w+\}/.test(txt)) F('Modèle ' + op + ' : énoncé incomplet');
+      }
+    }
+  }
+  info.push('Modèles d’opérations vérifiés : ' + Object.keys(CONFIG.operations).length);
+  // 2. Le correcteur accepte le corrigé et refuse les erreurs typiques
+  {
+    const item = { lines: buildLines(4, { montant: 3000, comptant: 1500, emprunt: 1500 }, 'principal'), day: 4 };
+    const g = l => ({ day: 4, lines: l });
+    if (!checkEntry(item, g(item.lines)).ok) F('Correcteur : corrigé refusé');
+    if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1500 }])).code !== 'balance') F('Correcteur : déséquilibre non détecté');
+    if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1500 }, { acct: 200, dr: 0, cr: 1500 }])).code !== 'accounts') F('Correcteur : mauvais compte non détecté');
+    if (checkEntry(item, g([{ acct: 100, dr: 3000, cr: 0 }, { acct: 170, dr: 0, cr: 1500 }, { acct: 250, dr: 0, cr: 1500 }])).code !== 'side') F('Correcteur : mauvais côté non détecté');
+    if (checkEntry(item, g([{ acct: 170, dr: 3000, cr: 0 }, { acct: 100, dr: 0, cr: 1000 }, { acct: 250, dr: 0, cr: 2000 }])).code !== 'amount') F('Correcteur : mauvais montant non détecté');
+    if (checkEntry(item, { day: 2, lines: item.lines }).code !== 'date') F('Correcteur : mauvaise date non détectée');
+  }
+  // 3. Simulation de parties complètes
+  let ops = 0, entries = 0, pairOps = 0;
+  for (let g = 0; g < nGames; g++) {
+    const n = randInt(rng, 2, 6);
+    const players = []; for (let i = 0; i < n; i++) players.push({ name: 'J' + (i + 1), color: CONFIG.couleursJoueurs[i].code });
+    const s = newGame({ players, invest: randAmt(rng, 1000, 15000), tours: randInt(rng, 4, 20), mode: g % 5 === 0 ? 'examen' : 'guide' });
+    s._onPost = (st) => { const e = checkInvariants(st, 'Partie ' + g + ', après écriture'); e.forEach(F); };
+    let guard = 0;
+    while (s.phase === 'play' && guard++ < 5000) {
+      // Vider la file : chaque joueur inscrit le corrigé
+      const pairs = {};
+      s.queue.forEach(it => { if (it.pair) (pairs[it.pair] = pairs[it.pair] || new Set()).add(it.player); });
+      for (const k in pairs) { pairOps++; if (pairs[k].size !== 2) F('Partie ' + g + ' : opération à deux joueurs sans écriture pour chacun'); }
+      while (s.queue.length) {
+        const it = s.queue[0];
+        const r = submitEntry(s, { day: it.day, lines: it.lines.map(l => Object.assign({}, l)), expl: 'test' });
+        if (r.status !== 'ok') { F('Partie ' + g + ' : corrigé refusé (' + r.message + ')'); s.queue.shift(); }
+        entries++;
+      }
+      if (canNext(s)) { nextPlayer(s); continue; }
+      if (canRoll(s)) {
+        roll(s, randInt(rng, 1, 6), randInt(rng, 1, 6), rng); ops++;
+        if (s.pendingBuy !== null) { const cash = bal(s, s.current, 100), pr = CONFIG.plateau[s.pendingBuy].prix; const ch = []; if (cash >= pr) ch.push('cash'); if (cash >= cashPart(pr)) ch.push('half'); ch.push('pass'); decide(s, pick(ch, rng)); ops++; }
+        checkInvariants(s, 'Partie ' + g + ', tour ' + s.turn).forEach(F);
+        continue;
+      }
+      F('Partie ' + g + ' : état bloqué'); break;
+    }
+    if (s.phase !== 'end') F('Partie ' + g + ' : la partie ne se termine pas');
+    // Le livre de l'élève (écritures validées) concorde avec le grand livre officiel
+    s.players.forEach((pl, p) => {
+      const m = studentLedger(pl);
+      const keys = new Set(Object.keys(m).concat(Object.keys(pl.ledger)));
+      keys.forEach(k => { if ((m[k] || 0) !== (pl.ledger[k] || 0)) F('Partie ' + g + ' : livre de ' + pl.name + ' ≠ grand livre officiel (compte ' + k + ')'); });
+      // États financiers cohérents : actif = passif + capitaux propres
+      const v = stateValues(pl);
+      if (v.totA !== v.totPCP) F('Partie ' + g + ' : bilan de ' + pl.name + ' non équilibré');
+      const tb = expectedTB(pl); const d = tb.reduce((x, e) => x + e.dr, 0), c = tb.reduce((x, e) => x + e.cr, 0);
+      if (d !== c) F('Partie ' + g + ' : balance de ' + pl.name + ' non équilibrée');
+      // Le corrigé des états obtient 100 %
+      const sv = {}; Object.keys(v).forEach(k => { sv[k] = v[k]; });
+      ['is', 'ce', 'bs'].forEach(k => { if (!gradePart(s, p, k, sv).ok) F('Partie ' + g + ' : corrigé de ' + END_LABELS[k] + ' refusé'); });
+      const ta = {}; usedAccounts(pl).forEach(a => { ta[a] = { amt: Math.abs(m[a] || 0), side: (m[a] || 0) >= 0 ? 'D' : 'C' }; });
+      if (!gradePart(s, p, 't', ta).ok) F('Partie ' + g + ' : corrigé des soldes T refusé');
+      if (!gradePart(s, p, 'tb', { rows: tb, totD: d, totC: c }).ok) F('Partie ' + g + ' : corrigé de la balance refusé');
+    });
+  }
+  info.push('Parties simulées : ' + nGames + ' (2 à 6 joueurs), opérations : ' + ops + ', écritures : ' + entries + ', opérations à deux joueurs : ' + pairOps);
+  // 4. Chaque opération à deux joueurs crée une écriture dans la file de chacun
+  {
+    const mk = () => newGame({ players: [{ name: 'A', color: '#000' }, { name: 'B', color: '#000' }, { name: 'C', color: '#000' }], invest: 1000, tours: 5, mode: 'guide' });
+    const clear = s => { s.queue = []; };
+    const both = (s, a, b, label) => { const ps = s.queue.map(q => q.player); if (ps.indexOf(a) < 0 || ps.indexOf(b) < 0) F('Deux joueurs : ' + label + ' — écriture manquante'); if (s.queue[0].player !== a) F('Deux joueurs : ' + label + ' — le joueur actif doit être le premier dans la file'); };
+    // Loyer (avec prêt automatique pour le payeur)
+    let s = mk(); clear(s); s.owner[1] = 1; s.players[0].ledger = { 100: 100, 300: -100 };
+    resolveSquareAt(s, 0, 1); both(s, 0, 1, 'loyer');
+    if (s.queue[0].op !== 23) F('Prêt automatique : doit précéder le paiement du loyer');
+    if (s.queue[1].op !== 5 || s.queue[2].op !== 6) F('Loyer : ordre de la file incorrect');
+    // Carte 24
+    s = mk(); clear(s); forceCard(s, 0, 24); both(s, 0, s.queue[1].player, 'carte 24');
+    const y = s.queue[1].player; if (s.owes[y][0] <= 0) F('Carte 24 : dette non suivie');
+    // Carte 25
+    clear(s); forceCard(s, 0, 25); both(s, 0, y, 'carte 25'); if (s.owes[y][0] !== 0) F('Carte 25 : dette non soldée');
+    // Carte 26
+    s = mk(); clear(s); s.owner[4] = 2; forceCard(s, 0, 26); both(s, 0, 2, 'carte 26');
+    // Cartes impossibles non tirées
+    s = mk(); clear(s);
+    const ids = chanceCandidates(s, 0, rng).map(c => c.card.op);
+    [13, 14, 18, 20, 25, 26].forEach(op => { if (ids.indexOf(op) >= 0) F('Carte ' + op + ' offerte alors qu’elle est impossible'); });
+  }
+  const ok = fails.length === 0;
+  return { ok, fails, info, text: ok ? 'OK' : fails.join('\n') };
+}
+function resolveSquareAt(s, p, pos) { s.players[p].pos = pos; resolveSquare(s, p, Math.random); }
+function forceCard(s, p, op) { const c = chanceCandidates(s, p, Math.random).find(x => x.card.op === op); if (!c) throw new Error('Carte ' + op + ' impossible'); c.fn(); }
+
+/* =============================== INTERFACE =============================== */
+let S = null;
+const ui = { view: 'board', holder: null, bookPlayer: 0, bookTab: 'journal', animating: false, animPos: null, dice: [1, 1], focus: true, storageOk: true };
+const $ = sel => document.querySelector(sel);
+function save() {
+  if (!S) return;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); ui.storageOk = true; }
+  catch (e) { ui.storageOk = false; }
+}
+function load() {
+  try { const t = localStorage.getItem(STORAGE_KEY); if (!t) return null; const d = JSON.parse(t); return validGame(d) ? d : null; }
+  catch (e) { ui.storageOk = false; return null; }
+}
+function validGame(d) { return d && d.version === 1 && Array.isArray(d.players) && d.players.length >= 2 && Array.isArray(d.queue) && typeof d.phase === 'string'; }
+function announce(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); }
+function toast(t, kind) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'toast'; if (kind === 'warn') d.style.background = '#8a5300';
+  d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2200);
+}
+function go(view) { ui.view = view; ui.focus = true; render(); }
+
+/* ----- Modales ----- */
+function modal(title, html, buttons, opts) {
+  opts = opts || {};
+  const root = $('#modal-root');
+  const prev = document.activeElement;
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">' + esc(title) + '</h2><div class="mbody">' + html + '</div><div class="row" style="margin-top:16px;justify-content:flex-end"></div></div>';
+  const bar = ov.querySelector('.row');
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
+  (buttons || [{ label: 'Fermer' }]).forEach(b => {
+    const btn = document.createElement('button'); btn.className = 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''); btn.textContent = b.label;
+    btn.addEventListener('click', () => { close(); if (b.action) b.action(); }); bar.appendChild(btn);
+  });
+  const onKey = e => {
+    if (e.key === 'Escape' && !opts.noEscape) close();
+    if (e.key === 'Tab') { const f = ov.querySelectorAll('button,input,select,textarea,a[href]'); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  };
+  document.addEventListener('keydown', onKey);
+  root.appendChild(ov);
+  const fb = ov.querySelector('.mbody button, .mbody input') || bar.querySelector('.btn.primary') || bar.querySelector('.btn'); if (fb) fb.focus();
+  return { close, el: ov };
+}
+function confirmBox(title, text, okLabel, action, danger) {
+  modal(title, '<p>' + esc(text) + '</p>', [{ label: 'Annuler' }, { label: okLabel, primary: !danger, danger: !!danger, action }]);
+}
+
+/* ----- Barre du haut ----- */
+function renderTopbar() {
+  const tb = $('#topbar');
+  let status = '';
+  if (S) {
+    if (S.phase === 'play') status = 'Tour ' + S.turn + ' sur ' + S.tours + ' · ' + fmtDate(currentDay(S)) + ' · Au tour de ' + S.players[S.current].name + (S.mode === 'examen' ? ' · Mode examen' : ' · Mode guidé');
+    else if (S.phase === 'end') status = 'Fin de partie · travaux de ' + S.players[S.endIndex].name;
+    else status = 'Résultats de la partie';
+  }
+  const nav = [];
+  if (S) {
+    const main = S.phase === 'play' ? 'board' : (S.phase === 'end' ? 'endwork' : 'results');
+    const mainLabel = S.phase === 'play' ? 'Plateau' : (S.phase === 'end' ? 'Fin de partie' : 'Résultats');
+    nav.push(['go', main, mainLabel]);
+    nav.push(['go', 'book', 'Livres']);
+  }
+  nav.push(['go', 'plan', 'Plan comptable']);
+  nav.push(['menu', '', 'Menu']);
+  tb.innerHTML = '<div><h1>' + esc(CONFIG.titre) + '</h1><div class="status">' + esc(status) + '</div></div><nav aria-label="Navigation principale">' +
+    nav.map(n => '<button class="btn small" data-act="' + n[0] + '" data-v="' + n[1] + '"' + ((n[0] === 'go' && (ui.view === n[1] || (n[1] !== 'book' && n[1] !== 'plan' && ui.view !== 'book' && ui.view !== 'plan'))) ? ' aria-current="page"' : '') + '>' + esc(n[2]) + '</button>').join('') + '</nav>';
+}
+
+/* ----- Rendu principal ----- */
+function render() {
+  renderTopbar();
+  const app = $('#app');
+  if (!S) renderSetup(app);
+  else if (ui.view === 'plan') renderPlan(app);
+  else if (ui.view === 'book') renderBook(app, false);
+  else if (S.phase === 'results') renderResults(app);
+  else if (S.phase === 'end') renderEndWork(app);
+  else if (S.queue.length && ui.view === 'entry') renderEntry(app);
+  else { ui.view = 'board'; renderBoard(app); }
+  if (!ui.storageOk) app.insertAdjacentHTML('afterbegin', '<div class="msg warn" role="alert">La sauvegarde automatique n’est pas disponible dans ce navigateur. Utilisez « Exporter la partie » régulièrement.</div>');
+  if (ui.focus) { ui.focus = false; const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: false }); } }
+}
+
+/* ----- Écran de départ ----- */
+function renderSetup(app) {
+  const def = CONFIG.regles;
+  const colors = CONFIG.couleursJoueurs;
+  const playerRows = n => { let h = ''; for (let i = 0; i < n; i++) h += '<div class="player-row"><span class="swatch" id="sw' + i + '" style="background:' + colors[i].code + '"></span><label for="pn' + i + '">Joueur ' + (i + 1) + '</label><input type="text" id="pn' + i + '" maxlength="20" placeholder="Prénom" autocomplete="off"><label for="pc' + i + '" class="sr-only">Couleur du joueur ' + (i + 1) + '</label><select id="pc' + i + '" data-i="' + i + '">' + colors.map((c, k) => '<option value="' + k + '"' + (k === i ? ' selected' : '') + '>' + esc(c.nom) + '</option>').join('') + '</select></div>'; return h; };
+  let dayOpts = ''; for (let j = 1; j <= 31; j++) dayOpts += '<option value="' + j + '"' + (j === 17 ? ' selected' : '') + '>' + j + '</option>';
+  const monthOpts = MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
+  app.innerHTML = '<div class="card"><h2>Nouvelle partie</h2><p>Chaque joueur dirige une entreprise de services de gestion immobilière. Après chaque opération, chaque joueur concerné inscrit l’écriture dans son journal général avant que la partie continue.</p>' +
+    '<form id="setup" novalidate><div class="grid2"><fieldset><legend>Joueurs</legend><label for="np">Nombre de joueurs</label> <select id="np">' + [2, 3, 4, 5, 6].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><div id="prows" style="margin-top:12px">' + playerRows(3) + '</div><p class="muted">Le nom de l’entreprise sera « Gestion [prénom] ».</p></fieldset>' +
+    '<div><fieldset><legend>Investissement de départ</legend><label for="inv">Montant investi par chaque propriétaire ($)</label><br><input type="number" id="inv" min="1000" step="50" value="' + def.investissementDefaut + '"></fieldset>' +
+    '<fieldset><legend>Durée</legend><label class="radio"><input type="radio" name="dur" value="tours" checked> Nombre de tours</label><input type="number" id="ntours" min="1" max="' + def.toursMax + '" value="' + def.toursDefaut + '" aria-label="Nombre de tours"><label class="radio"><input type="radio" name="dur" value="date"> Fin à une date du calendrier de jeu</label><div class="row"><select id="ed" aria-label="Jour de fin">' + dayOpts + '</select><select id="em" aria-label="Mois de fin">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div><p class="muted">Début : ' + fmtDate(0) + '. Chaque tour complet avance de ' + def.joursParTour + ' jours.</p></fieldset>' +
+    '<fieldset><legend>Mode de correction</legend><label class="radio"><input type="radio" name="mode" value="guide" checked> Guidé : correction immédiate en 3 niveaux</label><label class="radio"><input type="radio" name="mode" value="examen"> Examen : aucun indice, corrigé à la fin</label></fieldset></div></div>' +
+    '<div id="setup-err"></div><div class="row"><button type="submit" class="btn primary big">Commencer la partie</button><button type="button" class="btn" data-act="import">Importer une partie</button></div></form></div>';
+  $('#np').addEventListener('change', e => { $('#prows').innerHTML = playerRows(+e.target.value); });
+  $('#prows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { $('#sw' + e.target.dataset.i).style.background = colors[+e.target.value].code; } });
+  $('#setup').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = +$('#np').value, players = [], errs = [];
+    const usedC = new Set(), usedN = new Set();
+    for (let i = 0; i < n; i++) {
+      const name = $('#pn' + i).value.trim(); const c = +$('#pc' + i).value;
+      if (!name) errs.push('Le nom du joueur ' + (i + 1) + ' est obligatoire.');
+      else if (usedN.has(name.toLowerCase())) errs.push('Deux joueurs ont le même nom : ' + name + '.');
+      if (usedC.has(c)) errs.push('Deux joueurs ont la même couleur (' + colors[c].nom + ').');
+      usedN.add(name.toLowerCase()); usedC.add(c);
+      players.push({ name, color: colors[c].code });
+    }
+    const inv = parseMontant($('#inv').value);
+    if (!(inv >= 1000) || inv % 50) errs.push('L’investissement doit être d’au moins 1 000 $ et un multiple de 50 $.');
+    let tours;
+    if (document.querySelector('input[name=dur]:checked').value === 'tours') {
+      tours = parseInt($('#ntours').value, 10);
+      if (!(tours >= 1 && tours <= def.toursMax)) errs.push('Le nombre de tours doit être entre 1 et ' + def.toursMax + '.');
+    } else {
+      const d = dmToDay(+$('#ed').value, +$('#em').value);
+      if (d === null) errs.push('La date de fin n’existe pas.');
+      else tours = Math.min(def.toursMax, Math.floor(d / def.joursParTour) + 1);
+    }
+    if (errs.length) { $('#setup-err').innerHTML = '<div class="msg err" role="alert">' + errs.map(esc).join('<br>') + '</div>'; return; }
+    S = newGame({ players, invest: inv, tours, mode: document.querySelector('input[name=mode]:checked').value });
+    save(); ui.holder = null; ui.view = 'board'; ui.focus = true; render();
+    toast('Partie créée : ' + tours + ' tour' + (tours > 1 ? 's' : '') + '.');
+  });
+}
+
+/* ----- Plateau ----- */
+function cellRC(i, n) {
+  const side = n / 4, last = side; // grille (side+1) x (side+1)
+  if (i <= side) return [last, last - i];
+  if (i <= 2 * side) return [last - (i - side), 0];
+  if (i <= 3 * side) return [0, i - 2 * side];
+  return [i - 3 * side, last];
+}
+function dieHTML(v, id) {
+  const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
+  let h = '<div class="die" id="' + id + '" role="img" aria-label="Dé : ' + v + '">'; for (let k = 0; k < 9; k++) h += '<span class="pip' + (on.indexOf(k) >= 0 ? ' on' : '') + '"></span>'; return h + '</div>';
+}
+function boardHTML() {
+  const n = CONFIG.plateau.length, g = n / 4 + 1;
+  let h = '<div class="board" style="--n:' + g + '" role="group" aria-label="Plateau de jeu">';
+  CONFIG.plateau.forEach((sq, i) => {
+    const [r, c] = cellRC(i, n);
+    const corner = i % (n / 4) === 0;
+    const cls = 'cell' + (corner ? ' corner' : '') + (sq.type === 'chance' ? ' chance' : (sq.type !== 'immeuble' && sq.type !== 'depart' ? ' special' : ''));
+    const o = S.owner[i];
+    let inner = '', aria = 'Case ' + i + ' : ' + sq.nom;
+    let style = 'grid-row:' + (r + 1) + ';grid-column:' + (c + 1);
+    if (sq.type === 'immeuble') {
+      inner += '<div class="band" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></div>';
+      inner += '<div class="cname">' + esc(sq.nom) + '</div><div class="cprice">' + fmt(sq.prix) + '</div>';
+      aria += ', prix ' + fmt(sq.prix) + ', loyer ' + fmt(rentOf(sq.prix));
+      if (o !== null) { inner += '<span class="owner" style="background:' + S.players[o].color + '">' + esc(pawnLabel(o)) + '</span>'; style += ';border-color:' + S.players[o].color; aria += ', propriétaire : ' + S.players[o].name; }
+    } else {
+      const icon = { depart: '➜ ', chance: '? ', electricite: '⚡ ', publicite: '📣 ', assurance: '🛡 ', reparations: '🔧 ', neutre: '' }[sq.type] || '';
+      inner += '<div class="cname" style="margin-top:4px">' + icon + esc(sq.nom) + '</div>';
+      if (sq.type === 'depart') inner += '<div class="cprice">+' + fmt(CONFIG.regles.honorairesDepart) + '</div>';
+    }
+    const here = S.players.map((p, k) => ({ p, k })).filter(x => (ui.animPos && ui.animPos.k === x.k ? ui.animPos.pos : x.p.pos) === i);
+    if (here.length) { aria += ', pions : ' + here.map(x => x.p.name).join(', '); inner += '<div class="pawns">' + here.map(x => '<span class="pawn' + (ui.animPos && ui.animPos.k === x.k ? ' moving' : '') + '" style="background:' + x.p.color + '" title="' + esc(x.p.name) + '">' + esc(pawnLabel(x.k)) + '</span>').join('') + '</div>'; }
+    h += '<div class="' + cls + '" style="' + style + '" aria-label="' + esc(aria) + '" role="img">' + inner + '</div>';
+  });
+  const d = S.lastRoll || ui.dice;
+  h += '<div class="center"><div class="logo">' + esc(CONFIG.titre) + '</div><div class="date">' + esc(fmtDate(currentDay(S))) + ' · tour ' + S.turn + ' / ' + S.tours + '</div><div class="dice" aria-live="polite">' + dieHTML(d[0], 'd1') + dieHTML(d[1], 'd2') + '</div>' +
+    (S.lastRoll ? '<div><strong>' + esc(S.players[S.current].name) + '</strong> : ' + (d[0] + d[1]) + ' → ' + esc(CONFIG.plateau[S.players[S.current].pos].nom) + '</div>' : '') + '</div>';
+  return h + '</div>';
+}
+function actionHTML() {
+  const pl = S.players[S.current];
+  const head = '<div class="row" style="margin-bottom:8px"><span class="swatch" style="background:' + pl.color + '"></span><h2 style="margin:0">Au tour de ' + esc(pl.name) + '</h2></div>';
+  if (ui.animating) return head + '<p>Les dés roulent…</p>';
+  if (S.queue.length) {
+    const who = [...new Set(S.queue.map(q => S.players[q.player].name))];
+    return head + '<div class="msg info"><strong>' + S.queue.length + ' écriture' + (S.queue.length > 1 ? 's' : '') + ' à inscrire</strong> avant de continuer (' + esc(who.join(', ')) + ').</div><button class="btn primary big" data-act="entry">Inscrire les écritures</button>';
+  }
+  if (S.pendingBuy !== null) {
+    const sq = CONFIG.plateau[S.pendingBuy], c = cashPart(sq.prix);
+    // L'encaisse officielle n'est pas affichée : seule la disponibilité des options l'est.
+    const cashOk = bal(S, S.current, 100) >= sq.prix;
+    return head + '<div class="card" style="border-left:8px solid ' + CONFIG.groupes[sq.groupe].couleur + '"><h3>« ' + esc(sq.nom) + ' » est libre</h3><p>Prix : <strong>' + fmt(sq.prix) + '</strong> · Loyer : ' + fmt(rentOf(sq.prix)) + ' (doublé si le groupe est complet)</p>' +
+      '<div class="row" style="flex-direction:column;align-items:stretch">' +
+      (cashOk ? '<button class="btn primary" data-act="buy" data-v="cash">Acheter comptant (' + fmt(sq.prix) + ')</button>' : '') +
+      '<button class="btn primary" data-act="buy" data-v="half">Acheter : ' + fmt(c) + ' comptant et ' + fmt(sq.prix - c) + ' d’emprunt bancaire</button>' +
+      '<button class="btn" data-act="buy" data-v="pass">Passer</button></div>' + (cashOk ? '' : '<p class="muted">L’encaisse ne permet pas l’achat entièrement comptant.</p>') + '</div>';
+  }
+  if (S.rolled) {
+    const lastTurn = S.current === S.players.length - 1 && S.turn >= S.tours;
+    const nx = S.players[(S.current + 1) % S.players.length];
+    return head + '<p>Toutes les écritures sont inscrites.</p><button class="btn primary big" data-act="next">' + (lastTurn ? 'Joueur suivant : fin de la partie' : 'Joueur suivant (' + esc(nx.name) + ')') + '</button>';
+  }
+  return head + '<p>' + esc(pl.company) + ' lance les dés.</p><button class="btn primary big" data-act="roll">🎲 Lancer les dés</button>';
+}
+function renderBoard(app) {
+  const props = i => S.owner.filter(o => o === i).length;
+  app.innerHTML = '<div class="game"><div>' + boardHTML() + '</div><aside><div class="card" id="action">' + actionHTML() + '</div>' +
+    '<div class="card"><h3>Entreprises</h3><ul class="players-list">' + S.players.map((p, i) => '<li class="' + (i === S.current ? 'active' : '') + '"><span class="swatch" style="background:' + p.color + '"></span><span style="flex:1">' + esc(p.company) + '</span><span class="muted">' + props(i) + ' imm.</span></li>').join('') + '</ul></div>' +
+    '<div class="card"><h3>Journal des événements</h3><ul class="log">' + S.log.slice(-12).reverse().map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div></aside></div>';
+}
+function doRoll() {
+  if (ui.animating || !canRoll(S)) return;
+  const d1 = randInt(Math.random, 1, 6), d2 = randInt(Math.random, 1, 6);
+  const p = S.current, from = S.players[p].pos;
+  roll(S, d1, d2, Math.random);
+  save();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ui.animating = true; ui.animPos = { k: p, pos: from }; S.lastRoll = null; render();
+  const dEls = [$('#d1'), $('#d2')]; dEls.forEach(e => e && e.classList.add('rolling'));
+  let t = 0;
+  const spin = setInterval(() => {
+    t++; const a = randInt(Math.random, 1, 6), b = randInt(Math.random, 1, 6);
+    const d = $('.dice'); if (d) { d.innerHTML = dieHTML(a, 'd1') + dieHTML(b, 'd2'); if (!reduce) d.querySelectorAll('.die').forEach(e => e.classList.add('rolling')); }
+  }, 90);
+  setTimeout(() => {
+    clearInterval(spin);
+    S.lastRoll = [d1, d2]; ui.dice = [d1, d2];
+    const n = CONFIG.plateau.length; let step = 0; const total = d1 + d2;
+    const stepFn = () => {
+      step++; ui.animPos = { k: p, pos: (from + step) % n }; render();
+      if (step < total) setTimeout(stepFn, reduce ? 20 : 170);
+      else setTimeout(() => { ui.animating = false; ui.animPos = null; render(); announce(S.log[S.log.length - 1] || ''); }, reduce ? 50 : 350);
+    };
+    stepFn();
+  }, reduce ? 100 : 700);
+}
+
+/* ----- Saisie des écritures ----- */
+function renderEntry(app) {
+  const item = S.queue[0]; const pl = S.players[item.player];
+  if (ui.holder !== item.player) {
+    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><h2>Passe l’appareil à ' + esc(pl.name) + '</h2><p>' + esc(pl.company) + ' a une écriture à inscrire dans son journal général' + (S.queue.length > 1 ? ' (' + S.queue.length + ' écritures en attente au total)' : '') + '.</p><button class="btn" data-act="iam">Je suis ' + esc(pl.name) + '</button></div>';
+    return;
+  }
+  const guided = S.mode !== 'examen';
+  const dayOpts = '<option value="">Jour</option>' + Array.from({ length: 31 }, (_, k) => '<option value="' + (k + 1) + '">' + (k + 1) + '</option>').join('');
+  const monthOpts = '<option value="">Mois</option>' + MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
+  app.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><div class="row"><span class="swatch" style="background:' + pl.color + '"></span><h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div><span class="muted">Écriture ' + (S.queue.length > 1 ? '1 de ' + S.queue.length + ' en attente' : 'en attente') + '</span></div>' +
+    '<div class="statement" style="margin-top:12px"><strong>Opération :</strong> ' + esc(item.text) + '<br><span class="muted">Date du jour dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
+    '<div id="keybox"></div><div id="feedback" aria-live="assertive"></div>' +
+    '<form id="jform" novalidate><div class="row" style="margin-bottom:10px"><span style="font-weight:600">Date :</span><label for="jday" class="sr-only">Jour</label><select id="jday">' + dayOpts + '</select><label for="jmonth" class="sr-only">Mois</label><select id="jmonth">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div>' +
+    '<div class="tablewrap"><table class="journal"><thead><tr><th scope="col">No</th><th scope="col">Intitulé du compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col"><span class="sr-only">Retirer</span></th></tr></thead><tbody id="jrows"></tbody>' +
+    '<tfoot><tr class="totals"><td colspan="2">Totaux</td><td class="num" id="totD">0 $</td><td class="num" id="totC">0 $</td><td></td></tr></tfoot></table></div>' +
+    '<p class="muted">Inscris d’abord les débits, puis les crédits (l’intitulé d’un crédit est placé en retrait).</p>' +
+    '<label for="jexpl">Explication (obligatoire)</label><textarea id="jexpl" maxlength="200"></textarea>' +
+    '<div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="addline">+ Ajouter une ligne</button><button type="button" class="btn" data-act="showplan">Plan comptable</button><button type="submit" class="btn primary big">Valider l’écriture</button></div>' +
+    '<p class="muted" id="attempts">' + (guided ? 'Essai ' + (item.attempts + 1) : 'Mode examen : l’écriture est acceptée si elle est équilibrée.') + '</p></form></div>';
+  addJRow(); addJRow();
+  if (guided && item.attempts >= 3) showKey(item, pl);
+  $('#jform').addEventListener('submit', e => { e.preventDefault(); submitJForm(); });
+  $('#jrows').addEventListener('input', e => updateJRow(e.target.closest('tr')));
+  $('#jrows').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { if ($('#jrows').children.length > 2) { b.closest('tr').remove(); renumber(); updateTotals(); } } });
+}
+function addJRow() {
+  const tb = $('#jrows'); const i = tb.children.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="acct" inputmode="numeric" maxlength="3" autocomplete="off"></td><td class="nm"><span class="aname">—</span></td><td class="num"><input class="amt dr" inputmode="numeric" autocomplete="off"></td><td class="num"><input class="amt cr" inputmode="numeric" autocomplete="off"></td><td><button type="button" class="btn small danger" data-rm="1">✕</button></td>';
+  tb.appendChild(tr); renumber();
+}
+function renumber() {
+  [...$('#jrows').children].forEach((tr, k) => {
+    tr.querySelector('.acct').setAttribute('aria-label', 'Numéro du compte, ligne ' + (k + 1));
+    tr.querySelector('.dr').setAttribute('aria-label', 'Débit, ligne ' + (k + 1));
+    tr.querySelector('.cr').setAttribute('aria-label', 'Crédit, ligne ' + (k + 1));
+    tr.querySelector('[data-rm]').setAttribute('aria-label', 'Retirer la ligne ' + (k + 1));
+  });
+}
+function updateJRow(tr) {
+  if (!tr) return;
+  const pl = S.players[S.queue[0].player];
+  const v = tr.querySelector('.acct').value.trim(); const nm = tr.querySelector('.aname');
+  if (v === '') { nm.textContent = '—'; nm.classList.remove('unknown'); }
+  else { const n = acctName(+v, pl.name); if (n && /^\d{3}$/.test(v)) { nm.textContent = n; nm.classList.remove('unknown'); } else { nm.textContent = v.length < 3 ? '…' : 'Compte inconnu'; nm.classList.toggle('unknown', v.length >= 3); } }
+  tr.classList.toggle('credit', tr.querySelector('.cr').value.trim() !== '' && tr.querySelector('.dr').value.trim() === '');
+  updateTotals();
+}
+function updateTotals() {
+  let d = 0, c = 0;
+  $('#jrows').querySelectorAll('tr').forEach(tr => { const a = parseMontant(tr.querySelector('.dr').value), b = parseMontant(tr.querySelector('.cr').value); if (a > 0) d += a; if (b > 0) c += b; });
+  $('#totD').textContent = fmt(d); $('#totC').textContent = fmt(c);
+  $('#totD').classList.toggle('bad', d !== c); $('#totC').classList.toggle('bad', d !== c);
+}
+function readJForm() {
+  const pl = S.players[S.queue[0].player];
+  const errs = [], lines = [];
+  $('#jrows').querySelectorAll('tr').forEach((tr, k) => {
+    const a = tr.querySelector('.acct').value.trim(), dv = tr.querySelector('.dr').value, cv = tr.querySelector('.cr').value;
+    if (!a && !dv.trim() && !cv.trim()) return;
+    const n = k + 1;
+    if (!/^\d{3}$/.test(a) || !acctName(+a, pl.name)) { errs.push('Ligne ' + n + ' : numéro de compte inconnu. Consulte le plan comptable.'); return; }
+    const d = parseMontant(dv), c = parseMontant(cv);
+    if (Number.isNaN(d) || Number.isNaN(c) || d < 0 || c < 0) { errs.push('Ligne ' + n + ' : inscris un montant entier en dollars (ex. : 1500).'); return; }
+    if ((d && c) || (!d && !c)) { errs.push('Ligne ' + n + ' : inscris un montant au débit ou au crédit (pas les deux).'); return; }
+    lines.push({ acct: +a, dr: d || 0, cr: c || 0 });
+  });
+  if (!errs.length && lines.length < 2) errs.push('Une écriture compte au moins deux lignes.');
+  const j = $('#jday').value, m = $('#jmonth').value;
+  let day = null;
+  if (j === '' || m === '') errs.push('Choisis la date de l’écriture.');
+  else { day = dmToDay(+j, +m); if (day === null) errs.push('Cette date n’existe pas.'); }
+  const expl = $('#jexpl').value.trim();
+  if (!expl) errs.push('L’explication est obligatoire.');
+  return { errs, given: { day, lines, expl } };
+}
+function feedback(html, kind) { $('#feedback').innerHTML = '<div class="msg ' + kind + '" role="alert">' + html + '</div>'; }
+function showKey(item, pl) {
+  $('#keybox').innerHTML = '<div class="key"><h3>Corrigé à recopier</h3><div class="tablewrap"><table class="jrn"><thead><tr><th>Date</th><th>Intitulé du compte</th><th>No</th><th class="num">Débit</th><th class="num">Crédit</th></tr></thead><tbody>' +
+    sortLines(item.lines).map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(item.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '>' + esc(acctName(l.acct, pl.name)) + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') + '</tbody></table></div></div>';
+}
+function submitJForm() {
+  const item = S.queue[0], pl = S.players[item.player];
+  const { errs, given } = readJForm();
+  if (errs.length) { feedback(errs.map(esc).join('<br>'), 'warn'); return; }
+  const res = submitEntry(S, given); save();
+  if (res.status === 'ok') {
+    toast(S.mode === 'examen' ? 'Écriture inscrite.' : (res.attempts === 1 ? 'Écriture exacte du premier coup !' : 'Écriture exacte.'));
+    ui.focus = true;
+    if (!S.queue.length) { ui.view = 'board'; ui.holder = null; }
+    render();
+  } else {
+    feedback(esc(res.message), 'err');
+    if (res.showKey) showKey(item, pl);
+    const a = $('#attempts'); if (a && S.mode !== 'examen') a.textContent = 'Essai ' + (item.attempts + 1);
+  }
+}
+
+/* ----- Plan comptable ----- */
+function planHTML(name) {
+  let h = '';
+  Object.keys(CONFIG.blocs).forEach(b => {
+    const list = CONFIG.comptes.filter(c => bloc(c.no) === +b);
+    if (!list.length) return;
+    h += '<h3 style="margin-top:12px">Bloc ' + b + ' : ' + esc(CONFIG.blocs[b]) + '</h3><table><tbody>' + list.map(c => '<tr><td style="width:5em"><strong>' + c.no + '</strong></td><td>' + esc(c.nom.replace('{nom}', name || '[Nom du joueur]')) + '</td></tr>').join('') + '</tbody></table>';
+  });
+  return h;
+}
+function renderPlan(app) { app.innerHTML = '<div class="card"><h2>Plan comptable</h2>' + planHTML(null) + '</div>'; }
+
+/* ----- Livres ----- */
+function journalHTML(pl) {
+  if (!pl.journal.length) return '<p class="muted">Aucune écriture inscrite pour l’instant.</p>';
+  return '<div class="tablewrap"><table class="jrn"><thead><tr><th scope="col">Date</th><th scope="col">Intitulé du compte et explication</th><th scope="col">No</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th></tr></thead><tbody>' +
+    pl.journal.map(e => e.lines.map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(e.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '>' + esc(acctName(l.acct, pl.name) || l.acct) + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') +
+      '<tr class="expl"><td></td><td colspan="4">' + esc(e.expl) + '</td></tr>').join('') + '</tbody></table></div>';
+}
+function tAccountsHTML(pl, editable, part) {
+  const accts = usedAccounts(pl);
+  if (!accts.length) return '<p class="muted">Aucun compte utilisé pour l’instant.</p>';
+  const ans = part ? part.answers : {};
+  const locked = part && S.mode === 'examen';
+  const showExp = locked;
+  const m = studentLedger(pl);
+  let h = editable ? '<p>Calcule le solde de chaque compte et indique son côté. Un solde nul : inscris 0.</p>' : '';
+  h += '<div class="tgrid">';
+  accts.forEach(a => {
+    const dr = [], cr = [];
+    pl.journal.forEach(e => e.lines.forEach(l => { if (l.acct === a) { if (l.dr) dr.push([e.day, l.dr]); else cr.push([e.day, l.cr]); } }));
+    const td = dr.reduce((x, y) => x + y[1], 0), tc = cr.reduce((x, y) => x + y[1], 0);
+    const line = r => '<div class="tline"><span class="muted">' + esc(dayToDM(r[0]).jour + ' ' + MOIS[dayToDM(r[0]).mois].slice(0, 4) + '.') + '</span><span>' + fmt(r[1]) + '</span></div>';
+    h += '<div class="taccount"><h4>' + a + ' ' + esc(acctName(a, pl.name)) + '</h4><div class="tcols"><div>' + dr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(td) + '</span></div></div><div>' + cr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(tc) + '</span></div></div></div>';
+    if (editable || part) {
+      const v = ans[a] || {}; const mk = part ? part.marks[a] : undefined;
+      const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
+      const dis = (!editable || locked) ? ' disabled' : '';
+      h += '<div class="solde"><label for="ts' + a + '">Solde</label><input type="text" inputmode="numeric" id="ts' + a + '" class="' + cls + '" value="' + (v.amt != null ? v.amt : '') + '"' + dis + '><label for="tsd' + a + '" class="sr-only">Côté du solde</label><select id="tsd' + a + '"' + dis + '><option value="">Côté</option><option value="D"' + (v.side === 'D' ? ' selected' : '') + '>Débiteur</option><option value="C"' + (v.side === 'C' ? ' selected' : '') + '>Créditeur</option></select>' +
+        (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓ Exact' : '✗ À revoir') + '</span>') +
+        (showExp && !mk ? '<span class="muted">Attendu : ' + fmt(Math.abs(m[a] || 0)) + ' ' + ((m[a] || 0) > 0 ? 'débiteur' : ((m[a] || 0) < 0 ? 'créditeur' : '')) + '</span>' : '') + '</div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+  if (editable && !locked) h += '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="grade" data-v="t">Vérifier les soldes</button></div>';
+  return h;
+}
+function tbHTML(pl, editable, part) {
+  const locked = part && S.mode === 'examen';
+  const rows = part ? part.answers.rows : [];
+  const n = Math.max(usedAccounts(pl).length, rows.length, 2);
+  const opts = v => '<option value="">—</option>' + CONFIG.comptes.map(c => '<option value="' + c.no + '"' + (v === c.no ? ' selected' : '') + '>' + c.no + ' ' + esc(acctName(c.no, pl.name)) + '</option>').join('');
+  const dis = (!editable || locked) ? ' disabled' : '';
+  const exp = locked ? expectedTB(pl) : null;
+  let h = '<p>Inscris les comptes <strong>dans l’ordre du plan comptable</strong>, chacun avec son solde du bon côté. N’inscris pas les comptes dont le solde est nul.</p><div class="tablewrap"><table><caption class="sr-only">Balance de vérification</caption><thead><tr><th scope="col">Compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Vérification</th></tr></thead><tbody id="tbrows">';
+  for (let i = 0; i < n; i++) {
+    const r = rows[i] || {}; const mk = part ? part.marks['r' + i] : undefined;
+    const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
+    h += '<tr><td><label class="sr-only" for="tba' + i + '">Compte, ligne ' + (i + 1) + '</label><select id="tba' + i + '" class="' + cls + '"' + dis + '>' + opts(r.acct) + '</select></td><td class="num"><input type="text" inputmode="numeric" id="tbd' + i + '" aria-label="Débit, ligne ' + (i + 1) + '" value="' + (r.dr ? r.dr : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbc' + i + '" aria-label="Crédit, ligne ' + (i + 1) + '" value="' + (r.cr ? r.cr : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' +
+      (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓' : '✗') + '</span>') + (exp && !mk && exp[i] ? ' <span class="muted">Attendu : ' + exp[i].acct + ' ' + (exp[i].dr ? fmt(exp[i].dr) + ' (D)' : fmt(exp[i].cr) + ' (C)') + '</span>' : '') + '</td></tr>';
+  }
+  const mk = part ? part.marks.tot : undefined; const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
+  h += '</tbody><tfoot><tr class="totals"><td>Totaux</td><td class="num"><input type="text" inputmode="numeric" id="tbtd" aria-label="Total des débits" value="' + (part && part.answers.totD != null ? part.answers.totD : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbtc" aria-label="Total des crédits" value="' + (part && part.answers.totC != null ? part.answers.totC : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' + (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓' : '✗') + '</span>') + '</td></tr></tfoot></table></div>';
+  if (editable && !locked) h += '<div class="row" style="margin-top:12px"><button class="btn" data-act="tbadd">+ Ajouter une ligne</button><button class="btn primary" data-act="grade" data-v="tb">Vérifier la balance</button></div>';
+  return h;
+}
+function stateHTML(pl, key, editable, part) {
+  const f = stateForms(pl)[key];
+  const locked = part && S.mode === 'examen';
+  const dis = (!editable || locked) ? ' disabled' : '';
+  const v = locked ? stateValues(pl) : null;
+  let h = '<h3>' + esc(f.titre) + ' — ' + esc(pl.company) + '</h3><p class="muted">' + (key === 'bs' ? 'Au ' : 'Pour la période terminée le ') + esc(fmtDate(currentDay(S))) + '</p><table class="state-table"><tbody>';
+  f.rows.forEach(r => {
+    if (r.h) { h += '<tr><th colspan="3">' + esc(r.h) + '</th></tr>'; return; }
+    const a = part ? part.answers[r.k] : null; const mk = part ? part.marks[r.k] : undefined;
+    const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
+    h += '<tr' + (r.t ? ' class="total"' : '') + '><td class="lbl"><label for="st-' + key + '-' + r.k + '">' + esc(r.l) + '</label></td><td class="num"><input type="text" inputmode="numeric" id="st-' + key + '-' + r.k + '" value="' + (a != null ? a : '') + '" class="' + cls + '"' + dis + '></td><td>' +
+      (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓' : '✗') + '</span>') + (v && !mk ? ' <span class="muted">Attendu : ' + fmt(v[r.k]) + '</span>' : '') + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  if (editable && !locked) h += '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="grade" data-v="' + key + '">Vérifier : ' + esc(f.titre.toLowerCase()) + '</button></div>';
+  return h;
+}
+function renderBook(app, endMode) {
+  const p = endMode ? S.endIndex : ui.bookPlayer;
+  const pl = S.players[p];
+  const ended = S.phase !== 'play';
+  const editable = endMode;
+  const tabs = [['journal', 'Journal général'], ['t', 'Comptes en T'], ['tb', 'Balance de vérification'], ['states', 'États financiers'], ['plan', 'Plan comptable']];
+  if (!tabs.some(t => t[0] === ui.bookTab)) ui.bookTab = 'journal';
+  let h = '<div class="card">';
+  if (!endMode) {
+    h += '<h2>Livres</h2><div class="row" role="group" aria-label="Choisir un joueur" style="margin-bottom:12px">' + S.players.map((q, i) => '<button class="btn small" data-act="bookp" data-v="' + i + '" aria-pressed="' + (i === p) + '" style="' + (i === p ? 'background:' + q.color + ';color:#fff;border-color:' + q.color : 'border-color:' + q.color + ';color:#111') + '">' + esc(q.name) + '</button>').join('') + '</div>';
+  } else {
+    const done = END_PARTS.filter(k => pl.end[k]);
+    h += '<div class="row" style="justify-content:space-between"><div class="row"><span class="swatch" style="background:' + pl.color + '"></span><h2 style="margin:0">Fin de partie — ' + esc(pl.company) + '</h2></div><span class="muted">Joueur ' + (p + 1) + ' sur ' + S.players.length + '</span></div>' +
+      '<p>Complète les soldes de tes comptes en T, ta balance de vérification et tes trois états financiers' + (S.mode === 'examen' ? '. En mode examen, chaque partie ne peut être soumise qu’une fois.' : '. Tu peux corriger et vérifier de nouveau ; seul le premier essai compte pour le classement.') + '</p>' +
+      '<div class="progress">' + END_PARTS.map(k => '<span class="' + (pl.end[k] ? 'done' : '') + '">' + (pl.end[k] ? '✓ ' : '') + esc(END_LABELS[k]) + (pl.end[k] ? ' (' + Math.round(pl.end[k].firstScore * 100) + ' %)' : '') + '</span>').join('') + '</div>' +
+      '<button class="btn primary" data-act="enddone"' + (done.length === END_PARTS.length ? '' : ' disabled') + '>J’ai terminé' + (p < S.players.length - 1 ? ' : joueur suivant' : ' : voir les résultats') + '</button>';
+  }
+  h += '<div class="tabs" role="tablist" style="margin-top:12px">' + tabs.map(t => '<button class="btn small" role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (ui.bookTab === t[0]) + '">' + t[1] + '</button>').join('') + '</div><div role="tabpanel">';
+  const sub = ui.bookTab;
+  if (sub === 'journal') h += '<h3>Journal général — ' + esc(pl.company) + '</h3>' + journalHTML(pl);
+  else if (sub === 't') h += '<h3>Comptes en T — ' + esc(pl.company) + '</h3>' + tAccountsHTML(pl, editable, pl.end.t);
+  else if (sub === 'tb') {
+    h += '<h3>Balance de vérification — ' + esc(pl.company) + '</h3>';
+    h += (editable || (ended && pl.end.tb)) ? '<p class="muted">Au ' + esc(fmtDate(currentDay(S))) + '</p>' + tbHTML(pl, editable, pl.end.tb) : '<p class="muted">La balance de vérification se remplit en fin de partie.</p>';
+  } else if (sub === 'states') {
+    if (editable || (ended && (pl.end.is || pl.end.ce || pl.end.bs))) ['is', 'ce', 'bs'].forEach(k => { h += '<div class="card">' + stateHTML(pl, k, editable, pl.end[k]) + '</div>'; });
+    else h += '<p class="muted">Les états financiers se remplissent en fin de partie.</p>';
+  } else if (sub === 'plan') h += planHTML(pl.name);
+  h += '</div></div>';
+  app.innerHTML = h;
+}
+function renderEndWork(app) {
+  const pl = S.players[S.endIndex];
+  if (ui.holder !== 'end' + S.endIndex) {
+    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><h2>Passe l’appareil à ' + esc(pl.name) + '</h2><p>Fin de partie : ' + esc(pl.company) + ' calcule les soldes de ses comptes, prépare sa balance de vérification et ses états financiers.</p><button class="btn" data-act="iamend">Je suis ' + esc(pl.name) + '</button></div>';
+    return;
+  }
+  renderBook(app, true);
+}
+function gatherPart(key) {
+  const pl = S.players[S.endIndex];
+  const num = id => { const el = document.getElementById(id); if (!el) return null; const v = parseMontant(el.value); return Number.isNaN(v) ? NaN : v; };
+  if (key === 't') {
+    const a = {}; let bad = false;
+    usedAccounts(pl).forEach(no => { const v = num('ts' + no); if (Number.isNaN(v) || v < 0) bad = true; a[no] = { amt: v, side: document.getElementById('tsd' + no).value }; });
+    return bad ? null : a;
+  }
+  if (key === 'tb') {
+    const rows = []; let bad = false; let i = 0;
+    while (document.getElementById('tba' + i)) {
+      const acct = document.getElementById('tba' + i).value; const d = num('tbd' + i), c = num('tbc' + i);
+      if (Number.isNaN(d) || Number.isNaN(c)) bad = true;
+      if (acct || d || c) rows.push({ acct: acct ? +acct : null, dr: d || 0, cr: c || 0 });
+      i++;
+    }
+    const totD = num('tbtd'), totC = num('tbtc');
+    if (Number.isNaN(totD) || Number.isNaN(totC)) bad = true;
+    return bad ? null : { rows, totD, totC };
+  }
+  const a = {}; let bad = false;
+  stateForms(pl)[key].rows.forEach(r => { if (!r.k) return; const v = num('st-' + key + '-' + r.k); if (Number.isNaN(v)) bad = true; a[r.k] = v; });
+  return bad ? null : a;
+}
+function doGrade(key) {
+  const ans = gatherPart(key);
+  if (!ans) { toast('Inscris des montants entiers (ex. : 1500 ou -300).', 'warn'); return; }
+  const go2 = () => {
+    const r = gradePart(S, S.endIndex, key, ans); save(); render();
+    toast(r.ok ? END_LABELS[key] + ' : tout est exact !' : END_LABELS[key] + ' : ' + Math.round(r.score * 100) + ' % exact.', r.ok ? '' : 'warn');
+  };
+  if (S.mode === 'examen') confirmBox('Soumettre', 'En mode examen, cette partie ne peut être soumise qu’une seule fois. Soumettre maintenant ?', 'Soumettre', go2);
+  else go2();
+}
+
+/* ----- Résultats ----- */
+function pct(x) { return Math.round(x * 100) + ' %'; }
+function renderResults(app) {
+  const R = computeResults(S);
+  const byCompta = R.slice().sort((a, b) => b.compta - a.compta);
+  const byEq = R.slice().sort((a, b) => b.equity - a.equity);
+  const rank = (list, val) => '<ol>' + list.map(r => '<li><span class="swatch" style="background:' + r.color + ';vertical-align:middle"></span> <strong>' + esc(r.company) + '</strong> — ' + val(r) + '</li>').join('') + '</ol>';
+  let h = '<div class="card"><h2>Résultats</h2><div class="grid2"><div class="card"><h3>Meilleure comptabilité</h3>' + rank(byCompta, r => r.compta + ' / 100') +
+    '<p class="muted">Score = 50 % × écritures ' + (S.mode === 'examen' ? 'exactes' : 'réussies au 1er essai') + ' + 50 % × exactitude moyenne (1er essai) des soldes, de la balance et des états.</p></div>' +
+    '<div class="card"><h3>Meilleure entreprise</h3>' + rank(byEq, r => 'capitaux propres de la fin : ' + fmt(r.equity)) + '<p class="muted">Selon le grand livre officiel tenu par le jeu.</p></div></div></div>';
+  h += '<div class="card"><h2>Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + S.tours + ' tours · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + '</tr></thead><tbody>' +
+    R.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.t1 + '</td><td class="num">' + r.t2 + '</td><td class="num">' + r.t3 + '</td>' + (S.mode === 'examen' ? '<td class="num">' + r.wrong + '</td>' : '') + '<td>' + (r.missedTop.length ? esc(r.missedTop.join(' ; ')) : '—') + '</td>' +
+      END_PARTS.map(k => { const e = r.end[k]; return '<td>' + (e ? (e.ok ? '✓ Réussi' : '✗ Non réussi') + ' (1er essai : ' + pct(e.firstScore) + ')' : '—') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' +
+    '<div class="row noprint" style="margin-top:12px"><button class="btn primary" data-act="print">Imprimer</button><button class="btn" data-act="csv">Exporter CSV</button><button class="btn" data-act="export">Exporter la partie</button><button class="btn danger" data-act="new">Nouvelle partie</button></div></div>';
+  if (S.mode === 'examen') {
+    h += '<div class="card"><h2>Corrigé des écritures erronées (mode examen)</h2>';
+    S.players.forEach(pl => {
+      const bad = pl.records.filter(r => !r.correct);
+      h += '<h3>' + esc(pl.company) + ' — ' + bad.length + ' écriture' + (bad.length > 1 ? 's' : '') + ' erronée' + (bad.length > 1 ? 's' : '') + '</h3>';
+      if (!bad.length) { h += '<p>Aucune erreur.</p>'; return; }
+      h += '<div class="tablewrap"><table><thead><tr><th>Opération</th><th>Erreur</th><th>Écriture inscrite</th><th>Écriture attendue</th></tr></thead><tbody>' + bad.map(r => {
+        const show = (lines, day) => esc(fmtDate(day)) + '<br>' + lines.map(l => (l.cr ? '&nbsp;&nbsp;&nbsp;&nbsp;' : '') + l.acct + ' ' + esc(acctName(l.acct, pl.name) || '') + ' : ' + (l.dr ? 'D ' + fmt(l.dr) : 'C ' + fmt(l.cr))).join('<br>');
+        return '<tr><td>' + esc(r.text) + '</td><td>' + esc(MESSAGES[r.code] || '') + '</td><td>' + show(r.given.lines, r.given.day) + '</td><td>' + show(sortLines(r.expected), r.expectedDay) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    });
+    h += '</div>';
+  }
+  app.innerHTML = h;
+}
+function csvExport() {
+  const R = computeResults(S);
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin']);
+  const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity]));
+  const csv = '\uFEFF' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n');
+  download('quartiers-comptes-resultats.csv', csv, 'text/csv;charset=utf-8');
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+function exportGame() { const d = new Date(); const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0'); download('quartiers-comptes-partie-' + stamp + '.json', JSON.stringify(S, null, 1), 'application/json'); }
+function importGame() { const f = $('#import-file'); f.value = ''; f.click(); }
+$('#import-file').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let d; try { d = JSON.parse(r.result); } catch (err) { modal('Importation impossible', '<p>Ce fichier n’est pas un fichier JSON valide.</p>'); return; }
+    if (!validGame(d)) { modal('Importation impossible', '<p>Ce fichier ne contient pas une partie de ' + esc(CONFIG.titre) + '.</p>'); return; }
+    const doIt = () => { S = d; save(); ui.holder = null; ui.view = 'board'; ui.bookPlayer = 0; ui.focus = true; render(); toast('Partie importée.'); };
+    if (S) confirmBox('Importer une partie', 'La partie en cours sera remplacée par la partie importée. Continuer ?', 'Importer', doIt); else doIt();
+  };
+  r.readAsText(file);
+});
+
+/* ----- Menu ----- */
+function openMenu() {
+  const inPlay = S && S.phase === 'play';
+  const html = '<div class="row" style="flex-direction:column;align-items:stretch">' +
+    (S ? '<button class="btn" data-m="export">Exporter la partie (JSON)</button>' : '') +
+    '<button class="btn" data-m="import">Importer une partie</button>' +
+    (inPlay ? '<button class="btn" data-m="end"' + (canEnd(S) ? '' : ' disabled') + '>Terminer la partie</button>' + (canEnd(S) ? '' : '<p class="muted">Impossible de terminer tant qu’une écriture ou un achat est en attente.</p>') : '') +
+    (S ? '<button class="btn danger" data-m="new">Nouvelle partie</button>' : '') +
+    '<button class="btn" data-m="rules">Règles du jeu</button>' +
+    '<details style="margin-top:10px"><summary style="min-height:44px;cursor:pointer">Outils de l’enseignant</summary><button class="btn small" data-m="test" style="margin-top:8px">Lancer l’autotest</button></details></div>';
+  const m = modal('Menu', html, [{ label: 'Fermer' }]);
+  m.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
+    m.close();
+    const k = b.dataset.m;
+    if (k === 'export') exportGame();
+    else if (k === 'import') importGame();
+    else if (k === 'new') confirmBox('Nouvelle partie', 'La partie en cours sera effacée de cet appareil (exporte-la d’abord si tu veux la garder). Commencer une nouvelle partie ?', 'Effacer et recommencer', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (err) { } S = null; ui.view = 'board'; ui.holder = null; ui.focus = true; render(); }, true);
+    else if (k === 'end') confirmBox('Terminer la partie', 'Terminer la partie maintenant ? Chaque joueur passera ensuite à ses soldes, sa balance de vérification et ses états financiers.', 'Terminer', () => { endGame(S); save(); ui.view = 'board'; ui.holder = null; ui.focus = true; render(); });
+    else if (k === 'rules') showRules();
+    else if (k === 'test') runAutotestUI();
+  });
+}
+function showRules() {
+  const r = CONFIG.regles;
+  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou passer.</li><li>Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>Électricité : facture à payer plus tard. Publicité et réparations urgentes : payées comptant. Assurance : payée d’avance pour 6 mois. Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li><li>Après chaque opération, chaque joueur concerné inscrit son écriture au journal général. On ne peut pas lancer les dés tant qu’une écriture est en attente.</li><li>La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
+}
+function runAutotestUI() {
+  const m = modal('Autotest', '<p>Exécution en cours… (500 parties simulées)</p>', [{ label: 'Fermer' }]);
+  setTimeout(() => {
+    const t0 = performance.now(); const r = autotest(500); const ms = Math.round(performance.now() - t0);
+    m.el.querySelector('.mbody').innerHTML = '<p id="autotest-result" style="font-size:1.6rem;font-weight:800;color:' + (r.ok ? 'var(--ok)' : 'var(--err)') + '">' + (r.ok ? 'OK' : 'ÉCHECS') + '</p><ul>' + r.info.map(t => '<li>' + esc(t) + '</li>').join('') + '<li>Durée : ' + ms + ' ms</li></ul>' + (r.ok ? '' : '<pre style="white-space:pre-wrap;background:#fdecec;padding:10px;border-radius:8px">' + esc(r.fails.join('\n')) + '</pre>');
+    window.__autotest = r;
+  }, 50);
+}
+
+/* ----- Événements globaux ----- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  switch (act) {
+    case 'go': go(v === 'endwork' || v === 'results' ? 'board' : v); break;
+    case 'menu': openMenu(); break;
+    case 'import': importGame(); break;
+    case 'export': exportGame(); break;
+    case 'roll': doRoll(); break;
+    case 'entry': go('entry'); break;
+    case 'iam': ui.holder = S.queue[0].player; ui.focus = true; render(); break;
+    case 'iamend': ui.holder = 'end' + S.endIndex; ui.bookTab = 't'; ui.focus = true; render(); break;
+    case 'buy': try { decide(S, v); save(); ui.focus = true; render(); } catch (err) { toast(err.message, 'warn'); } break;
+    case 'next': nextPlayer(S); save(); ui.focus = true; render(); break;
+    case 'addline': addJRow(); break;
+    case 'showplan': modal('Plan comptable', planHTML(S.players[S.queue[0].player].name)); break;
+    case 'bookp': ui.bookPlayer = +v; render(); break;
+    case 'tab': ui.bookTab = v; render(); { const t = document.querySelector('[data-act=tab][data-v="' + v + '"]'); if (t) t.focus(); } break;
+    case 'grade': doGrade(v); break;
+    case 'tbadd': {
+      const tb = $('#tbrows'); const i = tb.children.length; const tr = tb.lastElementChild.cloneNode(true);
+      tr.querySelectorAll('select,input').forEach(el => { el.id = el.id.replace(/\d+$/, i); el.value = ''; el.className = ''; if (el.tagName === 'INPUT') { el.style.width = '8em'; el.style.textAlign = 'right'; el.setAttribute('aria-label', (el.id.startsWith('tbd') ? 'Débit' : 'Crédit') + ', ligne ' + (i + 1)); } });
+      tr.querySelectorAll('label').forEach(l => { l.htmlFor = 'tba' + i; l.textContent = 'Compte, ligne ' + (i + 1); });
+      tr.lastElementChild.innerHTML = ''; tb.appendChild(tr); break;
+    }
+    case 'enddone': confirmBox('Terminer mes travaux', 'As-tu terminé tes soldes, ta balance et tes états financiers ?', 'Oui, j’ai terminé', () => { finishEndWork(S); save(); ui.holder = null; ui.bookTab = 'journal'; ui.view = 'board'; ui.focus = true; render(); }); break;
+    case 'print': window.print(); break;
+    case 'csv': csvExport(); break;
+    case 'new': confirmBox('Nouvelle partie', 'Effacer cette partie de l’appareil et en commencer une nouvelle ?', 'Effacer et recommencer', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (err) { } S = null; ui.view = 'board'; ui.focus = true; render(); }, true); break;
+  }
+});
+
+/* ----- Démarrage ----- */
+S = load();
+render();
+window.autotest = autotest;
+if (/[?&]test\b/.test(location.search)) runAutotestUI();
+</script>
+</body>
+</html>
