@@ -7,7 +7,7 @@ Fichier unique : `quartiers-et-comptes.html` (aucune installation, aucun Interne
 
 ### Mise en place
 1. Copier `quartiers-et-comptes.html` sur l'appareil (ordinateur, tablette, Chromebook), puis l'ouvrir par un double-clic.
-2. Choisir le nombre de joueurs, leurs prénoms et leurs couleurs, l'investissement de départ (10 000 $ par défaut), la durée (nombre de tours ou date de fin) et le mode (guidé ou examen).
+2. Suivre les 3 étapes de mise en place : nombre de joueurs ; nom et couleur de chacun (les noms se choisissent dans une liste, aucune saisie libre) ; options (investissement de départ, durée en tours ou date de fin, mode guidé ou examen).
 3. Chaque joueur inscrit d'abord son investissement initial. Ensuite, à chaque opération, l'appareil indique à qui le passer (« Passe l'appareil à… »).
 4. La partie est sauvegardée automatiquement dans le navigateur. Pour changer d'appareil ou archiver : Menu → « Exporter la partie » (fichier JSON), puis « Importer une partie ».
 5. En fin de partie, chaque joueur, à son tour, calcule ses soldes, remplit sa balance de vérification et ses trois états financiers. L'écran de résultats donne les deux classements et le résumé pour l'enseignant (boutons « Imprimer » et « Exporter CSV »).
@@ -20,6 +20,7 @@ Fichier unique : `quartiers-et-comptes.html` (aucune installation, aucun Interne
 ### Modifier la configuration
 Ouvrir le fichier dans un éditeur de texte (Bloc-notes, TextEdit en mode texte brut, VS Code). L'objet `CONFIG`, en haut du script, est commenté :
 - `regles` : investissement et nombre de tours par défaut, honoraires du Départ, taux du loyer, multiplicateur de groupe, jours par tour, tranche du prêt automatique.
+- `nomsJoueurs` : liste des noms offerts aux joueurs (nom + emoji servant de pion) ; `nomsParPage` : nombre de noms affichés à la fois.
 - `comptes` : plan comptable (numéros et intitulés ; `{nom}` = prénom du joueur).
 - `plateau` : nom, groupe et prix des immeubles et des cases spéciales. Le nombre de cases doit être un multiple de 4.
 - `speciales` : montants minimal et maximal des cases Électricité, Publicité, Assurance et Réparations.

@@ -5,146 +5,260 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quartiers &amp; Comptes</title>
 <style>
+/* ============ Système visuel ============ */
 :root{
-  --bg:#f4f5f7; --surface:#fff; --text:#1a1d23; --muted:#4a5160; --line:#c9ced8;
-  --primary:#1d4ed8; --primary-dark:#163ea8; --ok:#166534; --ok-bg:#e8f5ec;
-  --err:#b91c1c; --err-bg:#fdecec; --warn:#8a5300; --warn-bg:#fff4e0; --focus:#f59e0b;
-  --radius:10px;
+  --bg:#f1f3f8; --surface:#fff; --text:#1a1d23; --muted:#4b5263; --line:#d5dae4;
+  --navy:#14213d; --primary:#1d4ed8; --primary-dark:#163ea8; --primary-soft:#e8eeff;
+  --ok:#166534; --ok-bg:#e7f6ec; --err:#b91c1c; --err-bg:#fdecec; --warn:#8a5300; --warn-bg:#fff4e0;
+  --focus:#f59e0b; --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.07);
+  --b1:#1d4ed8; --b2:#c2410c; --b3:#7e22ce; --b4:#15803d; --b6:#b91c1c;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 12px;z-index:100}
 .skip:focus{left:8px}
-.btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--primary);background:#fff;color:var(--primary);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn:hover{background:#eef2ff}
+h1,h2,h3{line-height:1.2;margin:0 0 12px}
+h2{font-size:1.45rem} h3{font-size:1.12rem}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.space{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+/* Boutons */
+.btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--primary);background:#fff;color:var(--primary);font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s,transform .05s}
+.btn:hover{background:var(--primary-soft)}
+.btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--primary);color:#fff}
 .btn.primary:hover{background:var(--primary-dark)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--primary-soft)}
 .btn.danger{border-color:var(--err);color:var(--err)}
 .btn.danger:hover{background:var(--err-bg)}
-.btn.big{font-size:1.15rem;padding:12px 24px;min-height:56px}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.btn.small{min-height:44px;padding:4px 10px;font-size:.9rem}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
-h1,h2,h3{line-height:1.2;margin:0 0 12px}
-h2{font-size:1.35rem}
-h3{font-size:1.1rem}
+.btn.big{font-size:1.15rem;padding:12px 26px;min-height:58px;border-radius:12px}
+.btn.huge{font-size:1.35rem;padding:16px 30px;min-height:72px;border-radius:16px;width:100%}
+.btn.small{padding:4px 12px;font-size:.92rem}
+.btn.icon{padding:4px;min-width:44px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+/* Champs */
 label{font-weight:600}
-input[type=text],input[type=number],select,textarea{min-height:44px;border:2px solid #8a93a3;border-radius:8px;padding:6px 10px;background:#fff}
-textarea{width:100%;min-height:64px}
-input:focus,select:focus,textarea:focus{border-color:var(--primary)}
-.muted{color:var(--muted)}
-.msg{padding:10px 14px;border-radius:8px;margin:10px 0;border-left:6px solid}
+input[type=text],input[type=number],select,textarea{min-height:44px;border:2px solid #8a93a3;border-radius:10px;padding:6px 10px;background:#fff}
+textarea{width:100%;min-height:60px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(29,78,216,.25)}
+.field-ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
+.field-err{border-color:var(--err)!important;background:var(--err-bg)!important}
+/* Messages */
+.msg{padding:12px 14px;border-radius:10px;margin:10px 0;border-left:6px solid}
 .msg.ok{background:var(--ok-bg);border-color:var(--ok);color:#0f3d21}
 .msg.err{background:var(--err-bg);border-color:var(--err);color:#7a1010}
 .msg.warn{background:var(--warn-bg);border-color:var(--warn);color:#5a3600}
-.msg.info{background:#eaf0ff;border-color:var(--primary);color:#13306f}
-/* Barre du haut */
-#topbar{background:#14213d;color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
-#topbar h1{font-size:1.2rem;margin:0}
-#topbar .status{font-size:.95rem;color:#e6ebf5}
+.msg.info{background:var(--primary-soft);border-color:var(--primary);color:#13306f}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--ok);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;animation:toastin .25s ease-out}
+.toast.warn{background:var(--warn)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Avatars */
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);color:#fff;font-weight:800}
+.avatar.sm{width:28px;height:28px;font-size:15px;border-width:2px}
+.avatar.lg{width:64px;height:64px;font-size:36px}
+.avatar.xl{width:140px;height:140px;font-size:84px;border-width:6px}
+/* ============ Barre du haut ============ */
+#topbar{background:var(--navy);color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between;position:sticky;top:0;z-index:20}
+#topbar h1{font-size:1.15rem;margin:0;white-space:nowrap}
+.turninfo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:.95rem}
+.turninfo .bar{display:inline-block;width:120px;height:10px;background:#33456e;border-radius:99px;overflow:hidden}
+.turninfo .bar i{display:block;height:100%;background:#7fb0ff}
+.pill{background:#24365e;border-radius:99px;padding:4px 12px;white-space:nowrap}
 #topbar nav{display:flex;flex-wrap:wrap;gap:6px}
-#topbar .btn{background:transparent;color:#fff;border-color:#9fb3e0}
+#topbar .btn{background:transparent;color:#fff;border-color:#5f77ad;font-size:.95rem;padding:6px 12px}
 #topbar .btn:hover{background:#22345c}
-#topbar .btn[aria-current=page]{background:#fff;color:#14213d}
-main{padding:14px;max-width:1400px;margin:0 auto}
-/* Plateau */
-.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-@media (max-width:1050px){.game{grid-template-columns:1fr}}
-.board{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:3px;width:min(100%,82vh);min-width:300px;aspect-ratio:1/1;margin:0 auto;background:#14213d;padding:3px;border-radius:12px}
-.cell{background:#fff;position:relative;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;font-size:clamp(10px,1.6vw,13px);line-height:1.15;padding:0 3px 2px;border:3px solid transparent}
-.cell .band{height:14%;min-height:6px;margin:0 -3px 2px}
+#topbar .btn[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+main{padding:16px;max-width:1440px;margin:0 auto}
+/* ============ Mise en place ============ */
+.setup{max-width:980px;margin:0 auto}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 18px;flex-wrap:wrap}
+.steps li{flex:1 1 160px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#e4e8f1;color:var(--muted);font-weight:600}
+.steps li .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-weight:800}
+.steps li[aria-current=step]{background:var(--primary);color:#fff}
+.steps li[aria-current=step] .n{color:var(--primary)}
+.steps li.done{background:var(--ok-bg);color:var(--ok)}
+.count-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+@media (max-width:600px){.count-grid{grid-template-columns:repeat(3,1fr)}}
+.count-btn{min-height:110px;border-radius:16px;border:3px solid var(--line);background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;color:var(--muted)}
+.count-btn .big{font-size:2.4rem;font-weight:800;color:var(--text)}
+.count-btn[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.count-btn[aria-pressed=true] .big{color:var(--primary)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.slot{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+.slot small{display:block;color:var(--muted);font-weight:600}
+.slot strong{display:block}
+.slot .empty{color:var(--muted);font-style:italic;font-weight:500}
+.slot[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft)}
+.names-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:12px 0 18px}
+.name-chip{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;text-align:left}
+.name-chip .emo{font-size:26px;line-height:1}
+.name-chip:hover:not([disabled]){border-color:var(--primary);background:var(--primary-soft)}
+.name-chip[aria-pressed=true]{border-color:var(--primary);background:var(--primary);color:#fff}
+.name-chip[disabled]{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch-btn{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #9aa3b5;cursor:pointer;position:relative}
+.swatch-btn[aria-pressed=true]{box-shadow:0 0 0 4px var(--text)}
+.swatch-btn[aria-pressed=true]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px}
+.swatch-btn[disabled]{cursor:not-allowed;border-style:dashed;font-size:22px;display:inline-flex;align-items:center;justify-content:center}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper output{font-size:1.5rem;font-weight:800;min-width:6.5em;text-align:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets .btn[aria-pressed=true],.seg .btn[aria-pressed=true]{background:var(--primary);color:#fff}
+.seg{display:flex;gap:0;margin-bottom:12px}
+.seg .btn{border-radius:0;flex:1}
+.seg .btn:first-child{border-radius:10px 0 0 10px}
+.seg .btn:last-child{border-radius:0 10px 10px 0;border-left:none}
+.mode-card{display:flex;gap:12px;align-items:flex-start;padding:12px;border:3px solid var(--line);border-radius:14px;cursor:pointer;background:#fff;text-align:left;width:100%;margin-bottom:8px}
+.mode-card[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft)}
+.mode-card .emo{font-size:28px}
+.wizard-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+/* ============ Plateau ============ */
+.game{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}
+@media (max-width:1100px){.game{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:4px;width:min(100%,calc(100vh - 110px));min-width:300px;aspect-ratio:1/1;margin:0 auto;background:var(--navy);padding:4px;border-radius:16px;box-shadow:var(--shadow)}
+.cell{background:#fff;position:relative;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;font-size:clamp(10px,1.45vw,13px);line-height:1.15;padding:0 4px 3px;border:3px solid transparent}
+.cell .band{height:15%;min-height:7px;margin:0 -4px 3px}
 .cell .cname{font-weight:700}
-.cell .cprice{color:#333}
-.cell.corner{background:#fdf7e3}
-.cell.special{background:#eef3fb}
-.cell.chance{background:#f3ecfb}
-.cell .owner{position:absolute;right:2px;top:16%;font-size:.85em;font-weight:700;color:#fff;border-radius:4px;padding:0 3px}
+.cell .cprice{color:#333;font-variant-numeric:tabular-nums}
+.cell .cicon{font-size:1.7em;line-height:1;margin-top:4px}
+.cell.corner{background:#fff6dc}
+.cell.special{background:#edf2fb}
+.cell.chance{background:#f2eafc}
+.cell .owner{position:absolute;right:2px;top:17%}
+.cell.owned .cname,.cell.owned .cprice{padding-right:30px}
 .cell .pawns{margin-top:auto;display:flex;flex-wrap:wrap;gap:2px}
-.pawn{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.9em;border-radius:50%;color:#fff;font-weight:800;font-size:.85em;border:2px solid #fff;box-shadow:0 0 0 1px #000}
-.pawn.moving{transform:scale(1.25);transition:transform .1s}
-.center{grid-row:2/var(--n);grid-column:2/var(--n);background:#fbfcfe;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;gap:10px}
-.center .logo{font-size:clamp(18px,3vw,34px);font-weight:800;color:#14213d;letter-spacing:.5px}
-.center .date{font-size:clamp(13px,1.6vw,18px);font-weight:600}
-.dice{display:flex;gap:14px}
-.die{width:clamp(44px,6vw,64px);height:clamp(44px,6vw,64px);background:#fff;border:3px solid #222;border-radius:12px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px}
+.cell .pawns .avatar{width:2.3em;height:2.3em;font-size:1.25em;border-width:2px}
+.cell.landed{box-shadow:inset 0 0 0 4px var(--focus);animation:pulse 1.4s ease-in-out 2}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 7px var(--focus)}}
+.pawn-moving{transform:scale(1.2);transition:transform .1s}
+.center{grid-row:2/var(--n);grid-column:2/var(--n);background:radial-gradient(circle at 50% 40%,#fff,#eef2fa);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;gap:12px}
+.center .logo{font-size:clamp(20px,3.2vw,38px);font-weight:850;color:var(--navy);letter-spacing:.3px}
+.center .logo span{color:var(--primary)}
+.center .date{font-size:clamp(13px,1.6vw,18px);font-weight:650;background:#fff;border:1px solid var(--line);padding:4px 14px;border-radius:99px}
+.center .result{font-size:clamp(13px,1.6vw,17px)}
+.dice{display:flex;gap:16px}
+.die{width:clamp(46px,6.5vw,72px);height:clamp(46px,6.5vw,72px);background:#fff;border:3px solid #222;border-radius:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-shadow:0 4px 0 #222}
 .pip{width:70%;height:70%;border-radius:50%;align-self:center;justify-self:center}
 .pip.on{background:#111}
-.rolling{animation:shake .5s infinite}
-@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-14deg) translateY(-4px)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg) translateY(2px)}100%{transform:rotate(0)}}
-@media (prefers-reduced-motion:reduce){.rolling{animation:none}.pawn.moving{transition:none}}
-.players-list{list-style:none;margin:0;padding:0}
-.players-list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e3e6ec}
-.players-list li.active{font-weight:700}
-.swatch{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;flex:none}
-.log{list-style:none;padding:0;margin:0;font-size:.92rem;max-height:240px;overflow:auto}
-.log li{padding:4px 0;border-bottom:1px dashed #dde1e8}
-/* Écran de passage */
-.pass{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;border-radius:16px;padding:30px;gap:18px}
-.pass h2{font-size:clamp(26px,4vw,44px)}
+.rolling{animation:shake .45s infinite}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-16deg) translateY(-6px)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg) translateY(2px)}100%{transform:rotate(0)}}
+.turn-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.turn-head h2{margin:0}
+.turn-head small{display:block;color:var(--muted);font-weight:600}
+.events{list-style:none;margin:0 0 12px;padding:0}
+.events li{padding:8px 10px;background:#f6f8fc;border-radius:10px;margin-bottom:6px;border-left:4px solid var(--primary)}
+.who{list-style:none;padding:0;margin:0 0 14px}
+.who li{display:flex;align-items:center;gap:10px;padding:6px 0}
+.prop-card{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px}
+.prop-card .head{padding:14px;color:#fff;font-weight:800;font-size:1.15rem;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.prop-card .body{padding:12px 14px}
+.prop-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.prop-card dt{color:var(--muted)} .prop-card dd{margin:0;font-weight:700;text-align:right}
+.choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
+.choice small{font-weight:500;opacity:.9}
+.company{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px}
+.company.active{background:var(--primary-soft)}
+.company .props{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.company .props i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.3)}
+.log{list-style:none;padding:0;margin:8px 0 0;font-size:.92rem;max-height:260px;overflow:auto}
+.log li{padding:5px 0;border-bottom:1px dashed #dde1e8}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+/* ============ Écran de passage ============ */
+.pass{min-height:calc(100vh - 120px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;border-radius:20px;padding:30px;gap:16px}
+.pass .label{font-size:1.2rem;opacity:.95;font-weight:600}
+.pass h2{font-size:clamp(30px,5vw,54px);margin:0}
 .pass p{font-size:1.15rem;max-width:640px}
-.pass .btn{background:#fff;color:#111;border-color:#fff;font-size:1.25rem;min-height:60px;padding:12px 30px}
-/* Journal */
-.statement{background:#fffbea;border:2px solid #e3c55b;border-radius:10px;padding:14px;font-size:1.1rem;margin-bottom:12px}
+.pass .btn{background:#fff;color:#111;border-color:#fff;font-size:1.3rem;min-height:64px;padding:12px 34px}
+/* ============ Journal ============ */
+.entry-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media (max-width:1100px){.entry-layout{grid-template-columns:1fr}.wide-only{display:none!important}}
+@media (min-width:1101px){.narrow-only{display:none!important}}
+.queue-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.qchip{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:#e4e8f1;font-size:.9rem;font-weight:600}
+.qchip.now{background:var(--primary);color:#fff}
+.statement{background:#fffbea;border:2px solid #e3c55b;border-radius:12px;padding:14px 16px;font-size:1.12rem;margin-bottom:12px}
+.statement .hl{background:#ffe58a;padding:0 3px;border-radius:4px}
+.statement .when{display:block;margin-top:6px;font-size:.95rem;color:var(--muted)}
+.dots{letter-spacing:3px;font-size:1.1rem;color:var(--primary)}
 .tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;background:#fff}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
-th{background:#eef1f6}
-td.num,th.num{text-align:right;white-space:nowrap}
-table.journal input.acct{width:5.2em;text-align:center}
-table.journal input.amt{width:8em;text-align:right}
-table.journal .aname{display:inline-block;min-width:12em}
+th{background:#eef1f6;font-weight:700}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.journal td{border-left:none;border-right:none}
+table.journal input.acct{width:4.6em;text-align:center;font-weight:700}
+table.journal input.amt{width:8.5em;text-align:right;font-variant-numeric:tabular-nums}
+.acct-wrap{display:flex;gap:4px;align-items:center}
+table.journal .aname{display:inline-block;min-width:11em}
 table.journal tr.credit .aname{padding-left:2.5em}
-table.journal tr.credit td.nm{padding-left:1.5em}
-.aname.unknown{color:var(--err);font-weight:600}
-.totals td{font-weight:700;background:#f6f7fa}
+table.journal tr.active-row{background:#f5f8ff}
+table.journal tr.flag{background:#fff1f1;box-shadow:inset 5px 0 0 var(--err)}
+.aname.unknown{color:var(--err);font-weight:700}
+.bdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.b1{background:var(--b1)}.b2{background:var(--b2)}.b3{background:var(--b3)}.b4{background:var(--b4)}.b6{background:var(--b6)}
+.totals td{font-weight:800;background:#f6f7fa}
 .totals .bad{color:var(--err)}
-.key{border:2px dashed var(--ok);background:var(--ok-bg);border-radius:10px;padding:10px;margin:10px 0}
+.totals .good{color:var(--ok)}
+.totals.flag td{background:#fff1f1}
+.key{border:2px dashed var(--ok);background:var(--ok-bg);border-radius:12px;padding:12px;margin:10px 0}
 .jrn td.indent{padding-left:2.6em}
 .jrn .expl td{font-style:italic;color:var(--muted);border-top:none}
-/* Comptes en T */
+.plan-side{position:sticky;top:74px;max-height:calc(100vh - 90px);overflow:auto}
+.plan-group{margin-bottom:10px}
+.plan-group h4{margin:6px 0;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.acct-pick{display:flex;width:100%;gap:10px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left;margin-bottom:4px}
+.acct-pick:hover{background:var(--primary-soft);border-color:var(--primary)}
+.acct-pick b{min-width:2.4em;font-variant-numeric:tabular-nums}
+.plan-group.g1 .acct-pick{border-left:5px solid var(--b1)}.plan-group.g2 .acct-pick{border-left:5px solid var(--b2)}.plan-group.g3 .acct-pick{border-left:5px solid var(--b3)}.plan-group.g4 .acct-pick{border-left:5px solid var(--b4)}.plan-group.g6 .acct-pick{border-left:5px solid var(--b6)}
+/* ============ Comptes en T, états ============ */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.taccount{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.taccount{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
 .taccount h4{text-align:center;margin:0 0 6px;border-bottom:3px solid #222;padding-bottom:4px}
 .tcols{display:grid;grid-template-columns:1fr 1fr}
 .tcols>div{padding:2px 6px;font-size:.92rem}
 .tcols>div:first-child{border-right:3px solid #222}
-.tline{display:flex;justify-content:space-between;gap:6px}
+.tline{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}
 .ttot{border-top:1px solid #555;margin-top:4px;padding-top:2px;font-weight:700}
 .solde{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .solde input{width:8em;text-align:right}
-.mark{font-weight:700;margin-left:4px}
+.mark{font-weight:800;margin-left:4px}
 .mark.ok{color:var(--ok)} .mark.err{color:var(--err)}
-.field-ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
-.field-err{border-color:var(--err)!important;background:var(--err-bg)!important}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tabs .btn[aria-selected=true]{background:var(--primary);color:#fff}
 .state-table input{width:9em;text-align:right}
 .state-table td.lbl{width:60%}
-.state-table tr.total td{font-weight:700;border-top:2px solid #333}
-/* Modale */
+.state-table tr.total td{font-weight:800;border-top:2px solid #333}
+.endsteps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.endsteps .btn{border-radius:99px}
+.endsteps .btn[aria-current=step]{background:var(--primary);color:#fff}
+.endsteps .btn.done:not([aria-current=step]){border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+/* ============ Résultats ============ */
+.podium{list-style:none;padding:0;margin:0}
+.podium li{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;margin-bottom:6px;background:#f6f8fc}
+.podium li:first-child{background:#fff6d6;border:2px solid #e3b400}
+.podium .medal{font-size:28px;width:36px;text-align:center}
+.podium .val{margin-left:auto;font-weight:800;text-align:right}
+/* ============ Modale ============ */
 .overlay{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:20px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--ok);color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 14px}
-legend{font-weight:700;padding:0 6px}
-.player-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
-.player-row input[type=text]{flex:1 1 180px}
-.radio{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
-.radio input{width:22px;height:22px}
-.progress{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.progress span{padding:4px 10px;border-radius:999px;background:#e6e9f0;font-size:.9rem}
-.progress span.done{background:var(--ok-bg);color:var(--ok);font-weight:700}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.menu-list .btn{justify-content:flex-start;width:100%}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   #topbar,.noprint,.btn{display:none!important}
-  body{background:#fff}
-  main{padding:0}
-  .card{border:none;padding:0}
+  body{background:#fff} main{padding:0} .card{border:none;box-shadow:none;padding:0}
 }
 </style>
 </head>
@@ -186,6 +300,24 @@ const CONFIG = {
     { nom: 'Vert', code: '#1b6e36' }, { nom: 'Violet', code: '#6b3fa0' },
     { nom: 'Orange brûlé', code: '#a14a00' }, { nom: 'Sarcelle', code: '#00687a' },
     { nom: 'Anthracite', code: '#3d4451' }, { nom: 'Framboise', code: '#a3175f' }
+  ],
+
+  // Noms offerts aux joueurs (aucune saisie libre). L'entreprise s'appellera « Gestion [nom] ».
+  // On peut ajouter, retirer ou modifier des noms ; l'emoji sert de pion.
+  nomsParPage: 12, // nombre de noms affichés à la fois (bouton « Autres noms » pour en voir d'autres)
+  nomsJoueurs: [
+    { nom: 'Castor Agile', emoji: '🦫' }, { nom: 'Hibou Sage', emoji: '🦉' }, { nom: 'Renard Futé', emoji: '🦊' },
+    { nom: 'Loutre Joyeuse', emoji: '🦦' }, { nom: 'Ours Brave', emoji: '🐻' }, { nom: 'Raton Malin', emoji: '🦝' },
+    { nom: 'Écureuil Vif', emoji: '🐿️' }, { nom: 'Lièvre Pressé', emoji: '🐇' }, { nom: 'Tortue Sereine', emoji: '🐢' },
+    { nom: 'Baleine Douce', emoji: '🐋' }, { nom: 'Faucon Alerte', emoji: '🦅' }, { nom: 'Panda Poli', emoji: '🐼' },
+    { nom: 'Hérisson Curieux', emoji: '🦔' }, { nom: 'Loup Loyal', emoji: '🐺' }, { nom: 'Cerf Élégant', emoji: '🦌' },
+    { nom: 'Grenouille Agile', emoji: '🐸' }, { nom: 'Abeille Active', emoji: '🐝' }, { nom: 'Manchot Rieur', emoji: '🐧' },
+    { nom: 'Canard Calme', emoji: '🦆' }, { nom: 'Pieuvre Habile', emoji: '🐙' }, { nom: 'Papillon Léger', emoji: '🦋' },
+    { nom: 'Dauphin Rapide', emoji: '🐬' }, { nom: 'Lion Fier', emoji: '🦁' }, { nom: 'Tigre Zen', emoji: '🐯' },
+    { nom: 'Koala Tranquille', emoji: '🐨' }, { nom: 'Girafe Géniale', emoji: '🦒' }, { nom: 'Éléphant Patient', emoji: '🐘' },
+    { nom: 'Perroquet Bavard', emoji: '🦜' }, { nom: 'Chat Rusé', emoji: '🐱' }, { nom: 'Chien Fidèle', emoji: '🐶' },
+    { nom: 'Lapin Prudent', emoji: '🐰' }, { nom: 'Souris Discrète', emoji: '🐭' }, { nom: 'Cheval Fougueux', emoji: '🐴' },
+    { nom: 'Licorne Rêveuse', emoji: '🦄' }, { nom: 'Escargot Tenace', emoji: '🐌' }, { nom: 'Coccinelle Polie', emoji: '🐞' }
   ],
 
   // Plan comptable. {nom} = nom du joueur. role : sert aux états financiers.
@@ -351,9 +483,6 @@ function bloc(no) { return Math.floor(no / 100); }
 function acctName(no, playerName) { const c = PLAN.get(no); return c ? c.nom.replace('{nom}', playerName) : null; }
 function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] === undefined ? m : (typeof vars[k] === 'number' ? fmt(vars[k]) : vars[k])); }
 function rentOf(price) { return Math.round(price * CONFIG.regles.tauxLoyer / 50) * 50; }
-function initials(name) { return (name || '?').trim().slice(0, 2); }
-// Étiquette de pion unique : 2 premières lettres, ou 1re lettre + numéro si deux joueurs se ressemblent
-function pawnLabel(i) { const a = initials(S.players[i].name).toLowerCase(); const dup = S.players.some((q, k) => k !== i && initials(q.name).toLowerCase() === a); return dup ? S.players[i].name.trim().charAt(0) + (i + 1) : initials(S.players[i].name); }
 function acctsOfBloc(b) { return CONFIG.comptes.filter(c => bloc(c.no) === b && !c.role).map(c => c.no); }
 // Solde « naturel » : positif du côté normal du compte
 function isDebitNature(no) { const b = bloc(no); return b === 1 || b === 6 || no === ROLE('prelevements'); }
@@ -369,14 +498,15 @@ function newGame(opts) {
     owner: CONFIG.plateau.map(() => null),
     owes: Array.from({ length: n }, () => Array(n).fill(0)), // owes[a][b] = montant que a doit à b
     log: [],
-    players: opts.players.map(p => ({ name: p.name, company: 'Gestion ' + p.name, color: p.color, pos: 0, ledger: {}, totDr: 0, totCr: 0, journal: [], records: [], end: {} }))
+    recent: [],
+    players: opts.players.map(p => ({ name: p.name, emoji: p.emoji || '', company: 'Gestion ' + p.name, color: p.color, pos: 0, ledger: {}, totDr: 0, totCr: 0, journal: [], records: [], end: {} }))
   };
   s.players.forEach((p, i) => addEntry(s, i, 0, { montant: opts.invest }));
   addLog(s, 'La partie commence le ' + fmtDate(0) + '. Chaque joueur inscrit d’abord son investissement initial.');
   return s;
 }
 function currentDay(s) { return (s.turn - 1) * CONFIG.regles.joursParTour; }
-function addLog(s, t) { s.log.push(t); if (s.log.length > 150) s.log.shift(); }
+function addLog(s, t) { s.log.push(t); if (s.log.length > 150) s.log.shift(); if (s.recent) { s.recent.push(t); if (s.recent.length > 12) s.recent.shift(); } }
 function bal(s, p, acct) { return s.players[p].ledger[acct] || 0; }
 function company(s, i) { return s.players[i].company; }
 function post(s, p, lines) {
@@ -429,6 +559,7 @@ function roll(s, d1, d2, rng) {
   if (!canRoll(s)) throw new Error('Lancer interdit');
   const p = s.current, pl = s.players[p], n = CONFIG.plateau.length;
   const from = pl.pos, total = d1 + d2, to = (from + total) % n;
+  s.recent = [];
   pl.pos = to; s.rolled = true; s.lastRoll = [d1, d2]; s.lastLanding = to;
   addLog(s, pl.name + ' obtient ' + d1 + ' + ' + d2 + ' = ' + total + ' et arrive sur « ' + CONFIG.plateau[to].nom + ' ».');
   if (from + total >= n) {
@@ -632,7 +763,8 @@ function submitEntry(s, given) {
   if (item.attempts === 1) message = MESSAGES[res.code];
   else if (item.attempts === 2) message = MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
   else message = 'Recopie exactement le corrigé pour continuer. ' + MESSAGES[res.code] + ' ' + hintFor(res, item, pl.name);
-  return { status: 'retry', message, showKey: item.attempts >= 3 };
+  // detail : sert à surligner la ligne fautive à partir du 2e essai (mode guidé)
+  return { status: 'retry', message, showKey: item.attempts >= 3, detail: item.attempts >= 2 ? res : null };
 }
 
 /* -------------------- Livres de l'élève et fin de partie -------------------- */
@@ -880,75 +1012,83 @@ function autotest(nGames) {
 function resolveSquareAt(s, p, pos) { s.players[p].pos = pos; resolveSquare(s, p, Math.random); }
 function forceCard(s, p, op) { const c = chanceCandidates(s, p, Math.random).find(x => x.card.op === op); if (!c) throw new Error('Carte ' + op + ' impossible'); c.fn(); }
 
+
 /* =============================== INTERFACE =============================== */
 let S = null;
-const ui = { view: 'board', holder: null, bookPlayer: 0, bookTab: 'journal', animating: false, animPos: null, dice: [1, 1], focus: true, storageOk: true };
+const ui = { view: 'board', holder: null, bookPlayer: 0, bookTab: 'journal', animating: false, animPos: null, dice: [1, 1], focus: true, storageOk: true, setup: null, activeRow: 0, activeField: 'acct', endStep: 0, pickModal: null, pickRow: null };
 const $ = sel => document.querySelector(sel);
-function save() {
-  if (!S) return;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); ui.storageOk = true; }
-  catch (e) { ui.storageOk = false; }
+const STEPS_END = [{ k: 't', l: 'Comptes en T' }, { k: 'tb', l: 'Balance' }, { k: 'is', l: 'Résultats' }, { k: 'ce', l: 'Capitaux propres' }, { k: 'bs', l: 'Bilan' }];
+
+/* ----- Petits composants ----- */
+function hexToRgba(hex, a) { const h = String(hex).replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function initialsOf(name) { return String(name || '?').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+function avatar(pl, size) { return '<span class="avatar ' + (size || '') + '" style="background:' + pl.color + '" aria-hidden="true">' + esc(pl.emoji || initialsOf(pl.name)) + '</span>'; }
+function richText(t) { return esc(t).replace(/(−?\d{1,3}(?:\u00A0\d{3})*\u00A0\$)/g, '<strong class="hl">$1</strong>'); }
+function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
+function dieHTML(v, id) {
+  const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
+  let h = '<div class="die" id="' + id + '" role="img" aria-label="Dé : ' + v + '">'; for (let k = 0; k < 9; k++) h += '<span class="pip' + (on.indexOf(k) >= 0 ? ' on' : '') + '"></span>'; return h + '</div>';
 }
-function load() {
-  try { const t = localStorage.getItem(STORAGE_KEY); if (!t) return null; const d = JSON.parse(t); return validGame(d) ? d : null; }
-  catch (e) { ui.storageOk = false; return null; }
-}
+
+/* ----- Sauvegarde ----- */
+function save() { if (!S) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); ui.storageOk = true; } catch (e) { ui.storageOk = false; } }
+function load() { try { const t = localStorage.getItem(STORAGE_KEY); if (!t) return null; const d = JSON.parse(t); return validGame(d) ? d : null; } catch (e) { ui.storageOk = false; return null; } }
 function validGame(d) { return d && d.version === 1 && Array.isArray(d.players) && d.players.length >= 2 && Array.isArray(d.queue) && typeof d.phase === 'string'; }
 function announce(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); }
 function toast(t, kind) {
   document.querySelectorAll('.toast').forEach(x => x.remove());
-  const d = document.createElement('div'); d.className = 'toast'; if (kind === 'warn') d.style.background = '#8a5300';
+  const d = document.createElement('div'); d.className = 'toast' + (kind === 'warn' ? ' warn' : '');
   d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d);
-  setTimeout(() => d.remove(), 2200);
+  setTimeout(() => d.remove(), 2600);
 }
 function go(view) { ui.view = view; ui.focus = true; render(); }
 
 /* ----- Modales ----- */
 function modal(title, html, buttons, opts) {
   opts = opts || {};
-  const root = $('#modal-root');
-  const prev = document.activeElement;
+  const root = $('#modal-root'); const prev = document.activeElement;
   const ov = document.createElement('div'); ov.className = 'overlay';
   ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">' + esc(title) + '</h2><div class="mbody">' + html + '</div><div class="row" style="margin-top:16px;justify-content:flex-end"></div></div>';
-  const bar = ov.querySelector('.row');
-  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
+  const bar = ov.querySelector('.row:last-child');
+  let closed = false;
+  const close = (noRestore) => { if (closed) return; closed = true; ov.remove(); document.removeEventListener('keydown', onKey); if (!noRestore && prev && prev.focus) prev.focus(); if (opts.onClose) opts.onClose(); };
   (buttons || [{ label: 'Fermer' }]).forEach(b => {
     const btn = document.createElement('button'); btn.className = 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''); btn.textContent = b.label;
     btn.addEventListener('click', () => { close(); if (b.action) b.action(); }); bar.appendChild(btn);
   });
   const onKey = e => {
-    if (e.key === 'Escape' && !opts.noEscape) close();
-    if (e.key === 'Tab') { const f = ov.querySelectorAll('button,input,select,textarea,a[href]'); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { const f = [...ov.querySelectorAll('button:not([disabled]),input,select,textarea,a[href],summary')]; if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   };
   document.addEventListener('keydown', onKey);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
   root.appendChild(ov);
-  const fb = ov.querySelector('.mbody button, .mbody input') || bar.querySelector('.btn.primary') || bar.querySelector('.btn'); if (fb) fb.focus();
+  const fb = bar.querySelector('.btn.primary') || ov.querySelector('.mbody button') || bar.querySelector('.btn'); if (fb) fb.focus();
   return { close, el: ov };
 }
-function confirmBox(title, text, okLabel, action, danger) {
-  modal(title, '<p>' + esc(text) + '</p>', [{ label: 'Annuler' }, { label: okLabel, primary: !danger, danger: !!danger, action }]);
-}
+function confirmBox(title, text, okLabel, action, danger) { modal(title, '<p>' + esc(text) + '</p>', [{ label: 'Annuler' }, { label: okLabel, primary: !danger, danger: !!danger, action }]); }
 
 /* ----- Barre du haut ----- */
 function renderTopbar() {
   const tb = $('#topbar');
-  let status = '';
+  let mid = '';
+  if (S && S.phase === 'play') {
+    const n = S.players.length, pct = Math.round(((S.turn - 1) * n + S.current) / (S.tours * n) * 100);
+    mid = '<div class="turninfo"><strong>Tour ' + S.turn + ' / ' + S.tours + '</strong><span class="bar" role="progressbar" aria-label="Progression de la partie" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></span><span class="pill">📅 ' + esc(fmtDate(currentDay(S))) + '</span><span class="pill">' + (S.mode === 'examen' ? '📝 Mode examen' : '🧭 Mode guidé') + '</span></div>';
+  } else if (S && S.phase === 'end') mid = '<div class="turninfo"><span class="pill">🏁 Fin de partie : travaux de ' + esc(S.players[S.endIndex].name) + '</span></div>';
+  else if (S) mid = '<div class="turninfo"><span class="pill">🏆 Résultats</span></div>';
+  const items = [];
   if (S) {
-    if (S.phase === 'play') status = 'Tour ' + S.turn + ' sur ' + S.tours + ' · ' + fmtDate(currentDay(S)) + ' · Au tour de ' + S.players[S.current].name + (S.mode === 'examen' ? ' · Mode examen' : ' · Mode guidé');
-    else if (S.phase === 'end') status = 'Fin de partie · travaux de ' + S.players[S.endIndex].name;
-    else status = 'Résultats de la partie';
+    items.push(['go', 'board', S.phase === 'play' ? '🎲 Plateau' : (S.phase === 'end' ? '🏁 Fin de partie' : '🏆 Résultats')]);
+    items.push(['go', 'book', '📒 Livres']);
   }
-  const nav = [];
-  if (S) {
-    const main = S.phase === 'play' ? 'board' : (S.phase === 'end' ? 'endwork' : 'results');
-    const mainLabel = S.phase === 'play' ? 'Plateau' : (S.phase === 'end' ? 'Fin de partie' : 'Résultats');
-    nav.push(['go', main, mainLabel]);
-    nav.push(['go', 'book', 'Livres']);
-  }
-  nav.push(['go', 'plan', 'Plan comptable']);
-  nav.push(['menu', '', 'Menu']);
-  tb.innerHTML = '<div><h1>' + esc(CONFIG.titre) + '</h1><div class="status">' + esc(status) + '</div></div><nav aria-label="Navigation principale">' +
-    nav.map(n => '<button class="btn small" data-act="' + n[0] + '" data-v="' + n[1] + '"' + ((n[0] === 'go' && (ui.view === n[1] || (n[1] !== 'book' && n[1] !== 'plan' && ui.view !== 'book' && ui.view !== 'plan'))) ? ' aria-current="page"' : '') + '>' + esc(n[2]) + '</button>').join('') + '</nav>';
+  items.push(['go', 'plan', '📋 Plan comptable']);
+  items.push(['menu', '', '☰ Menu']);
+  const isMain = ui.view !== 'book' && ui.view !== 'plan';
+  tb.innerHTML = '<h1>🏘️ ' + esc(CONFIG.titre) + '</h1>' + mid + '<nav aria-label="Navigation principale">' + items.map(n => {
+    const cur = n[0] === 'go' && ((n[1] === 'board' && isMain) || n[1] === ui.view);
+    return '<button class="btn" data-act="' + n[0] + '" data-v="' + n[1] + '"' + (cur ? ' aria-current="page"' : '') + '>' + n[2] + '</button>';
+  }).join('') + '</nav>';
 }
 
 /* ----- Rendu principal ----- */
@@ -957,131 +1097,189 @@ function render() {
   const app = $('#app');
   if (!S) renderSetup(app);
   else if (ui.view === 'plan') renderPlan(app);
-  else if (ui.view === 'book') renderBook(app, false);
+  else if (ui.view === 'book') renderBook(app);
   else if (S.phase === 'results') renderResults(app);
   else if (S.phase === 'end') renderEndWork(app);
   else if (S.queue.length && ui.view === 'entry') renderEntry(app);
   else { ui.view = 'board'; renderBoard(app); }
   if (!ui.storageOk) app.insertAdjacentHTML('afterbegin', '<div class="msg warn" role="alert">La sauvegarde automatique n’est pas disponible dans ce navigateur. Utilisez « Exporter la partie » régulièrement.</div>');
-  if (ui.focus) { ui.focus = false; const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: false }); } }
+  if (ui.focus) {
+    ui.focus = false;
+    const t = app.querySelector('[data-primary]:not([disabled])') || app.querySelector('h2');
+    if (t) { if (t.tagName === 'H2') t.setAttribute('tabindex', '-1'); t.focus(); }
+  }
 }
 
-/* ----- Écran de départ ----- */
+/* =========================== MISE EN PLACE =========================== */
+function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newOffer(u) { const used = u ? u.slots.map(s => s.name) : []; return shuffled(CONFIG.nomsJoueurs.filter(x => used.indexOf(x.nom) < 0)).slice(0, CONFIG.nomsParPage); }
+function newSetup() {
+  const u = { step: 1, n: 3, active: 0, slots: Array.from({ length: 6 }, (_, i) => ({ name: null, emoji: null, color: i })), invest: CONFIG.regles.investissementDefaut, dur: 'tours', tours: CONFIG.regles.toursDefaut, endDay: 17, endMonth: 0, mode: 'guide' };
+  u.offer = newOffer(u); return u;
+}
+function setupToursFromDate(u) { const d = dmToDay(u.endDay, u.endMonth); return d === null ? null : Math.min(CONFIG.regles.toursMax, Math.floor(d / CONFIG.regles.joursParTour) + 1); }
+function slotPl(s) { return { name: s.name || '?', emoji: s.emoji || '?', color: CONFIG.couleursJoueurs[s.color].code }; }
 function renderSetup(app) {
-  const def = CONFIG.regles;
-  const colors = CONFIG.couleursJoueurs;
-  const playerRows = n => { let h = ''; for (let i = 0; i < n; i++) h += '<div class="player-row"><span class="swatch" id="sw' + i + '" style="background:' + colors[i].code + '"></span><label for="pn' + i + '">Joueur ' + (i + 1) + '</label><input type="text" id="pn' + i + '" maxlength="20" placeholder="Prénom" autocomplete="off"><label for="pc' + i + '" class="sr-only">Couleur du joueur ' + (i + 1) + '</label><select id="pc' + i + '" data-i="' + i + '">' + colors.map((c, k) => '<option value="' + k + '"' + (k === i ? ' selected' : '') + '>' + esc(c.nom) + '</option>').join('') + '</select></div>'; return h; };
-  let dayOpts = ''; for (let j = 1; j <= 31; j++) dayOpts += '<option value="' + j + '"' + (j === 17 ? ' selected' : '') + '>' + j + '</option>';
-  const monthOpts = MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
-  app.innerHTML = '<div class="card"><h2>Nouvelle partie</h2><p>Chaque joueur dirige une entreprise de services de gestion immobilière. Après chaque opération, chaque joueur concerné inscrit l’écriture dans son journal général avant que la partie continue.</p>' +
-    '<form id="setup" novalidate><div class="grid2"><fieldset><legend>Joueurs</legend><label for="np">Nombre de joueurs</label> <select id="np">' + [2, 3, 4, 5, 6].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><div id="prows" style="margin-top:12px">' + playerRows(3) + '</div><p class="muted">Le nom de l’entreprise sera « Gestion [prénom] ».</p></fieldset>' +
-    '<div><fieldset><legend>Investissement de départ</legend><label for="inv">Montant investi par chaque propriétaire ($)</label><br><input type="number" id="inv" min="1000" step="50" value="' + def.investissementDefaut + '"></fieldset>' +
-    '<fieldset><legend>Durée</legend><label class="radio"><input type="radio" name="dur" value="tours" checked> Nombre de tours</label><input type="number" id="ntours" min="1" max="' + def.toursMax + '" value="' + def.toursDefaut + '" aria-label="Nombre de tours"><label class="radio"><input type="radio" name="dur" value="date"> Fin à une date du calendrier de jeu</label><div class="row"><select id="ed" aria-label="Jour de fin">' + dayOpts + '</select><select id="em" aria-label="Mois de fin">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div><p class="muted">Début : ' + fmtDate(0) + '. Chaque tour complet avance de ' + def.joursParTour + ' jours.</p></fieldset>' +
-    '<fieldset><legend>Mode de correction</legend><label class="radio"><input type="radio" name="mode" value="guide" checked> Guidé : correction immédiate en 3 niveaux</label><label class="radio"><input type="radio" name="mode" value="examen"> Examen : aucun indice, corrigé à la fin</label></fieldset></div></div>' +
-    '<div id="setup-err"></div><div class="row"><button type="submit" class="btn primary big">Commencer la partie</button><button type="button" class="btn" data-act="import">Importer une partie</button></div></form></div>';
-  $('#np').addEventListener('change', e => { $('#prows').innerHTML = playerRows(+e.target.value); });
-  $('#prows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { $('#sw' + e.target.dataset.i).style.background = colors[+e.target.value].code; } });
-  $('#setup').addEventListener('submit', e => {
-    e.preventDefault();
-    const n = +$('#np').value, players = [], errs = [];
-    const usedC = new Set(), usedN = new Set();
-    for (let i = 0; i < n; i++) {
-      const name = $('#pn' + i).value.trim(); const c = +$('#pc' + i).value;
-      if (!name) errs.push('Le nom du joueur ' + (i + 1) + ' est obligatoire.');
-      else if (usedN.has(name.toLowerCase())) errs.push('Deux joueurs ont le même nom : ' + name + '.');
-      if (usedC.has(c)) errs.push('Deux joueurs ont la même couleur (' + colors[c].nom + ').');
-      usedN.add(name.toLowerCase()); usedC.add(c);
-      players.push({ name, color: colors[c].code });
+  const u = ui.setup || (ui.setup = newSetup());
+  const labels = ['Joueurs', 'Noms et couleurs', 'Options'];
+  let h = '<div class="setup"><ol class="steps" aria-label="Étapes de la mise en place">' + labels.map((l, i) => '<li' + (u.step === i + 1 ? ' aria-current="step"' : (u.step > i + 1 ? ' class="done"' : '')) + '><span class="n">' + (u.step > i + 1 ? '✓' : i + 1) + '</span>' + l + '</li>').join('') + '</ol><div class="card">';
+  if (u.step === 1) {
+    h += '<h2>Combien de joueurs ?</h2><p class="muted">Un seul appareil, que les joueurs se passent à tour de rôle.</p><div class="count-grid" role="group" aria-label="Nombre de joueurs">' +
+      [2, 3, 4, 5, 6].map(n => '<button class="count-btn" data-act="su-n" data-v="' + n + '" aria-pressed="' + (u.n === n) + '"><span class="big">' + n + '</span><span>joueurs</span></button>').join('') + '</div>' +
+      '<div class="wizard-nav"><button class="btn ghost" data-act="import">📂 Importer une partie</button><button class="btn primary big" data-act="su-step" data-v="2" data-primary>Suivant →</button></div>';
+  } else if (u.step === 2) {
+    const slots = u.slots.slice(0, u.n);
+    const act = slots[u.active];
+    const takenBy = name => slots.findIndex((s, i) => i !== u.active && s.name === name);
+    const colorTaken = c => slots.some((s, i) => i !== u.active && s.color === c);
+    const allNamed = slots.every(s => s.name);
+    h += '<h2>Choisissez vos noms</h2><p class="muted">Touchez un joueur, puis choisissez son nom et sa couleur.</p>' +
+      '<div class="slots" role="group" aria-label="Joueurs">' + slots.map((s, i) => '<button class="slot" data-act="su-slot" data-v="' + i + '" aria-pressed="' + (i === u.active) + '">' + avatar(slotPl(s)) + '<span><small>Joueur ' + (i + 1) + '</small>' + (s.name ? '<strong>' + esc(s.name) + '</strong>' : '<span class="empty">Choisir un nom</span>') + '</span></button>').join('') + '</div>' +
+      '<div class="card flat" style="background:#fafbfe"><div class="row space"><h3 style="margin:0">Nom du joueur ' + (u.active + 1) + '</h3><div class="row"><button class="btn small" data-act="su-shuffle">🔀 Autres noms</button><button class="btn small" data-act="su-random">🎲 Au hasard pour tous</button></div></div>' +
+      '<div class="names-grid" role="group" aria-label="Noms offerts">' + u.offer.map(x => { const t = takenBy(x.nom); return '<button class="name-chip" data-act="su-name" data-v="' + esc(x.nom) + '" aria-pressed="' + (act.name === x.nom) + '"' + (t >= 0 ? ' disabled aria-label="' + esc(x.nom) + ', déjà pris par le joueur ' + (t + 1) + '"' : '') + '><span class="emo" aria-hidden="true">' + x.emoji + '</span>' + esc(x.nom) + '</button>'; }).join('') + '</div>' +
+      '<h3>Couleur du joueur ' + (u.active + 1) + '</h3><div class="swatches" role="group" aria-label="Couleurs">' + CONFIG.couleursJoueurs.map((c, k) => '<button class="swatch-btn" style="background:' + c.code + '" data-act="su-color" data-v="' + k + '" aria-pressed="' + (act.color === k) + '" aria-label="' + esc(c.nom) + (colorTaken(k) ? ' (déjà prise)' : '') + '"' + (colorTaken(k) ? ' disabled' : '') + '>' + (colorTaken(k) ? '<span aria-hidden="true">' + esc(slots.find((s, i) => i !== u.active && s.color === k).emoji || '×') + '</span>' : '') + '</button>').join('') + '</div></div>' +
+      '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="1">← Précédent</button>' + (allNamed ? '' : '<span class="muted" style="align-self:center">Il manque ' + plural(slots.filter(s => !s.name).length, 'nom') + '.</span>') + '<button class="btn primary big" data-act="su-step" data-v="3"' + (allNamed ? ' data-primary' : ' disabled') + '>Suivant →</button></div>';
+  } else {
+    let dayOpts = ''; for (let j = 1; j <= 31; j++) dayOpts += '<option value="' + j + '"' + (j === u.endDay ? ' selected' : '') + '>' + j + '</option>';
+    const monthOpts = MOIS.map((m, k) => '<option value="' + k + '"' + (k === u.endMonth ? ' selected' : '') + '>' + m + '</option>').join('');
+    const dt = setupToursFromDate(u);
+    h += '<h2>Options de la partie</h2><div class="opt-grid">' +
+      '<div class="card flat"><h3>💰 Investissement de départ</h3><p class="muted">Montant investi par chaque propriétaire.</p><div class="stepper"><button class="btn icon" data-act="su-inv" data-v="-1000" aria-label="Diminuer de 1 000 $">−</button><output aria-live="polite">' + fmt(u.invest) + '</output><button class="btn icon" data-act="su-inv" data-v="1000" aria-label="Augmenter de 1 000 $">+</button></div>' +
+      '<div class="presets">' + [5000, 10000, 15000, 20000].map(v => '<button class="btn small" data-act="su-invset" data-v="' + v + '" aria-pressed="' + (u.invest === v) + '">' + fmt(v) + '</button>').join('') + '</div></div>' +
+      '<div class="card flat"><h3>⏱️ Durée</h3><div class="seg" role="group" aria-label="Type de durée"><button class="btn" data-act="su-dur" data-v="tours" aria-pressed="' + (u.dur === 'tours') + '">Nombre de tours</button><button class="btn" data-act="su-dur" data-v="date" aria-pressed="' + (u.dur === 'date') + '">Date de fin</button></div>' +
+      (u.dur === 'tours'
+        ? '<div class="stepper"><button class="btn icon" data-act="su-tours" data-v="-1" aria-label="Un tour de moins">−</button><output aria-live="polite">' + plural(u.tours, 'tour') + '</output><button class="btn icon" data-act="su-tours" data-v="1" aria-label="Un tour de plus">+</button></div><div class="presets">' + [4, 6, 8, 10, 12].map(v => '<button class="btn small" data-act="su-toursset" data-v="' + v + '" aria-pressed="' + (u.tours === v) + '">' + v + '</button>').join('') + '</div>'
+        : '<div class="row"><label for="su-ed" class="sr-only">Jour de fin</label><select id="su-ed">' + dayOpts + '</select><label for="su-em" class="sr-only">Mois de fin</label><select id="su-em">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div><p style="margin-top:8px">' + (dt === null ? '<span class="mark err">Cette date n’existe pas.</span>' : '≈ <strong>' + plural(dt, 'tour') + '</strong>') + '</p>') +
+      '<p class="muted" style="margin-top:8px">Début : ' + fmtDate(0) + '. Chaque tour complet avance de ' + CONFIG.regles.joursParTour + ' jours.</p></div>' +
+      '<div class="card flat"><h3>✅ Correction</h3>' +
+      '<button class="mode-card" data-act="su-mode" data-v="guide" aria-pressed="' + (u.mode === 'guide') + '"><span class="emo" aria-hidden="true">🧭</span><span><strong>Guidé</strong><br><span class="muted">Correction immédiate : message, puis indice, puis corrigé.</span></span></button>' +
+      '<button class="mode-card" data-act="su-mode" data-v="examen" aria-pressed="' + (u.mode === 'examen') + '"><span class="emo" aria-hidden="true">📝</span><span><strong>Examen</strong><br><span class="muted">Aucun indice. Le corrigé est montré à la fin.</span></span></button></div></div>' +
+      '<div class="card flat" style="background:#fafbfe"><h3>Récapitulatif</h3><div class="row">' + u.slots.slice(0, u.n).map(s => '<span class="row" style="gap:6px">' + avatar(slotPl(s), 'sm') + '<span>Gestion ' + esc(s.name) + '</span></span>').join('') + '</div></div>' +
+      '<div class="wizard-nav"><button class="btn big" data-act="su-step" data-v="2">← Précédent</button><button class="btn primary big" data-act="su-start" data-primary' + (u.dur === 'date' && dt === null ? ' disabled' : '') + '>🎲 Commencer la partie</button></div>';
+  }
+  h += '</div></div>';
+  app.innerHTML = h;
+  if (u.step === 3 && u.dur === 'date') {
+    $('#su-ed').addEventListener('change', e => { u.endDay = +e.target.value; render(); $('#su-ed').focus(); });
+    $('#su-em').addEventListener('change', e => { u.endMonth = +e.target.value; render(); $('#su-em').focus(); });
+  }
+}
+function setupAction(act, v) {
+  const u = ui.setup;
+  const keepFocus = sel => { render(); const el = document.querySelector(sel); if (el) el.focus(); };
+  switch (act) {
+    case 'su-n': u.n = +v; if (u.active >= u.n) u.active = 0; keepFocus('[data-act=su-n][data-v="' + v + '"]'); break;
+    case 'su-step': u.step = +v; ui.focus = true; render(); break;
+    case 'su-slot': u.active = +v; keepFocus('[data-act=su-slot][data-v="' + v + '"]'); break;
+    case 'su-name': {
+      const x = CONFIG.nomsJoueurs.find(y => y.nom === v); u.slots[u.active].name = x.nom; u.slots[u.active].emoji = x.emoji;
+      const next = u.slots.slice(0, u.n).findIndex(s => !s.name);
+      if (next >= 0) { u.active = next; announce(x.nom + ' choisi. Au tour du joueur ' + (next + 1) + '.'); keepFocus('.names-grid .name-chip:not([disabled])'); }
+      else { announce(x.nom + ' choisi. Tous les joueurs ont un nom.'); keepFocus('[data-act=su-step][data-v="3"]'); }
+      break;
     }
-    const inv = parseMontant($('#inv').value);
-    if (!(inv >= 1000) || inv % 50) errs.push('L’investissement doit être d’au moins 1 000 $ et un multiple de 50 $.');
-    let tours;
-    if (document.querySelector('input[name=dur]:checked').value === 'tours') {
-      tours = parseInt($('#ntours').value, 10);
-      if (!(tours >= 1 && tours <= def.toursMax)) errs.push('Le nombre de tours doit être entre 1 et ' + def.toursMax + '.');
-    } else {
-      const d = dmToDay(+$('#ed').value, +$('#em').value);
-      if (d === null) errs.push('La date de fin n’existe pas.');
-      else tours = Math.min(def.toursMax, Math.floor(d / def.joursParTour) + 1);
+    case 'su-color': u.slots[u.active].color = +v; keepFocus('[data-act=su-color][data-v="' + v + '"]'); break;
+    case 'su-shuffle': u.offer = newOffer(u); keepFocus('[data-act=su-shuffle]'); break;
+    case 'su-random': {
+      const pool = shuffled(CONFIG.nomsJoueurs);
+      u.slots.slice(0, u.n).forEach((s, i) => { s.name = pool[i].nom; s.emoji = pool[i].emoji; });
+      u.offer = shuffled(pool.slice(0, u.n).concat(newOffer(u))).slice(0, CONFIG.nomsParPage);
+      keepFocus('[data-act=su-step][data-v="3"]'); break;
     }
-    if (errs.length) { $('#setup-err').innerHTML = '<div class="msg err" role="alert">' + errs.map(esc).join('<br>') + '</div>'; return; }
-    S = newGame({ players, invest: inv, tours, mode: document.querySelector('input[name=mode]:checked').value });
-    save(); ui.holder = null; ui.view = 'board'; ui.focus = true; render();
-    toast('Partie créée : ' + tours + ' tour' + (tours > 1 ? 's' : '') + '.');
-  });
+    case 'su-inv': u.invest = Math.max(1000, Math.min(100000, u.invest + +v)); keepFocus('[data-act=su-inv][data-v="' + v + '"]'); break;
+    case 'su-invset': u.invest = +v; keepFocus('[data-act=su-invset][data-v="' + v + '"]'); break;
+    case 'su-dur': u.dur = v; keepFocus('[data-act=su-dur][data-v="' + v + '"]'); break;
+    case 'su-tours': u.tours = Math.max(1, Math.min(CONFIG.regles.toursMax, u.tours + +v)); keepFocus('[data-act=su-tours][data-v="' + v + '"]'); break;
+    case 'su-toursset': u.tours = +v; keepFocus('[data-act=su-toursset][data-v="' + v + '"]'); break;
+    case 'su-mode': u.mode = v; keepFocus('[data-act=su-mode][data-v="' + v + '"]'); break;
+    case 'su-start': {
+      const tours = u.dur === 'tours' ? u.tours : setupToursFromDate(u);
+      if (!tours) return;
+      const players = u.slots.slice(0, u.n).map(s => ({ name: s.name, emoji: s.emoji, color: CONFIG.couleursJoueurs[s.color].code }));
+      S = newGame({ players, invest: u.invest, tours, mode: u.mode });
+      ui.setup = null; save(); ui.holder = null; ui.view = 'board'; ui.focus = true; render();
+      toast('Partie créée : ' + plural(tours, 'tour') + '. Bonne partie !');
+      break;
+    }
+  }
 }
 
-/* ----- Plateau ----- */
+/* ============================== PLATEAU ============================== */
 function cellRC(i, n) {
-  const side = n / 4, last = side; // grille (side+1) x (side+1)
+  const side = n / 4, last = side;
   if (i <= side) return [last, last - i];
   if (i <= 2 * side) return [last - (i - side), 0];
   if (i <= 3 * side) return [0, i - 2 * side];
   return [i - 3 * side, last];
 }
-function dieHTML(v, id) {
-  const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
-  let h = '<div class="die" id="' + id + '" role="img" aria-label="Dé : ' + v + '">'; for (let k = 0; k < 9; k++) h += '<span class="pip' + (on.indexOf(k) >= 0 ? ' on' : '') + '"></span>'; return h + '</div>';
-}
+const SQ_ICON = { depart: '➜', chance: '❓', electricite: '⚡', publicite: '📣', assurance: '🛡️', reparations: '🔧', neutre: '☕' };
 function boardHTML() {
   const n = CONFIG.plateau.length, g = n / 4 + 1;
   let h = '<div class="board" style="--n:' + g + '" role="group" aria-label="Plateau de jeu">';
   CONFIG.plateau.forEach((sq, i) => {
     const [r, c] = cellRC(i, n);
     const corner = i % (n / 4) === 0;
-    const cls = 'cell' + (corner ? ' corner' : '') + (sq.type === 'chance' ? ' chance' : (sq.type !== 'immeuble' && sq.type !== 'depart' ? ' special' : ''));
+    let cls = 'cell' + (corner ? ' corner' : '') + (sq.type === 'chance' ? ' chance' : (sq.type !== 'immeuble' && sq.type !== 'depart' ? ' special' : ''));
+    if (!ui.animating && S.rolled && S.lastLanding === i) cls += ' landed';
     const o = S.owner[i];
-    let inner = '', aria = 'Case ' + i + ' : ' + sq.nom;
-    let style = 'grid-row:' + (r + 1) + ';grid-column:' + (c + 1);
+    if (o !== null) cls += ' owned';
+    let inner = '', aria = sq.nom, style = 'grid-row:' + (r + 1) + ';grid-column:' + (c + 1);
     if (sq.type === 'immeuble') {
-      inner += '<div class="band" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></div>';
-      inner += '<div class="cname">' + esc(sq.nom) + '</div><div class="cprice">' + fmt(sq.prix) + '</div>';
+      inner += '<div class="band" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></div><div class="cname">' + esc(sq.nom) + '</div><div class="cprice">' + fmt(sq.prix) + '</div>';
       aria += ', prix ' + fmt(sq.prix) + ', loyer ' + fmt(rentOf(sq.prix));
-      if (o !== null) { inner += '<span class="owner" style="background:' + S.players[o].color + '">' + esc(pawnLabel(o)) + '</span>'; style += ';border-color:' + S.players[o].color; aria += ', propriétaire : ' + S.players[o].name; }
+      if (o !== null) { const op = S.players[o]; inner += '<span class="owner">' + avatar(op, 'sm') + '</span>'; style += ';border-color:' + op.color + ';background:linear-gradient(' + hexToRgba(op.color, 0.13) + ',' + hexToRgba(op.color, 0.13) + '),#fff'; aria += ', appartient à ' + op.company; }
+      else aria += ', libre';
     } else {
-      const icon = { depart: '➜ ', chance: '? ', electricite: '⚡ ', publicite: '📣 ', assurance: '🛡 ', reparations: '🔧 ', neutre: '' }[sq.type] || '';
-      inner += '<div class="cname" style="margin-top:4px">' + icon + esc(sq.nom) + '</div>';
+      inner += '<div class="cicon" aria-hidden="true">' + (SQ_ICON[sq.type] || '') + '</div><div class="cname">' + esc(sq.nom) + '</div>';
       if (sq.type === 'depart') inner += '<div class="cprice">+' + fmt(CONFIG.regles.honorairesDepart) + '</div>';
     }
     const here = S.players.map((p, k) => ({ p, k })).filter(x => (ui.animPos && ui.animPos.k === x.k ? ui.animPos.pos : x.p.pos) === i);
-    if (here.length) { aria += ', pions : ' + here.map(x => x.p.name).join(', '); inner += '<div class="pawns">' + here.map(x => '<span class="pawn' + (ui.animPos && ui.animPos.k === x.k ? ' moving' : '') + '" style="background:' + x.p.color + '" title="' + esc(x.p.name) + '">' + esc(pawnLabel(x.k)) + '</span>').join('') + '</div>'; }
-    h += '<div class="' + cls + '" style="' + style + '" aria-label="' + esc(aria) + '" role="img">' + inner + '</div>';
+    if (here.length) { aria += '. Pions : ' + here.map(x => x.p.name).join(', '); inner += '<div class="pawns">' + here.map(x => '<span class="' + (ui.animPos && ui.animPos.k === x.k ? 'pawn-moving' : '') + '">' + avatar(x.p) + '</span>').join('') + '</div>'; }
+    h += '<div class="' + cls + '" style="' + style + '" role="img" aria-label="' + esc(aria) + '">' + inner + '</div>';
   });
   const d = S.lastRoll || ui.dice;
-  h += '<div class="center"><div class="logo">' + esc(CONFIG.titre) + '</div><div class="date">' + esc(fmtDate(currentDay(S))) + ' · tour ' + S.turn + ' / ' + S.tours + '</div><div class="dice" aria-live="polite">' + dieHTML(d[0], 'd1') + dieHTML(d[1], 'd2') + '</div>' +
-    (S.lastRoll ? '<div><strong>' + esc(S.players[S.current].name) + '</strong> : ' + (d[0] + d[1]) + ' → ' + esc(CONFIG.plateau[S.players[S.current].pos].nom) + '</div>' : '') + '</div>';
+  const cur = S.players[S.current];
+  h += '<div class="center"><div class="logo">Quartiers <span>&amp;</span> Comptes</div><div class="date">📅 ' + esc(fmtDate(currentDay(S))) + '</div><div class="dice" aria-live="polite">' + dieHTML(d[0], 'd1') + dieHTML(d[1], 'd2') + '</div>' +
+    (S.lastRoll && !ui.animating ? '<div class="result">' + avatar(cur, 'sm') + ' <strong>' + esc(cur.name) + '</strong> : ' + (d[0] + d[1]) + ' → ' + esc(CONFIG.plateau[cur.pos].nom) + '</div>' : '') + '</div>';
   return h + '</div>';
 }
+function turnHead(pl, sub) { return '<div class="turn-head">' + avatar(pl, 'lg') + '<div><small>' + esc(sub) + '</small><h2>' + esc(pl.name) + '</h2></div></div>'; }
+function eventsHTML() { const r = S.recent || []; return r.length ? '<ul class="events">' + r.map(t => '<li>' + richText(t) + '</li>').join('') + '</ul>' : ''; }
 function actionHTML() {
   const pl = S.players[S.current];
-  const head = '<div class="row" style="margin-bottom:8px"><span class="swatch" style="background:' + pl.color + '"></span><h2 style="margin:0">Au tour de ' + esc(pl.name) + '</h2></div>';
-  if (ui.animating) return head + '<p>Les dés roulent…</p>';
+  if (ui.animating) return turnHead(pl, 'C’est le tour de') + '<p style="font-size:1.2rem">🎲 Les dés roulent…</p>';
   if (S.queue.length) {
-    const who = [...new Set(S.queue.map(q => S.players[q.player].name))];
-    return head + '<div class="msg info"><strong>' + S.queue.length + ' écriture' + (S.queue.length > 1 ? 's' : '') + ' à inscrire</strong> avant de continuer (' + esc(who.join(', ')) + ').</div><button class="btn primary big" data-act="entry">Inscrire les écritures</button>';
+    const counts = new Map(); S.queue.forEach(q => counts.set(q.player, (counts.get(q.player) || 0) + 1));
+    return turnHead(pl, 'Ce qui vient d’arriver') + eventsHTML() +
+      '<h3>✍️ À inscrire au journal</h3><ul class="who">' + [...counts].map(([p, c]) => '<li>' + avatar(S.players[p], 'sm') + '<span style="flex:1">' + esc(S.players[p].company) + '</span><strong>' + plural(c, 'écriture') + '</strong></li>').join('') + '</ul>' +
+      '<button class="btn primary huge" data-act="entry" data-primary>Inscrire les écritures</button><p class="muted" style="margin-top:8px">Les dés restent bloqués tant que toutes les écritures ne sont pas inscrites.</p>';
   }
   if (S.pendingBuy !== null) {
-    const sq = CONFIG.plateau[S.pendingBuy], c = cashPart(sq.prix);
-    // L'encaisse officielle n'est pas affichée : seule la disponibilité des options l'est.
+    const sq = CONFIG.plateau[S.pendingBuy], c = cashPart(sq.prix), gcol = CONFIG.groupes[sq.groupe].couleur;
     const cashOk = bal(S, S.current, 100) >= sq.prix;
-    return head + '<div class="card" style="border-left:8px solid ' + CONFIG.groupes[sq.groupe].couleur + '"><h3>« ' + esc(sq.nom) + ' » est libre</h3><p>Prix : <strong>' + fmt(sq.prix) + '</strong> · Loyer : ' + fmt(rentOf(sq.prix)) + ' (doublé si le groupe est complet)</p>' +
-      '<div class="row" style="flex-direction:column;align-items:stretch">' +
-      (cashOk ? '<button class="btn primary" data-act="buy" data-v="cash">Acheter comptant (' + fmt(sq.prix) + ')</button>' : '') +
-      '<button class="btn primary" data-act="buy" data-v="half">Acheter : ' + fmt(c) + ' comptant et ' + fmt(sq.prix - c) + ' d’emprunt bancaire</button>' +
-      '<button class="btn" data-act="buy" data-v="pass">Passer</button></div>' + (cashOk ? '' : '<p class="muted">L’encaisse ne permet pas l’achat entièrement comptant.</p>') + '</div>';
+    return turnHead(pl, 'Immeuble libre !') + eventsHTML() +
+      '<div class="prop-card"><div class="head" style="background:' + gcol + '">🏢 ' + esc(sq.nom) + '</div><div class="body"><dl><dt>Prix</dt><dd>' + fmt(sq.prix) + '</dd><dt>Loyer</dt><dd>' + fmt(rentOf(sq.prix)) + '</dd><dt>Groupe complet</dt><dd>' + fmt(rentOf(sq.prix) * CONFIG.regles.multiplicateurGroupe) + '</dd></dl></div></div>' +
+      '<div class="stack">' + (cashOk ? '<button class="btn primary big choice" data-act="buy" data-v="cash" data-primary><span>💵 Acheter comptant</span><small>' + fmt(sq.prix) + ' payés comptant</small></button>' : '') +
+      '<button class="btn primary big choice" data-act="buy" data-v="half"' + (cashOk ? '' : ' data-primary') + '><span>🏦 Acheter avec un emprunt</span><small>' + fmt(c) + ' comptant + ' + fmt(sq.prix - c) + ' empruntés à la banque</small></button>' +
+      '<button class="btn big" data-act="buy" data-v="pass">Ne pas acheter</button></div>' + (cashOk ? '' : '<p class="muted" style="margin-top:8px">L’encaisse ne permet pas l’achat entièrement comptant.</p>');
   }
   if (S.rolled) {
     const lastTurn = S.current === S.players.length - 1 && S.turn >= S.tours;
     const nx = S.players[(S.current + 1) % S.players.length];
-    return head + '<p>Toutes les écritures sont inscrites.</p><button class="btn primary big" data-act="next">' + (lastTurn ? 'Joueur suivant : fin de la partie' : 'Joueur suivant (' + esc(nx.name) + ')') + '</button>';
+    return turnHead(pl, 'Tour terminé') + eventsHTML() + '<div class="msg ok">✓ Toutes les écritures sont inscrites.</div>' +
+      '<button class="btn primary huge" data-act="next" data-primary>' + (lastTurn ? '🏁 Terminer : passer à la fin de partie' : 'Joueur suivant : ' + esc(nx.emoji || '') + ' ' + esc(nx.name) + ' →') + '</button>';
   }
-  return head + '<p>' + esc(pl.company) + ' lance les dés.</p><button class="btn primary big" data-act="roll">🎲 Lancer les dés</button>';
+  return turnHead(pl, 'À toi de jouer') + '<p>' + esc(pl.company) + ' lance les dés.</p><button class="btn primary huge" data-act="roll" data-primary>🎲 Lancer les dés</button>';
 }
 function renderBoard(app) {
-  const props = i => S.owner.filter(o => o === i).length;
+  const companies = S.players.map((p, i) => {
+    const props = []; S.owner.forEach((o, k) => { if (o === i) props.push(CONFIG.plateau[k]); });
+    return '<li class="company' + (i === S.current ? ' active' : '') + '">' + avatar(p) + '<div style="flex:1"><strong>' + esc(p.company) + '</strong>' + (i === S.current ? ' <span class="muted">· joue</span>' : '') +
+      '<div class="props" aria-label="' + plural(props.length, 'immeuble') + '">' + (props.length ? props.map(sq => '<i title="' + esc(sq.nom) + '" style="background:' + CONFIG.groupes[sq.groupe].couleur + '"></i>').join('') : '<span class="muted" style="font-size:.85rem">Aucun immeuble</span>') + '</div></div></li>';
+  }).join('');
   app.innerHTML = '<div class="game"><div>' + boardHTML() + '</div><aside><div class="card" id="action">' + actionHTML() + '</div>' +
-    '<div class="card"><h3>Entreprises</h3><ul class="players-list">' + S.players.map((p, i) => '<li class="' + (i === S.current ? 'active' : '') + '"><span class="swatch" style="background:' + p.color + '"></span><span style="flex:1">' + esc(p.company) + '</span><span class="muted">' + props(i) + ' imm.</span></li>').join('') + '</ul></div>' +
-    '<div class="card"><h3>Journal des événements</h3><ul class="log">' + S.log.slice(-12).reverse().map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div></aside></div>';
+    '<div class="card"><h3>Entreprises</h3><ul style="list-style:none;padding:0;margin:0">' + companies + '</ul></div>' +
+    '<div class="card"><details><summary>📜 Historique de la partie</summary><ul class="log">' + S.log.slice(-30).reverse().map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details></div></aside></div>';
 }
 function doRoll() {
   if (ui.animating || !canRoll(S)) return;
@@ -1090,172 +1288,225 @@ function doRoll() {
   roll(S, d1, d2, Math.random);
   save();
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saved = S.lastRoll;
   ui.animating = true; ui.animPos = { k: p, pos: from }; S.lastRoll = null; render();
-  const dEls = [$('#d1'), $('#d2')]; dEls.forEach(e => e && e.classList.add('rolling'));
-  let t = 0;
+  document.querySelectorAll('.die').forEach(e => e.classList.add('rolling'));
   const spin = setInterval(() => {
-    t++; const a = randInt(Math.random, 1, 6), b = randInt(Math.random, 1, 6);
-    const d = $('.dice'); if (d) { d.innerHTML = dieHTML(a, 'd1') + dieHTML(b, 'd2'); if (!reduce) d.querySelectorAll('.die').forEach(e => e.classList.add('rolling')); }
+    const d = $('.dice'); if (d) { d.innerHTML = dieHTML(randInt(Math.random, 1, 6), 'd1') + dieHTML(randInt(Math.random, 1, 6), 'd2'); if (!reduce) d.querySelectorAll('.die').forEach(e => e.classList.add('rolling')); }
   }, 90);
   setTimeout(() => {
     clearInterval(spin);
-    S.lastRoll = [d1, d2]; ui.dice = [d1, d2];
-    const n = CONFIG.plateau.length; let step = 0; const total = d1 + d2;
+    S.lastRoll = saved; ui.dice = saved;
+    const n = CONFIG.plateau.length, total = d1 + d2; let step = 0;
     const stepFn = () => {
       step++; ui.animPos = { k: p, pos: (from + step) % n }; render();
-      if (step < total) setTimeout(stepFn, reduce ? 20 : 170);
-      else setTimeout(() => { ui.animating = false; ui.animPos = null; render(); announce(S.log[S.log.length - 1] || ''); }, reduce ? 50 : 350);
+      if (step < total) setTimeout(stepFn, reduce ? 15 : 160);
+      else setTimeout(() => { ui.animating = false; ui.animPos = null; ui.focus = true; render(); announce((S.recent || []).join(' ')); }, reduce ? 30 : 300);
     };
     stepFn();
-  }, reduce ? 100 : 700);
+  }, reduce ? 80 : 650);
 }
 
-/* ----- Saisie des écritures ----- */
+/* ======================== SAISIE DES ÉCRITURES ======================== */
+function planPickHTML(name, clickable) {
+  let h = '';
+  Object.keys(CONFIG.blocs).forEach(b => {
+    const list = CONFIG.comptes.filter(c => bloc(c.no) === +b);
+    if (!list.length) return;
+    h += '<div class="plan-group g' + b + '"><h4><span class="bdot b' + b + '"></span>' + b + ' – ' + esc(CONFIG.blocs[b].charAt(0).toUpperCase() + CONFIG.blocs[b].slice(1)) + '</h4>' +
+      list.map(c => clickable
+        ? '<button type="button" class="acct-pick" data-act="pick" data-v="' + c.no + '"><b>' + c.no + '</b><span>' + esc(acctName(c.no, name)) + '</span></button>'
+        : '<div class="acct-pick" style="cursor:default"><b>' + c.no + '</b><span>' + esc(acctName(c.no, name)) + '</span></div>').join('') + '</div>';
+  });
+  return h;
+}
 function renderEntry(app) {
   const item = S.queue[0]; const pl = S.players[item.player];
   if (ui.holder !== item.player) {
-    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><h2>Passe l’appareil à ' + esc(pl.name) + '</h2><p>' + esc(pl.company) + ' a une écriture à inscrire dans son journal général' + (S.queue.length > 1 ? ' (' + S.queue.length + ' écritures en attente au total)' : '') + '.</p><button class="btn" data-act="iam">Je suis ' + esc(pl.name) + '</button></div>';
+    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><span class="label">Passe l’appareil à</span>' + avatar(pl, 'xl') + '<h2>' + esc(pl.name) + '</h2><p>' + esc(pl.company) + ' a ' + (S.queue.filter(q => q.player === item.player).length > 1 ? 'des écritures' : 'une écriture') + ' à inscrire dans son journal général.</p><button class="btn" data-act="iam" data-primary>Je suis ' + esc(pl.name) + '</button></div>';
     return;
   }
   const guided = S.mode !== 'examen';
+  ui.activeRow = 0; ui.activeField = 'acct';
   const dayOpts = '<option value="">Jour</option>' + Array.from({ length: 31 }, (_, k) => '<option value="' + (k + 1) + '">' + (k + 1) + '</option>').join('');
   const monthOpts = '<option value="">Mois</option>' + MOIS.map((m, k) => '<option value="' + k + '">' + m + '</option>').join('');
-  app.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><div class="row"><span class="swatch" style="background:' + pl.color + '"></span><h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div><span class="muted">Écriture ' + (S.queue.length > 1 ? '1 de ' + S.queue.length + ' en attente' : 'en attente') + '</span></div>' +
-    '<div class="statement" style="margin-top:12px"><strong>Opération :</strong> ' + esc(item.text) + '<br><span class="muted">Date du jour dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
+  const chips = S.queue.map((q, k) => '<span class="qchip' + (k === 0 ? ' now' : '') + '">' + avatar(S.players[q.player], 'sm') + (k === 0 ? 'En cours' : esc(S.players[q.player].name)) + '</span>').join('');
+  const dots = guided ? '<span class="dots" id="dots" aria-label="Essai ' + (item.attempts + 1) + '">' + attemptDots(item.attempts) + '</span>' : '<span class="muted">📝 Mode examen</span>';
+  app.innerHTML = '<div class="entry-layout"><div>' +
+    '<div class="queue-chips" aria-label="File des écritures"><span class="muted">File :</span>' + chips + '</div>' +
+    '<div class="card"><div class="row space" style="margin-bottom:10px"><div class="row">' + avatar(pl) + '<h2 style="margin:0">Journal général — ' + esc(pl.company) + '</h2></div>' + dots + '</div>' +
+    '<div class="statement"><strong>Opération :</strong> ' + richText(item.text) + '<span class="when">📅 Date dans la partie : ' + esc(fmtDate(item.day)) + '</span></div>' +
     '<div id="keybox"></div><div id="feedback" aria-live="assertive"></div>' +
-    '<form id="jform" novalidate><div class="row" style="margin-bottom:10px"><span style="font-weight:600">Date :</span><label for="jday" class="sr-only">Jour</label><select id="jday">' + dayOpts + '</select><label for="jmonth" class="sr-only">Mois</label><select id="jmonth">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div>' +
+    '<form id="jform" novalidate><div class="row" id="daterow" style="margin-bottom:12px"><span style="font-weight:700">Date :</span><label for="jday" class="sr-only">Jour</label><select id="jday">' + dayOpts + '</select><label for="jmonth" class="sr-only">Mois</label><select id="jmonth">' + monthOpts + '</select><span>' + CONFIG.annee + '</span></div>' +
     '<div class="tablewrap"><table class="journal"><thead><tr><th scope="col">No</th><th scope="col">Intitulé du compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col"><span class="sr-only">Retirer</span></th></tr></thead><tbody id="jrows"></tbody>' +
-    '<tfoot><tr class="totals"><td colspan="2">Totaux</td><td class="num" id="totD">0 $</td><td class="num" id="totC">0 $</td><td></td></tr></tfoot></table></div>' +
-    '<p class="muted">Inscris d’abord les débits, puis les crédits (l’intitulé d’un crédit est placé en retrait).</p>' +
-    '<label for="jexpl">Explication (obligatoire)</label><textarea id="jexpl" maxlength="200"></textarea>' +
-    '<div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="addline">+ Ajouter une ligne</button><button type="button" class="btn" data-act="showplan">Plan comptable</button><button type="submit" class="btn primary big">Valider l’écriture</button></div>' +
-    '<p class="muted" id="attempts">' + (guided ? 'Essai ' + (item.attempts + 1) : 'Mode examen : l’écriture est acceptée si elle est équilibrée.') + '</p></form></div>';
+    '<tfoot><tr class="totals" id="totrow"><td colspan="2">Totaux <span id="balmark"></span></td><td class="num" id="totD">0 $</td><td class="num" id="totC">0 $</td><td></td></tr></tfoot></table></div>' +
+    '<div class="row" style="margin:8px 0 14px"><button type="button" class="btn small" data-act="addline">+ Ajouter une ligne</button><button type="button" class="btn small narrow-only" data-act="showplan">📋 Plan comptable</button><span class="muted">Débits d’abord, puis crédits (en retrait).</span></div>' +
+    '<label for="jexpl">Explication <span class="muted">(obligatoire)</span></label><textarea id="jexpl" maxlength="200" placeholder="Ex. : Achat d’un immeuble payé comptant."></textarea>' +
+    '<div class="row" style="margin-top:14px"><button type="submit" class="btn primary big">✓ Valider l’écriture</button>' + (guided ? '' : '<span class="muted">L’écriture est acceptée si elle est équilibrée.</span>') + '</div></form></div></div>' +
+    '<aside class="card plan-side wide-only" aria-label="Plan comptable"><h3>📋 Plan comptable</h3><p class="muted" style="font-size:.92rem">Touche un compte pour l’inscrire sur la ligne choisie.</p>' + planPickHTML(pl.name, true) + '</aside></div>';
   addJRow(); addJRow();
   if (guided && item.attempts >= 3) showKey(item, pl);
   $('#jform').addEventListener('submit', e => { e.preventDefault(); submitJForm(); });
-  $('#jrows').addEventListener('input', e => updateJRow(e.target.closest('tr')));
-  $('#jrows').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { if ($('#jrows').children.length > 2) { b.closest('tr').remove(); renumber(); updateTotals(); } } });
+  const rows = $('#jrows');
+  rows.addEventListener('input', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    if (e.target.classList.contains('dr') && e.target.value.trim()) tr.querySelector('.cr').value = '';
+    if (e.target.classList.contains('cr') && e.target.value.trim()) tr.querySelector('.dr').value = '';
+    e.target.classList.remove('field-err');
+    updateJRow(tr);
+  });
+  rows.addEventListener('focusin', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    ui.activeRow = [...rows.children].indexOf(tr); ui.activeField = e.target.classList.contains('acct') ? 'acct' : 'other';
+    [...rows.children].forEach(r => r.classList.toggle('active-row', r === tr));
+  });
+  rows.addEventListener('focusout', e => { if (e.target.classList.contains('amt')) { const v = parseMontant(e.target.value); if (v > 0) e.target.value = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); } });
+  rows.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { if (rows.children.length > 2) { rm.closest('tr').remove(); renumber(); updateTotals(); } else toast('Une écriture compte au moins deux lignes.', 'warn'); }
+  });
 }
+function attemptDots(a) { if (a >= 3) return '●●● corrigé'; let s = ''; for (let k = 0; k < 3; k++) s += k <= a ? '●' : '○'; return s; }
 function addJRow() {
-  const tb = $('#jrows'); const i = tb.children.length + 1;
+  const tb = $('#jrows');
   const tr = document.createElement('tr');
-  tr.innerHTML = '<td><input class="acct" inputmode="numeric" maxlength="3" autocomplete="off"></td><td class="nm"><span class="aname">—</span></td><td class="num"><input class="amt dr" inputmode="numeric" autocomplete="off"></td><td class="num"><input class="amt cr" inputmode="numeric" autocomplete="off"></td><td><button type="button" class="btn small danger" data-rm="1">✕</button></td>';
+  tr.innerHTML = '<td><div class="acct-wrap"><input class="acct" inputmode="numeric" maxlength="3" autocomplete="off"><button type="button" class="btn icon small narrow-only" data-act="pickrow">📋</button></div></td><td class="nm"><span class="aname muted">—</span></td><td class="num"><input class="amt dr" inputmode="numeric" autocomplete="off"></td><td class="num"><input class="amt cr" inputmode="numeric" autocomplete="off"></td><td><button type="button" class="btn icon small danger" data-rm="1">✕</button></td>';
   tb.appendChild(tr); renumber();
+  return tr;
 }
 function renumber() {
   [...$('#jrows').children].forEach((tr, k) => {
     tr.querySelector('.acct').setAttribute('aria-label', 'Numéro du compte, ligne ' + (k + 1));
+    tr.querySelector('[data-act=pickrow]').setAttribute('aria-label', 'Choisir un compte, ligne ' + (k + 1));
     tr.querySelector('.dr').setAttribute('aria-label', 'Débit, ligne ' + (k + 1));
     tr.querySelector('.cr').setAttribute('aria-label', 'Crédit, ligne ' + (k + 1));
     tr.querySelector('[data-rm]').setAttribute('aria-label', 'Retirer la ligne ' + (k + 1));
   });
 }
 function updateJRow(tr) {
-  if (!tr) return;
   const pl = S.players[S.queue[0].player];
   const v = tr.querySelector('.acct').value.trim(); const nm = tr.querySelector('.aname');
-  if (v === '') { nm.textContent = '—'; nm.classList.remove('unknown'); }
-  else { const n = acctName(+v, pl.name); if (n && /^\d{3}$/.test(v)) { nm.textContent = n; nm.classList.remove('unknown'); } else { nm.textContent = v.length < 3 ? '…' : 'Compte inconnu'; nm.classList.toggle('unknown', v.length >= 3); } }
+  nm.className = 'aname';
+  if (v === '') { nm.textContent = '—'; nm.classList.add('muted'); }
+  else if (/^\d{3}$/.test(v) && acctName(+v, pl.name)) nm.innerHTML = '<span class="bdot b' + bloc(+v) + '"></span>' + esc(acctName(+v, pl.name));
+  else if (v.length < 3) { nm.textContent = '…'; nm.classList.add('muted'); }
+  else { nm.textContent = 'Compte inconnu'; nm.classList.add('unknown'); }
   tr.classList.toggle('credit', tr.querySelector('.cr').value.trim() !== '' && tr.querySelector('.dr').value.trim() === '');
+  tr.classList.remove('flag');
   updateTotals();
 }
 function updateTotals() {
   let d = 0, c = 0;
   $('#jrows').querySelectorAll('tr').forEach(tr => { const a = parseMontant(tr.querySelector('.dr').value), b = parseMontant(tr.querySelector('.cr').value); if (a > 0) d += a; if (b > 0) c += b; });
   $('#totD').textContent = fmt(d); $('#totC').textContent = fmt(c);
-  $('#totD').classList.toggle('bad', d !== c); $('#totC').classList.toggle('bad', d !== c);
+  const eq = d === c && d > 0;
+  ['#totD', '#totC'].forEach(s => { $(s).classList.toggle('bad', d !== c); $(s).classList.toggle('good', eq); });
+  $('#balmark').textContent = eq ? '· équilibrés ✓' : (d || c ? '· écart de ' + fmt(Math.abs(d - c)) : '');
+  $('#totrow').classList.remove('flag');
+}
+function pickAccount(no, rowIdx) {
+  const rows = [...$('#jrows').children];
+  let tr = rowIdx != null ? rows[rowIdx] : rows[ui.activeRow];
+  if (rowIdx == null && (!tr || (tr.querySelector('.acct').value.trim() !== '' && ui.activeField !== 'acct'))) {
+    tr = rows.find(r => r.querySelector('.acct').value.trim() === '') || addJRow();
+  }
+  const inp = tr.querySelector('.acct'); inp.value = String(no); inp.classList.remove('field-err');
+  updateJRow(tr);
+  const nextIdx = [...$('#jrows').children].indexOf(tr);
+  const dr = tr.querySelector('.dr'), cr = tr.querySelector('.cr');
+  const target = cr.value.trim() ? cr : dr;
+  target.focus(); if (target.select) target.select();
+  ui.activeRow = nextIdx; ui.activeField = 'other';
 }
 function readJForm() {
   const pl = S.players[S.queue[0].player];
-  const errs = [], lines = [];
+  const errs = [], bad = [], lines = [];
   $('#jrows').querySelectorAll('tr').forEach((tr, k) => {
-    const a = tr.querySelector('.acct').value.trim(), dv = tr.querySelector('.dr').value, cv = tr.querySelector('.cr').value;
+    const ai = tr.querySelector('.acct'), di = tr.querySelector('.dr'), ci = tr.querySelector('.cr');
+    const a = ai.value.trim(), dv = di.value, cv = ci.value;
     if (!a && !dv.trim() && !cv.trim()) return;
     const n = k + 1;
-    if (!/^\d{3}$/.test(a) || !acctName(+a, pl.name)) { errs.push('Ligne ' + n + ' : numéro de compte inconnu. Consulte le plan comptable.'); return; }
+    if (!/^\d{3}$/.test(a) || !acctName(+a, pl.name)) { errs.push('Ligne ' + n + ' : numéro de compte inconnu. Consulte le plan comptable.'); bad.push(ai); return; }
     const d = parseMontant(dv), c = parseMontant(cv);
-    if (Number.isNaN(d) || Number.isNaN(c) || d < 0 || c < 0) { errs.push('Ligne ' + n + ' : inscris un montant entier en dollars (ex. : 1500).'); return; }
-    if ((d && c) || (!d && !c)) { errs.push('Ligne ' + n + ' : inscris un montant au débit ou au crédit (pas les deux).'); return; }
+    if (Number.isNaN(d) || d < 0) { errs.push('Ligne ' + n + ' : inscris un montant entier (ex. : 1500).'); bad.push(di); return; }
+    if (Number.isNaN(c) || c < 0) { errs.push('Ligne ' + n + ' : inscris un montant entier (ex. : 1500).'); bad.push(ci); return; }
+    if (!d && !c) { errs.push('Ligne ' + n + ' : inscris un montant au débit ou au crédit.'); bad.push(di, ci); return; }
     lines.push({ acct: +a, dr: d || 0, cr: c || 0 });
   });
   if (!errs.length && lines.length < 2) errs.push('Une écriture compte au moins deux lignes.');
   const j = $('#jday').value, m = $('#jmonth').value;
   let day = null;
-  if (j === '' || m === '') errs.push('Choisis la date de l’écriture.');
-  else { day = dmToDay(+j, +m); if (day === null) errs.push('Cette date n’existe pas.'); }
+  if (j === '' || m === '') { errs.push('Choisis la date de l’écriture.'); bad.push($('#jday'), $('#jmonth')); }
+  else { day = dmToDay(+j, +m); if (day === null) { errs.push('Cette date n’existe pas.'); bad.push($('#jday')); } }
   const expl = $('#jexpl').value.trim();
-  if (!expl) errs.push('L’explication est obligatoire.');
-  return { errs, given: { day, lines, expl } };
+  if (!expl) { errs.push('L’explication est obligatoire.'); bad.push($('#jexpl')); }
+  return { errs, bad, given: { day, lines, expl } };
 }
 function feedback(html, kind) { $('#feedback').innerHTML = '<div class="msg ' + kind + '" role="alert">' + html + '</div>'; }
 function showKey(item, pl) {
-  $('#keybox').innerHTML = '<div class="key"><h3>Corrigé à recopier</h3><div class="tablewrap"><table class="jrn"><thead><tr><th>Date</th><th>Intitulé du compte</th><th>No</th><th class="num">Débit</th><th class="num">Crédit</th></tr></thead><tbody>' +
+  $('#keybox').innerHTML = '<div class="key"><h3>🔑 Corrigé à recopier</h3><div class="tablewrap"><table class="jrn"><thead><tr><th>Date</th><th>Intitulé du compte</th><th>No</th><th class="num">Débit</th><th class="num">Crédit</th></tr></thead><tbody>' +
     sortLines(item.lines).map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(item.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '>' + esc(acctName(l.acct, pl.name)) + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') + '</tbody></table></div></div>';
+}
+function flagRows(detail) {
+  if (!detail) return;
+  const rows = [...$('#jrows').children];
+  const accts = detail.code === 'accounts' ? detail.extra : (detail.acct ? [detail.acct] : []);
+  rows.forEach(tr => { if (accts.indexOf(+tr.querySelector('.acct').value.trim()) >= 0) tr.classList.add('flag'); });
+  if (detail.code === 'balance') $('#totrow').classList.add('flag');
+  if (detail.code === 'date') { $('#jday').classList.add('field-err'); $('#jmonth').classList.add('field-err'); }
 }
 function submitJForm() {
   const item = S.queue[0], pl = S.players[item.player];
-  const { errs, given } = readJForm();
-  if (errs.length) { feedback(errs.map(esc).join('<br>'), 'warn'); return; }
+  document.querySelectorAll('#jform .field-err').forEach(e => e.classList.remove('field-err'));
+  document.querySelectorAll('#jrows tr.flag').forEach(e => e.classList.remove('flag'));
+  const { errs, bad, given } = readJForm();
+  if (errs.length) { bad.forEach(e => e.classList.add('field-err')); feedback('⚠️ ' + errs.map(esc).join('<br>'), 'warn'); if (bad[0]) bad[0].focus(); return; }
   const res = submitEntry(S, given); save();
   if (res.status === 'ok') {
-    toast(S.mode === 'examen' ? 'Écriture inscrite.' : (res.attempts === 1 ? 'Écriture exacte du premier coup !' : 'Écriture exacte.'));
+    toast(S.mode === 'examen' ? '✓ Écriture inscrite.' : (res.attempts === 1 ? '🎉 Exact du premier coup !' : '✓ Écriture exacte.'));
     ui.focus = true;
     if (!S.queue.length) { ui.view = 'board'; ui.holder = null; }
     render();
   } else {
-    feedback(esc(res.message), 'err');
+    feedback('✗ ' + esc(res.message), 'err');
+    flagRows(res.detail);
     if (res.showKey) showKey(item, pl);
-    const a = $('#attempts'); if (a && S.mode !== 'examen') a.textContent = 'Essai ' + (item.attempts + 1);
+    const d = $('#dots'); if (d) { d.textContent = attemptDots(item.attempts); d.setAttribute('aria-label', 'Essai ' + (item.attempts + 1)); }
   }
 }
 
-/* ----- Plan comptable ----- */
-function planHTML(name) {
-  let h = '';
-  Object.keys(CONFIG.blocs).forEach(b => {
-    const list = CONFIG.comptes.filter(c => bloc(c.no) === +b);
-    if (!list.length) return;
-    h += '<h3 style="margin-top:12px">Bloc ' + b + ' : ' + esc(CONFIG.blocs[b]) + '</h3><table><tbody>' + list.map(c => '<tr><td style="width:5em"><strong>' + c.no + '</strong></td><td>' + esc(c.nom.replace('{nom}', name || '[Nom du joueur]')) + '</td></tr>').join('') + '</tbody></table>';
-  });
-  return h;
-}
-function renderPlan(app) { app.innerHTML = '<div class="card"><h2>Plan comptable</h2>' + planHTML(null) + '</div>'; }
-
-/* ----- Livres ----- */
+/* ============================ PLAN, LIVRES ============================ */
+function renderPlan(app) { app.innerHTML = '<div class="card" style="max-width:720px;margin:0 auto"><h2>📋 Plan comptable</h2><p class="muted">Numéros à 3 chiffres : 1 = actifs, 2 = passifs, 3 = capitaux propres, 4 = produits, 6 = charges.</p>' + planPickHTML(null, false).replace(/null/g, '[Nom du joueur]') + '</div>'; }
 function journalHTML(pl) {
   if (!pl.journal.length) return '<p class="muted">Aucune écriture inscrite pour l’instant.</p>';
   return '<div class="tablewrap"><table class="jrn"><thead><tr><th scope="col">Date</th><th scope="col">Intitulé du compte et explication</th><th scope="col">No</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th></tr></thead><tbody>' +
     pl.journal.map(e => e.lines.map((l, k) => '<tr><td>' + (k === 0 ? esc(fmtDate(e.day)) : '') + '</td><td' + (l.cr ? ' class="indent"' : '') + '>' + esc(acctName(l.acct, pl.name) || l.acct) + '</td><td>' + l.acct + '</td><td class="num">' + (l.dr ? fmt(l.dr) : '') + '</td><td class="num">' + (l.cr ? fmt(l.cr) : '') + '</td></tr>').join('') +
       '<tr class="expl"><td></td><td colspan="4">' + esc(e.expl) + '</td></tr>').join('') + '</tbody></table></div>';
 }
+function markHTML(mk) { return mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓ Exact' : '✗ À revoir') + '</span>'; }
+function fieldCls(mk) { return mk === undefined ? '' : (mk ? 'field-ok' : 'field-err'); }
 function tAccountsHTML(pl, editable, part) {
   const accts = usedAccounts(pl);
   if (!accts.length) return '<p class="muted">Aucun compte utilisé pour l’instant.</p>';
   const ans = part ? part.answers : {};
   const locked = part && S.mode === 'examen';
-  const showExp = locked;
   const m = studentLedger(pl);
-  let h = editable ? '<p>Calcule le solde de chaque compte et indique son côté. Un solde nul : inscris 0.</p>' : '';
-  h += '<div class="tgrid">';
+  let h = '<div class="tgrid">';
   accts.forEach(a => {
     const dr = [], cr = [];
     pl.journal.forEach(e => e.lines.forEach(l => { if (l.acct === a) { if (l.dr) dr.push([e.day, l.dr]); else cr.push([e.day, l.cr]); } }));
     const td = dr.reduce((x, y) => x + y[1], 0), tc = cr.reduce((x, y) => x + y[1], 0);
-    const line = r => '<div class="tline"><span class="muted">' + esc(dayToDM(r[0]).jour + ' ' + MOIS[dayToDM(r[0]).mois].slice(0, 4) + '.') + '</span><span>' + fmt(r[1]) + '</span></div>';
-    h += '<div class="taccount"><h4>' + a + ' ' + esc(acctName(a, pl.name)) + '</h4><div class="tcols"><div>' + dr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(td) + '</span></div></div><div>' + cr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(tc) + '</span></div></div></div>';
+    const line = r => { const x = dayToDM(r[0]); return '<div class="tline"><span class="muted">' + x.jour + ' ' + MOIS[x.mois].slice(0, 4) + '.</span><span>' + fmt(r[1]) + '</span></div>'; };
+    h += '<div class="taccount"><h4><span class="bdot b' + bloc(a) + '"></span>' + a + ' ' + esc(acctName(a, pl.name)) + '</h4><div class="tcols"><div>' + dr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(td) + '</span></div></div><div>' + cr.map(line).join('') + '<div class="tline ttot"><span>Total</span><span>' + fmt(tc) + '</span></div></div></div>';
     if (editable || part) {
       const v = ans[a] || {}; const mk = part ? part.marks[a] : undefined;
-      const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
       const dis = (!editable || locked) ? ' disabled' : '';
-      h += '<div class="solde"><label for="ts' + a + '">Solde</label><input type="text" inputmode="numeric" id="ts' + a + '" class="' + cls + '" value="' + (v.amt != null ? v.amt : '') + '"' + dis + '><label for="tsd' + a + '" class="sr-only">Côté du solde</label><select id="tsd' + a + '"' + dis + '><option value="">Côté</option><option value="D"' + (v.side === 'D' ? ' selected' : '') + '>Débiteur</option><option value="C"' + (v.side === 'C' ? ' selected' : '') + '>Créditeur</option></select>' +
-        (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓ Exact' : '✗ À revoir') + '</span>') +
-        (showExp && !mk ? '<span class="muted">Attendu : ' + fmt(Math.abs(m[a] || 0)) + ' ' + ((m[a] || 0) > 0 ? 'débiteur' : ((m[a] || 0) < 0 ? 'créditeur' : '')) + '</span>' : '') + '</div>';
+      h += '<div class="solde"><label for="ts' + a + '">Solde</label><input type="text" inputmode="numeric" id="ts' + a + '" class="' + fieldCls(mk) + '" value="' + (v.amt != null ? v.amt : '') + '"' + dis + '><label for="tsd' + a + '" class="sr-only">Côté du solde, compte ' + a + '</label><select id="tsd' + a + '" class="' + fieldCls(mk) + '"' + dis + '><option value="">Côté</option><option value="D"' + (v.side === 'D' ? ' selected' : '') + '>Débiteur</option><option value="C"' + (v.side === 'C' ? ' selected' : '') + '>Créditeur</option></select>' + markHTML(mk) +
+        (locked && !mk ? '<span class="muted">Attendu : ' + fmt(Math.abs(m[a] || 0)) + ' ' + ((m[a] || 0) > 0 ? 'débiteur' : ((m[a] || 0) < 0 ? 'créditeur' : '')) + '</span>' : '') + '</div>';
     }
     h += '</div>';
   });
-  h += '</div>';
-  if (editable && !locked) h += '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="grade" data-v="t">Vérifier les soldes</button></div>';
-  return h;
+  return h + '</div>';
 }
 function tbHTML(pl, editable, part) {
   const locked = part && S.mode === 'examen';
@@ -1264,16 +1515,15 @@ function tbHTML(pl, editable, part) {
   const opts = v => '<option value="">—</option>' + CONFIG.comptes.map(c => '<option value="' + c.no + '"' + (v === c.no ? ' selected' : '') + '>' + c.no + ' ' + esc(acctName(c.no, pl.name)) + '</option>').join('');
   const dis = (!editable || locked) ? ' disabled' : '';
   const exp = locked ? expectedTB(pl) : null;
-  let h = '<p>Inscris les comptes <strong>dans l’ordre du plan comptable</strong>, chacun avec son solde du bon côté. N’inscris pas les comptes dont le solde est nul.</p><div class="tablewrap"><table><caption class="sr-only">Balance de vérification</caption><thead><tr><th scope="col">Compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Vérification</th></tr></thead><tbody id="tbrows">';
+  let h = '<div class="tablewrap"><table><caption class="sr-only">Balance de vérification</caption><thead><tr><th scope="col">Compte</th><th scope="col" class="num">Débit</th><th scope="col" class="num">Crédit</th><th scope="col">Vérification</th></tr></thead><tbody id="tbrows">';
   for (let i = 0; i < n; i++) {
-    const r = rows[i] || {}; const mk = part ? part.marks['r' + i] : undefined;
-    const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
-    h += '<tr><td><label class="sr-only" for="tba' + i + '">Compte, ligne ' + (i + 1) + '</label><select id="tba' + i + '" class="' + cls + '"' + dis + '>' + opts(r.acct) + '</select></td><td class="num"><input type="text" inputmode="numeric" id="tbd' + i + '" aria-label="Débit, ligne ' + (i + 1) + '" value="' + (r.dr ? r.dr : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbc' + i + '" aria-label="Crédit, ligne ' + (i + 1) + '" value="' + (r.cr ? r.cr : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' +
-      (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓' : '✗') + '</span>') + (exp && !mk && exp[i] ? ' <span class="muted">Attendu : ' + exp[i].acct + ' ' + (exp[i].dr ? fmt(exp[i].dr) + ' (D)' : fmt(exp[i].cr) + ' (C)') + '</span>' : '') + '</td></tr>';
+    const r = rows[i] || {}; const mk = part ? part.marks['r' + i] : undefined; const cls = fieldCls(mk);
+    h += '<tr><td><label class="sr-only" for="tba' + i + '">Compte, ligne ' + (i + 1) + '</label><select id="tba' + i + '" class="' + cls + '"' + dis + '>' + opts(r.acct) + '</select></td><td class="num"><input type="text" inputmode="numeric" id="tbd' + i + '" aria-label="Débit, ligne ' + (i + 1) + '" value="' + (r.dr || '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbc' + i + '" aria-label="Crédit, ligne ' + (i + 1) + '" value="' + (r.cr || '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' +
+      markHTML(mk) + (exp && !mk && exp[i] ? ' <span class="muted">Attendu : ' + exp[i].acct + ' ' + (exp[i].dr ? fmt(exp[i].dr) + ' (D)' : fmt(exp[i].cr) + ' (C)') + '</span>' : '') + '</td></tr>';
   }
-  const mk = part ? part.marks.tot : undefined; const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
-  h += '</tbody><tfoot><tr class="totals"><td>Totaux</td><td class="num"><input type="text" inputmode="numeric" id="tbtd" aria-label="Total des débits" value="' + (part && part.answers.totD != null ? part.answers.totD : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbtc" aria-label="Total des crédits" value="' + (part && part.answers.totC != null ? part.answers.totC : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' + (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓' : '✗') + '</span>') + '</td></tr></tfoot></table></div>';
-  if (editable && !locked) h += '<div class="row" style="margin-top:12px"><button class="btn" data-act="tbadd">+ Ajouter une ligne</button><button class="btn primary" data-act="grade" data-v="tb">Vérifier la balance</button></div>';
+  const mk = part ? part.marks.tot : undefined; const cls = fieldCls(mk);
+  h += '</tbody><tfoot><tr class="totals"><td>Totaux</td><td class="num"><input type="text" inputmode="numeric" id="tbtd" aria-label="Total des débits" value="' + (part && part.answers.totD != null ? part.answers.totD : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td class="num"><input type="text" inputmode="numeric" id="tbtc" aria-label="Total des crédits" value="' + (part && part.answers.totC != null ? part.answers.totC : '') + '" class="' + cls + '" style="width:8em;text-align:right"' + dis + '></td><td>' + markHTML(mk) + '</td></tr></tfoot></table></div>';
+  if (editable && !locked) h += '<div class="row" style="margin-top:10px"><button class="btn small" data-act="tbadd">+ Ajouter une ligne</button></div>';
   return h;
 }
 function stateHTML(pl, key, editable, part) {
@@ -1281,56 +1531,67 @@ function stateHTML(pl, key, editable, part) {
   const locked = part && S.mode === 'examen';
   const dis = (!editable || locked) ? ' disabled' : '';
   const v = locked ? stateValues(pl) : null;
-  let h = '<h3>' + esc(f.titre) + ' — ' + esc(pl.company) + '</h3><p class="muted">' + (key === 'bs' ? 'Au ' : 'Pour la période terminée le ') + esc(fmtDate(currentDay(S))) + '</p><table class="state-table"><tbody>';
+  let h = '<h3>' + esc(f.titre) + ' — ' + esc(pl.company) + '</h3><p class="muted">' + (key === 'bs' ? 'Au ' : 'Pour la période terminée le ') + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table class="state-table"><tbody>';
   f.rows.forEach(r => {
     if (r.h) { h += '<tr><th colspan="3">' + esc(r.h) + '</th></tr>'; return; }
     const a = part ? part.answers[r.k] : null; const mk = part ? part.marks[r.k] : undefined;
-    const cls = mk === undefined ? '' : (mk ? ' field-ok' : ' field-err');
-    h += '<tr' + (r.t ? ' class="total"' : '') + '><td class="lbl"><label for="st-' + key + '-' + r.k + '">' + esc(r.l) + '</label></td><td class="num"><input type="text" inputmode="numeric" id="st-' + key + '-' + r.k + '" value="' + (a != null ? a : '') + '" class="' + cls + '"' + dis + '></td><td>' +
-      (mk === undefined ? '' : '<span class="mark ' + (mk ? 'ok' : 'err') + '">' + (mk ? '✓' : '✗') + '</span>') + (v && !mk ? ' <span class="muted">Attendu : ' + fmt(v[r.k]) + '</span>' : '') + '</td></tr>';
+    h += '<tr' + (r.t ? ' class="total"' : '') + '><td class="lbl"><label for="st-' + key + '-' + r.k + '">' + esc(r.l) + '</label></td><td class="num"><input type="text" inputmode="numeric" id="st-' + key + '-' + r.k + '" value="' + (a != null ? a : '') + '" class="' + fieldCls(mk) + '"' + dis + '></td><td>' + markHTML(mk) + (v && !mk ? ' <span class="muted">Attendu : ' + fmt(v[r.k]) + '</span>' : '') + '</td></tr>';
   });
-  h += '</tbody></table>';
-  if (editable && !locked) h += '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="grade" data-v="' + key + '">Vérifier : ' + esc(f.titre.toLowerCase()) + '</button></div>';
-  return h;
+  return h + '</tbody></table></div>';
 }
-function renderBook(app, endMode) {
-  const p = endMode ? S.endIndex : ui.bookPlayer;
-  const pl = S.players[p];
+function tbReadOnly(pl) {
+  const p = pl.end.tb;
+  if (!p) return '<p class="muted">Balance pas encore vérifiée.</p>';
+  return '<table><thead><tr><th>Compte</th><th class="num">Débit</th><th class="num">Crédit</th></tr></thead><tbody>' + p.answers.rows.filter(r => r.acct).map(r => '<tr><td>' + r.acct + ' ' + esc(acctName(r.acct, pl.name)) + '</td><td class="num">' + (r.dr ? fmt(r.dr) : '') + '</td><td class="num">' + (r.cr ? fmt(r.cr) : '') + '</td></tr>').join('') + '</tbody></table>';
+}
+function renderBook(app) {
+  const p = Math.min(ui.bookPlayer, S.players.length - 1), pl = S.players[p];
   const ended = S.phase !== 'play';
-  const editable = endMode;
-  const tabs = [['journal', 'Journal général'], ['t', 'Comptes en T'], ['tb', 'Balance de vérification'], ['states', 'États financiers'], ['plan', 'Plan comptable']];
+  const tabs = [['journal', '📖 Journal général'], ['t', '⊥ Comptes en T'], ['tb', '⚖️ Balance'], ['states', '📊 États financiers'], ['plan', '📋 Plan comptable']];
   if (!tabs.some(t => t[0] === ui.bookTab)) ui.bookTab = 'journal';
-  let h = '<div class="card">';
-  if (!endMode) {
-    h += '<h2>Livres</h2><div class="row" role="group" aria-label="Choisir un joueur" style="margin-bottom:12px">' + S.players.map((q, i) => '<button class="btn small" data-act="bookp" data-v="' + i + '" aria-pressed="' + (i === p) + '" style="' + (i === p ? 'background:' + q.color + ';color:#fff;border-color:' + q.color : 'border-color:' + q.color + ';color:#111') + '">' + esc(q.name) + '</button>').join('') + '</div>';
-  } else {
-    const done = END_PARTS.filter(k => pl.end[k]);
-    h += '<div class="row" style="justify-content:space-between"><div class="row"><span class="swatch" style="background:' + pl.color + '"></span><h2 style="margin:0">Fin de partie — ' + esc(pl.company) + '</h2></div><span class="muted">Joueur ' + (p + 1) + ' sur ' + S.players.length + '</span></div>' +
-      '<p>Complète les soldes de tes comptes en T, ta balance de vérification et tes trois états financiers' + (S.mode === 'examen' ? '. En mode examen, chaque partie ne peut être soumise qu’une fois.' : '. Tu peux corriger et vérifier de nouveau ; seul le premier essai compte pour le classement.') + '</p>' +
-      '<div class="progress">' + END_PARTS.map(k => '<span class="' + (pl.end[k] ? 'done' : '') + '">' + (pl.end[k] ? '✓ ' : '') + esc(END_LABELS[k]) + (pl.end[k] ? ' (' + Math.round(pl.end[k].firstScore * 100) + ' %)' : '') + '</span>').join('') + '</div>' +
-      '<button class="btn primary" data-act="enddone"' + (done.length === END_PARTS.length ? '' : ' disabled') + '>J’ai terminé' + (p < S.players.length - 1 ? ' : joueur suivant' : ' : voir les résultats') + '</button>';
-  }
-  h += '<div class="tabs" role="tablist" style="margin-top:12px">' + tabs.map(t => '<button class="btn small" role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (ui.bookTab === t[0]) + '">' + t[1] + '</button>').join('') + '</div><div role="tabpanel">';
+  let h = '<div class="card"><h2>📒 Livres</h2><div class="row" role="group" aria-label="Choisir un joueur" style="margin-bottom:14px">' + S.players.map((q, i) => '<button class="btn" data-act="bookp" data-v="' + i + '" aria-pressed="' + (i === p) + '" style="' + (i === p ? 'background:' + q.color + ';color:#fff;border-color:' + q.color : 'border-color:' + q.color + ';color:#111') + '">' + esc(q.emoji || '') + ' ' + esc(q.name) + '</button>').join('') + '</div>' +
+    '<div class="tabs" role="tablist">' + tabs.map(t => '<button class="btn small" role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (ui.bookTab === t[0]) + '">' + t[1] + '</button>').join('') + '</div><div role="tabpanel">';
   const sub = ui.bookTab;
   if (sub === 'journal') h += '<h3>Journal général — ' + esc(pl.company) + '</h3>' + journalHTML(pl);
-  else if (sub === 't') h += '<h3>Comptes en T — ' + esc(pl.company) + '</h3>' + tAccountsHTML(pl, editable, pl.end.t);
-  else if (sub === 'tb') {
-    h += '<h3>Balance de vérification — ' + esc(pl.company) + '</h3>';
-    h += (editable || (ended && pl.end.tb)) ? '<p class="muted">Au ' + esc(fmtDate(currentDay(S))) + '</p>' + tbHTML(pl, editable, pl.end.tb) : '<p class="muted">La balance de vérification se remplit en fin de partie.</p>';
-  } else if (sub === 'states') {
-    if (editable || (ended && (pl.end.is || pl.end.ce || pl.end.bs))) ['is', 'ce', 'bs'].forEach(k => { h += '<div class="card">' + stateHTML(pl, k, editable, pl.end[k]) + '</div>'; });
-    else h += '<p class="muted">Les états financiers se remplissent en fin de partie.</p>';
-  } else if (sub === 'plan') h += planHTML(pl.name);
-  h += '</div></div>';
-  app.innerHTML = h;
+  else if (sub === 't') h += '<h3>Comptes en T — ' + esc(pl.company) + '</h3>' + tAccountsHTML(pl, false, pl.end.t);
+  else if (sub === 'tb') h += '<h3>Balance de vérification — ' + esc(pl.company) + '</h3>' + (ended && pl.end.tb ? tbHTML(pl, false, pl.end.tb) : '<p class="muted">La balance de vérification se remplit en fin de partie.</p>');
+  else if (sub === 'states') h += ended && (pl.end.is || pl.end.ce || pl.end.bs) ? ['is', 'ce', 'bs'].map(k => '<div class="card flat">' + stateHTML(pl, k, false, pl.end[k]) + '</div>').join('') : '<p class="muted">Les états financiers se remplissent en fin de partie.</p>';
+  else h += planPickHTML(pl.name, false);
+  app.innerHTML = h + '</div></div>';
 }
+
+/* ============================ FIN DE PARTIE ============================ */
 function renderEndWork(app) {
-  const pl = S.players[S.endIndex];
-  if (ui.holder !== 'end' + S.endIndex) {
-    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><h2>Passe l’appareil à ' + esc(pl.name) + '</h2><p>Fin de partie : ' + esc(pl.company) + ' calcule les soldes de ses comptes, prépare sa balance de vérification et ses états financiers.</p><button class="btn" data-act="iamend">Je suis ' + esc(pl.name) + '</button></div>';
+  const p = S.endIndex, pl = S.players[p];
+  if (ui.holder !== 'end' + p) {
+    app.innerHTML = '<div class="pass" style="background:' + pl.color + '"><span class="label">Fin de partie · passe l’appareil à</span>' + avatar(pl, 'xl') + '<h2>' + esc(pl.name) + '</h2><p>' + esc(pl.company) + ' calcule les soldes de ses comptes, prépare sa balance de vérification et ses trois états financiers.</p><button class="btn" data-act="iamend" data-primary>Je suis ' + esc(pl.name) + '</button></div>';
     return;
   }
-  renderBook(app, true);
+  const step = STEPS_END[ui.endStep], k = step.k, part = pl.end[k];
+  const locked = part && S.mode === 'examen';
+  const allDone = END_PARTS.every(x => pl.end[x]);
+  const instr = {
+    t: 'Calcule le solde de chaque compte en T et indique s’il est débiteur ou créditeur. Solde nul : inscris 0.',
+    tb: 'Inscris les comptes dans l’ordre du plan comptable, chacun avec son solde du bon côté. N’inscris pas les comptes dont le solde est nul.',
+    is: 'Produits − charges = bénéfice net. Laisse vide ou inscris 0 pour un compte sans solde.',
+    ce: 'Capital au début + investissements + bénéfice net − prélèvements = capital à la fin.',
+    bs: 'Actif = passif + capitaux propres.'
+  }[k];
+  let body = '';
+  if (k === 't') body = tAccountsHTML(pl, true, part);
+  else if (k === 'tb') body = '<details class="card flat"><summary>👀 Voir mes comptes en T</summary>' + tAccountsHTML(pl, false, pl.end.t) + '</details>' + tbHTML(pl, true, part);
+  else body = '<details class="card flat"><summary>👀 Voir ma balance de vérification</summary>' + tbReadOnly(pl) + '</details>' + stateHTML(pl, k, true, part);
+  let result = '';
+  if (part) result = '<div class="msg ' + (part.ok ? 'ok' : 'warn') + '" role="status">' + (part.ok ? '✓ Tout est exact !' : Math.round(part.score * 100) + ' % exact.' + (locked ? ' Le corrigé est affiché.' : ' Corrige les cases en rouge et vérifie de nouveau.')) + ' <span class="muted">(1er essai : ' + Math.round(part.firstScore * 100) + ' %)</span></div>';
+  const last = ui.endStep === STEPS_END.length - 1;
+  app.innerHTML = '<div class="card"><div class="row space"><div class="row">' + avatar(pl, 'lg') + '<div><small class="muted" style="font-weight:600">Fin de partie · joueur ' + (p + 1) + ' sur ' + S.players.length + '</small><h2 style="margin:0">' + esc(pl.company) + '</h2></div></div>' +
+    '<button class="btn primary" data-act="enddone"' + (allDone ? '' : ' disabled') + '>🏁 J’ai terminé' + (p < S.players.length - 1 ? ' · joueur suivant' : ' · voir les résultats') + '</button></div>' +
+    '<nav class="endsteps" aria-label="Étapes de fin de partie">' + STEPS_END.map((s, i) => '<button class="btn small' + (pl.end[s.k] ? ' done' : '') + '" data-act="endstep" data-v="' + i + '"' + (i === ui.endStep ? ' aria-current="step"' : '') + '>' + (pl.end[s.k] ? '✓ ' : (i + 1) + '. ') + esc(s.l) + '</button>').join('') + '</nav>' +
+    '<h3>Étape ' + (ui.endStep + 1) + ' : ' + esc(END_LABELS[k]) + '</h3><p>' + esc(instr) + (S.mode === 'examen' ? ' <strong>Mode examen : une seule vérification.</strong>' : ' Seul le premier essai compte pour le classement.') + '</p>' +
+    body + result +
+    '<div class="wizard-nav"><button class="btn big" data-act="endstep" data-v="' + (ui.endStep - 1) + '"' + (ui.endStep === 0 ? ' disabled' : '') + '>← Précédent</button><div class="row">' +
+    (locked ? '' : '<button class="btn ' + (part ? '' : 'primary ') + 'big" data-act="grade" data-v="' + k + '"' + (part ? '' : ' data-primary') + '>✓ Vérifier</button>') +
+    (last ? '' : '<button class="btn ' + (part ? 'primary ' : '') + 'big" data-act="endstep" data-v="' + (ui.endStep + 1) + '"' + (part ? ' data-primary' : '') + '>Étape suivante →</button>') + '</div></div></div>';
 }
 function gatherPart(key) {
   const pl = S.players[S.endIndex];
@@ -1359,38 +1620,35 @@ function gatherPart(key) {
 function doGrade(key) {
   const ans = gatherPart(key);
   if (!ans) { toast('Inscris des montants entiers (ex. : 1500 ou -300).', 'warn'); return; }
-  const go2 = () => {
-    const r = gradePart(S, S.endIndex, key, ans); save(); render();
-    toast(r.ok ? END_LABELS[key] + ' : tout est exact !' : END_LABELS[key] + ' : ' + Math.round(r.score * 100) + ' % exact.', r.ok ? '' : 'warn');
+  const run = () => {
+    const r = gradePart(S, S.endIndex, key, ans); save(); ui.focus = true; render();
+    toast(r.ok ? '🎉 ' + END_LABELS[key] + ' : tout est exact !' : END_LABELS[key] + ' : ' + Math.round(r.score * 100) + ' % exact.', r.ok ? '' : 'warn');
   };
-  if (S.mode === 'examen') confirmBox('Soumettre', 'En mode examen, cette partie ne peut être soumise qu’une seule fois. Soumettre maintenant ?', 'Soumettre', go2);
-  else go2();
+  if (S.mode === 'examen') confirmBox('Soumettre', 'En mode examen, cette partie ne peut être vérifiée qu’une seule fois. Soumettre maintenant ?', 'Soumettre', run);
+  else run();
 }
 
-/* ----- Résultats ----- */
+/* ============================== RÉSULTATS ============================== */
 function pct(x) { return Math.round(x * 100) + ' %'; }
 function renderResults(app) {
   const R = computeResults(S);
-  const byCompta = R.slice().sort((a, b) => b.compta - a.compta);
-  const byEq = R.slice().sort((a, b) => b.equity - a.equity);
-  const rank = (list, val) => '<ol>' + list.map(r => '<li><span class="swatch" style="background:' + r.color + ';vertical-align:middle"></span> <strong>' + esc(r.company) + '</strong> — ' + val(r) + '</li>').join('') + '</ol>';
-  let h = '<div class="card"><h2>Résultats</h2><div class="grid2"><div class="card"><h3>Meilleure comptabilité</h3>' + rank(byCompta, r => r.compta + ' / 100') +
-    '<p class="muted">Score = 50 % × écritures ' + (S.mode === 'examen' ? 'exactes' : 'réussies au 1er essai') + ' + 50 % × exactitude moyenne (1er essai) des soldes, de la balance et des états.</p></div>' +
-    '<div class="card"><h3>Meilleure entreprise</h3>' + rank(byEq, r => 'capitaux propres de la fin : ' + fmt(r.equity)) + '<p class="muted">Selon le grand livre officiel tenu par le jeu.</p></div></div></div>';
-  h += '<div class="card"><h2>Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + S.tours + ' tours · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + '</tr></thead><tbody>' +
-    R.map(r => '<tr><td>' + esc(r.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.t1 + '</td><td class="num">' + r.t2 + '</td><td class="num">' + r.t3 + '</td>' + (S.mode === 'examen' ? '<td class="num">' + r.wrong + '</td>' : '') + '<td>' + (r.missedTop.length ? esc(r.missedTop.join(' ; ')) : '—') + '</td>' +
-      END_PARTS.map(k => { const e = r.end[k]; return '<td>' + (e ? (e.ok ? '✓ Réussi' : '✗ Non réussi') + ' (1er essai : ' + pct(e.firstScore) + ')' : '—') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' +
-    '<div class="row noprint" style="margin-top:12px"><button class="btn primary" data-act="print">Imprimer</button><button class="btn" data-act="csv">Exporter CSV</button><button class="btn" data-act="export">Exporter la partie</button><button class="btn danger" data-act="new">Nouvelle partie</button></div></div>';
+  const medals = ['🥇', '🥈', '🥉'];
+  const podium = (list, val) => '<ol class="podium">' + list.map((r, i) => '<li><span class="medal" aria-hidden="true">' + (medals[i] || (i + 1) + '.') + '</span>' + avatar(S.players[r.i]) + '<strong>' + esc(r.company) + '</strong><span class="val">' + val(r) + '</span></li>').join('') + '</ol>';
+  let h = '<div class="grid2"><div class="card"><h2>🧮 Meilleure comptabilité</h2>' + podium(R.slice().sort((a, b) => b.compta - a.compta), r => r.compta + ' / 100') +
+    '<p class="muted" style="margin-top:10px">50 % × écritures ' + (S.mode === 'examen' ? 'exactes' : 'réussies au 1er essai') + ' + 50 % × exactitude (1er essai) des soldes, de la balance et des états.</p></div>' +
+    '<div class="card"><h2>🏢 Meilleure entreprise</h2>' + podium(R.slice().sort((a, b) => b.equity - a.equity), r => fmt(r.equity)) + '<p class="muted" style="margin-top:10px">Capitaux propres de la fin, selon le grand livre officiel tenu par le jeu.</p></div></div>';
+  h += '<div class="card"><h2>👩‍🏫 Résumé pour l’enseignant</h2><p class="muted">Mode ' + (S.mode === 'examen' ? 'examen' : 'guidé') + ' · ' + plural(S.tours, 'tour') + ' · fin le ' + esc(fmtDate(currentDay(S))) + '</p><div class="tablewrap"><table><thead><tr><th>Joueur</th><th class="num">Écritures</th><th class="num">1er essai</th><th class="num">2e essai</th><th class="num">3e essai ou +</th>' + (S.mode === 'examen' ? '<th class="num">Erronées</th>' : '') + '<th>Types les plus ratés</th>' + END_PARTS.map(k => '<th>' + esc(END_LABELS[k]) + '</th>').join('') + '</tr></thead><tbody>' +
+    R.map(r => '<tr><td>' + esc((S.players[r.i].emoji || '') + ' ' + r.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.t1 + '</td><td class="num">' + r.t2 + '</td><td class="num">' + r.t3 + '</td>' + (S.mode === 'examen' ? '<td class="num">' + r.wrong + '</td>' : '') + '<td>' + (r.missedTop.length ? esc(r.missedTop.join(' ; ')) : '—') + '</td>' +
+      END_PARTS.map(k => { const e = r.end[k]; return '<td>' + (e ? (e.ok ? '✓ Réussi' : '✗ Non réussi') + '<br><span class="muted">1er essai : ' + pct(e.firstScore) + '</span>' : '—') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' +
+    '<div class="row noprint" style="margin-top:14px"><button class="btn primary" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="csv">⬇️ Exporter CSV</button><button class="btn" data-act="export">💾 Exporter la partie</button><button class="btn danger" data-act="new">Nouvelle partie</button></div></div>';
   if (S.mode === 'examen') {
     h += '<div class="card"><h2>Corrigé des écritures erronées (mode examen)</h2>';
     S.players.forEach(pl => {
       const bad = pl.records.filter(r => !r.correct);
-      h += '<h3>' + esc(pl.company) + ' — ' + bad.length + ' écriture' + (bad.length > 1 ? 's' : '') + ' erronée' + (bad.length > 1 ? 's' : '') + '</h3>';
+      h += '<h3>' + esc(pl.company) + ' — ' + plural(bad.length, 'écriture') + ' erronée' + (bad.length > 1 ? 's' : '') + '</h3>';
       if (!bad.length) { h += '<p>Aucune erreur.</p>'; return; }
-      h += '<div class="tablewrap"><table><thead><tr><th>Opération</th><th>Erreur</th><th>Écriture inscrite</th><th>Écriture attendue</th></tr></thead><tbody>' + bad.map(r => {
-        const show = (lines, day) => esc(fmtDate(day)) + '<br>' + lines.map(l => (l.cr ? '&nbsp;&nbsp;&nbsp;&nbsp;' : '') + l.acct + ' ' + esc(acctName(l.acct, pl.name) || '') + ' : ' + (l.dr ? 'D ' + fmt(l.dr) : 'C ' + fmt(l.cr))).join('<br>');
-        return '<tr><td>' + esc(r.text) + '</td><td>' + esc(MESSAGES[r.code] || '') + '</td><td>' + show(r.given.lines, r.given.day) + '</td><td>' + show(sortLines(r.expected), r.expectedDay) + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
+      const show = (lines, day) => esc(fmtDate(day)) + '<br>' + lines.map(l => (l.cr ? '&nbsp;&nbsp;&nbsp;&nbsp;' : '') + l.acct + ' ' + esc(acctName(l.acct, pl.name) || '') + ' : ' + (l.dr ? 'D ' + fmt(l.dr) : 'C ' + fmt(l.cr))).join('<br>');
+      h += '<div class="tablewrap"><table><thead><tr><th>Opération</th><th>Erreur</th><th>Écriture inscrite</th><th>Écriture attendue</th></tr></thead><tbody>' + bad.map(r => '<tr><td>' + esc(r.text) + '</td><td>' + esc(MESSAGES[r.code] || '') + '</td><td>' + show(r.given.lines, r.given.day) + '</td><td>' + show(sortLines(r.expected), r.expectedDay) + '</td></tr>').join('') + '</tbody></table></div>';
     });
     h += '</div>';
   }
@@ -1401,15 +1659,14 @@ function csvExport() {
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
   const head = ['Joueur', 'Entreprise', 'Écritures', 'Réussies au 1er essai', 'Réussies au 2e essai', 'Réussies au 3e essai ou plus', 'Écritures erronées (examen)', '% 1er essai ou exactes', 'Types les plus ratés'].concat(END_PARTS.map(k => END_LABELS[k] + ' (1er essai %)'), END_PARTS.map(k => END_LABELS[k] + ' réussi'), ['Score comptabilité', 'Capitaux propres de la fin']);
   const rows = R.map(r => [r.name, r.company, r.n, r.t1, r.t2, r.t3, r.wrong, Math.round(r.rate * 100), r.missedTop.join(' ; ')].concat(END_PARTS.map(k => r.end[k] ? Math.round(r.end[k].firstScore * 100) : ''), END_PARTS.map(k => r.end[k] ? (r.end[k].ok ? 'oui' : 'non') : ''), [r.compta, r.equity]));
-  const csv = '\uFEFF' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n');
-  download('quartiers-comptes-resultats.csv', csv, 'text/csv;charset=utf-8');
+  download('quartiers-comptes-resultats.csv', '\uFEFF' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 function download(name, text, type) {
   const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
 }
-function exportGame() { const d = new Date(); const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0'); download('quartiers-comptes-partie-' + stamp + '.json', JSON.stringify(S, null, 1), 'application/json'); }
+function exportGame() { const d = new Date(); const p2 = x => String(x).padStart(2, '0'); download('quartiers-comptes-partie-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json', JSON.stringify(S, null, 1), 'application/json'); toast('💾 Partie exportée.'); }
 function importGame() { const f = $('#import-file'); f.value = ''; f.click(); }
 $('#import-file').addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;
@@ -1417,38 +1674,39 @@ $('#import-file').addEventListener('change', e => {
   r.onload = () => {
     let d; try { d = JSON.parse(r.result); } catch (err) { modal('Importation impossible', '<p>Ce fichier n’est pas un fichier JSON valide.</p>'); return; }
     if (!validGame(d)) { modal('Importation impossible', '<p>Ce fichier ne contient pas une partie de ' + esc(CONFIG.titre) + '.</p>'); return; }
-    const doIt = () => { S = d; save(); ui.holder = null; ui.view = 'board'; ui.bookPlayer = 0; ui.focus = true; render(); toast('Partie importée.'); };
+    const doIt = () => { S = d; save(); ui.holder = null; ui.view = 'board'; ui.bookPlayer = 0; ui.endStep = 0; ui.focus = true; render(); toast('📂 Partie importée.'); };
     if (S) confirmBox('Importer une partie', 'La partie en cours sera remplacée par la partie importée. Continuer ?', 'Importer', doIt); else doIt();
   };
   r.readAsText(file);
 });
 
-/* ----- Menu ----- */
+/* ================================ MENU ================================ */
+function resetGame() { try { localStorage.removeItem(STORAGE_KEY); } catch (err) { } S = null; ui.setup = null; ui.view = 'board'; ui.holder = null; ui.endStep = 0; ui.focus = true; render(); }
 function openMenu() {
   const inPlay = S && S.phase === 'play';
-  const html = '<div class="row" style="flex-direction:column;align-items:stretch">' +
-    (S ? '<button class="btn" data-m="export">Exporter la partie (JSON)</button>' : '') +
-    '<button class="btn" data-m="import">Importer une partie</button>' +
-    (inPlay ? '<button class="btn" data-m="end"' + (canEnd(S) ? '' : ' disabled') + '>Terminer la partie</button>' + (canEnd(S) ? '' : '<p class="muted">Impossible de terminer tant qu’une écriture ou un achat est en attente.</p>') : '') +
-    (S ? '<button class="btn danger" data-m="new">Nouvelle partie</button>' : '') +
-    '<button class="btn" data-m="rules">Règles du jeu</button>' +
-    '<details style="margin-top:10px"><summary style="min-height:44px;cursor:pointer">Outils de l’enseignant</summary><button class="btn small" data-m="test" style="margin-top:8px">Lancer l’autotest</button></details></div>';
+  const html = '<div class="stack menu-list">' +
+    (S ? '<button class="btn" data-m="export">💾 Exporter la partie (JSON)</button>' : '') +
+    '<button class="btn" data-m="import">📂 Importer une partie</button>' +
+    (inPlay ? '<button class="btn" data-m="end"' + (canEnd(S) ? '' : ' disabled') + '>🏁 Terminer la partie</button>' + (canEnd(S) ? '' : '<p class="muted">Impossible de terminer tant qu’une écriture ou un achat est en attente.</p>') : '') +
+    '<button class="btn" data-m="rules">📘 Règles du jeu</button>' +
+    (S ? '<button class="btn danger" data-m="new">🗑️ Nouvelle partie</button>' : '') +
+    '<details><summary>👩‍🏫 Outils de l’enseignant</summary><button class="btn small" data-m="test">Lancer l’autotest</button></details></div>';
   const m = modal('Menu', html, [{ label: 'Fermer' }]);
   m.el.addEventListener('click', e => {
     const b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
-    m.close();
+    m.close(true);
     const k = b.dataset.m;
     if (k === 'export') exportGame();
     else if (k === 'import') importGame();
-    else if (k === 'new') confirmBox('Nouvelle partie', 'La partie en cours sera effacée de cet appareil (exporte-la d’abord si tu veux la garder). Commencer une nouvelle partie ?', 'Effacer et recommencer', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (err) { } S = null; ui.view = 'board'; ui.holder = null; ui.focus = true; render(); }, true);
-    else if (k === 'end') confirmBox('Terminer la partie', 'Terminer la partie maintenant ? Chaque joueur passera ensuite à ses soldes, sa balance de vérification et ses états financiers.', 'Terminer', () => { endGame(S); save(); ui.view = 'board'; ui.holder = null; ui.focus = true; render(); });
+    else if (k === 'new') confirmBox('Nouvelle partie', 'La partie en cours sera effacée de cet appareil (exporte-la d’abord si tu veux la garder). Commencer une nouvelle partie ?', 'Effacer et recommencer', resetGame, true);
+    else if (k === 'end') confirmBox('Terminer la partie', 'Terminer la partie maintenant ? Chaque joueur passera ensuite à ses soldes, sa balance de vérification et ses états financiers.', 'Terminer', () => { endGame(S); save(); ui.view = 'board'; ui.holder = null; ui.endStep = 0; ui.focus = true; render(); });
     else if (k === 'rules') showRules();
     else if (k === 'test') runAutotestUI();
   });
 }
 function showRules() {
   const r = CONFIG.regles;
-  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou passer.</li><li>Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>Électricité : facture à payer plus tard. Publicité et réparations urgentes : payées comptant. Assurance : payée d’avance pour 6 mois. Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li><li>Après chaque opération, chaque joueur concerné inscrit son écriture au journal général. On ne peut pas lancer les dés tant qu’une écriture est en attente.</li><li>La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
+  modal('Règles du jeu', '<ul><li>Chaque joueur dirige une entreprise de gestion immobilière (aucune taxe, aucun stock).</li><li>À son tour, le joueur lance deux dés et avance dans le sens horaire.</li><li>➜ Passer ou s’arrêter sur le Départ : honoraires de gestion de ' + fmt(r.honorairesDepart) + ' encaissés.</li><li>🏢 Immeuble libre : acheter comptant, acheter moitié comptant et moitié emprunt bancaire, ou ne pas acheter.</li><li>🏠 Immeuble d’un autre joueur : loyer de ' + Math.round(r.tauxLoyer * 100) + ' % du prix (doublé si le propriétaire possède tout le groupe). Les deux joueurs inscrivent leur écriture.</li><li>⚡ Électricité : facture à payer plus tard. 📣 Publicité et 🔧 réparations urgentes : payées comptant. 🛡️ Assurance : payée d’avance pour 6 mois. ❓ Chance : une opération au hasard.</li><li>Si un paiement comptant dépasse l’encaisse, la banque prête automatiquement le manque, arrondi à la tranche de ' + fmt(r.trancheEmprunt) + ' supérieure (écriture distincte, inscrite avant le paiement).</li><li>✍️ Après chaque opération, chaque joueur concerné inscrit son écriture. Les dés restent bloqués tant qu’une écriture est en attente.</li><li>📅 La partie commence le ' + fmtDate(0) + ' ; chaque tour complet avance de ' + r.joursParTour + ' jours.</li><li>🏁 En fin de partie : soldes des comptes en T, balance de vérification et états financiers.</li></ul>');
 }
 function runAutotestUI() {
   const m = modal('Autotest', '<p>Exécution en cours… (500 parties simulées)</p>', [{ label: 'Fermer' }]);
@@ -1459,40 +1717,51 @@ function runAutotestUI() {
   }, 50);
 }
 
-/* ----- Événements globaux ----- */
+/* ========================= ÉVÉNEMENTS GLOBAUX ========================= */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const act = b.dataset.act, v = b.dataset.v;
+  if (act.startsWith('su-')) { setupAction(act, v); return; }
   switch (act) {
-    case 'go': go(v === 'endwork' || v === 'results' ? 'board' : v); break;
+    case 'go': go(v); break;
     case 'menu': openMenu(); break;
     case 'import': importGame(); break;
     case 'export': exportGame(); break;
     case 'roll': doRoll(); break;
     case 'entry': go('entry'); break;
     case 'iam': ui.holder = S.queue[0].player; ui.focus = true; render(); break;
-    case 'iamend': ui.holder = 'end' + S.endIndex; ui.bookTab = 't'; ui.focus = true; render(); break;
+    case 'iamend': ui.holder = 'end' + S.endIndex; ui.endStep = 0; ui.focus = true; render(); break;
     case 'buy': try { decide(S, v); save(); ui.focus = true; render(); } catch (err) { toast(err.message, 'warn'); } break;
     case 'next': nextPlayer(S); save(); ui.focus = true; render(); break;
-    case 'addline': addJRow(); break;
-    case 'showplan': modal('Plan comptable', planHTML(S.players[S.queue[0].player].name)); break;
-    case 'bookp': ui.bookPlayer = +v; render(); break;
+    case 'addline': { const tr = addJRow(); tr.querySelector('.acct').focus(); break; }
+    case 'pick': {
+      const row = ui.pickModal ? ui.pickRow : null;
+      if (ui.pickModal) { const pm = ui.pickModal; ui.pickModal = null; pm.close(true); }
+      pickAccount(+v, row); break;
+    }
+    case 'pickrow': case 'showplan': {
+      const tr = b.closest('tr'); ui.pickRow = tr ? [...$('#jrows').children].indexOf(tr) : null;
+      ui.pickModal = modal('Choisir un compte', planPickHTML(S.players[S.queue[0].player].name, true), [{ label: 'Fermer' }], { onClose: () => { ui.pickModal = null; } });
+      break;
+    }
+    case 'bookp': ui.bookPlayer = +v; render(); { const t = document.querySelector('[data-act=bookp][data-v="' + v + '"]'); if (t) t.focus(); } break;
     case 'tab': ui.bookTab = v; render(); { const t = document.querySelector('[data-act=tab][data-v="' + v + '"]'); if (t) t.focus(); } break;
     case 'grade': doGrade(v); break;
+    case 'endstep': ui.endStep = Math.max(0, Math.min(STEPS_END.length - 1, +v)); ui.focus = true; render(); break;
     case 'tbadd': {
       const tb = $('#tbrows'); const i = tb.children.length; const tr = tb.lastElementChild.cloneNode(true);
-      tr.querySelectorAll('select,input').forEach(el => { el.id = el.id.replace(/\d+$/, i); el.value = ''; el.className = ''; if (el.tagName === 'INPUT') { el.style.width = '8em'; el.style.textAlign = 'right'; el.setAttribute('aria-label', (el.id.startsWith('tbd') ? 'Débit' : 'Crédit') + ', ligne ' + (i + 1)); } });
+      tr.querySelectorAll('select,input').forEach(el => { el.id = el.id.replace(/\d+$/, i); el.value = ''; el.className = ''; if (el.tagName === 'INPUT') el.setAttribute('aria-label', (el.id.startsWith('tbd') ? 'Débit' : 'Crédit') + ', ligne ' + (i + 1)); });
       tr.querySelectorAll('label').forEach(l => { l.htmlFor = 'tba' + i; l.textContent = 'Compte, ligne ' + (i + 1); });
-      tr.lastElementChild.innerHTML = ''; tb.appendChild(tr); break;
+      tr.lastElementChild.innerHTML = ''; tb.appendChild(tr); tr.querySelector('select').focus(); break;
     }
-    case 'enddone': confirmBox('Terminer mes travaux', 'As-tu terminé tes soldes, ta balance et tes états financiers ?', 'Oui, j’ai terminé', () => { finishEndWork(S); save(); ui.holder = null; ui.bookTab = 'journal'; ui.view = 'board'; ui.focus = true; render(); }); break;
+    case 'enddone': confirmBox('Terminer mes travaux', 'As-tu terminé tes soldes, ta balance et tes états financiers ?', 'Oui, j’ai terminé', () => { finishEndWork(S); save(); ui.holder = null; ui.endStep = 0; ui.view = 'board'; ui.focus = true; render(); }); break;
     case 'print': window.print(); break;
     case 'csv': csvExport(); break;
-    case 'new': confirmBox('Nouvelle partie', 'Effacer cette partie de l’appareil et en commencer une nouvelle ?', 'Effacer et recommencer', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (err) { } S = null; ui.view = 'board'; ui.focus = true; render(); }, true); break;
+    case 'new': confirmBox('Nouvelle partie', 'Effacer cette partie de l’appareil et en commencer une nouvelle ?', 'Effacer et recommencer', resetGame, true); break;
   }
 });
 
-/* ----- Démarrage ----- */
+/* ============================== DÉMARRAGE ============================== */
 S = load();
 render();
 window.autotest = autotest;
